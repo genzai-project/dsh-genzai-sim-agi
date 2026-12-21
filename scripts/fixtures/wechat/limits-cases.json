@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "now": 1800000000000,
+  "note": "P73-S1 共用限频夹具：所有时间戳都是 Unix 毫秒（fixture 基准 now=1800000000000）。sliding → checkSlidingWindow；cooldown → checkCooldown；sendRate → checkSendRate；daily → checkDailyLimit（retryAfterMs 由运行器用 msUntilNextLocalDay(now) 校验，不写死时区）。",
+  "sliding": [
+    {
+      "id": "under-limit",
+      "timestamps": [1799999990000, 1799999980000],
+      "limit": 3,
+      "expect": { "allowed": true, "used": 2, "remaining": 1, "retryAfterMs": 0 }
+    },
+    {
+      "id": "at-limit",
+      "timestamps": [1799999990000, 1799999980000, 1799999970000],
+      "limit": 3,
+      "expect": { "allowed": false, "used": 3, "remaining": 0, "retryAfterMs": 30000 }
+    },
+    {
+      "id": "expired-at-window-boundary-ignored",
+      "timestamps": [1799999940000, 1799999939000],
+      "limit": 1,
+      "expect": { "allowed": true, "used": 0, "remaining": 1, "retryAfterMs": 0 }
+    },
+    {
+      "id": "future-timestamps-ignored",
+      "timestamps": [1800000005000, 1799999980000],
+      "limit": 1,
+      "expect": { "allowed": false, "used": 1, "remaining": 0, "retryAfterMs": 40000 }
+    },
+    {
+      "id": "zero-limit-denies",
+      "timestamps": [],
+      "limit": 0,
+      "expect": { "allowed": false, "used": 0, "remaining": 0, "retryAfterMs": 60000 }
+    }
+  ],
+  "cooldown": [
+    {
+      "id": "within-cooldown",
+      "lastAt": 1799999990000,
+      "cooldownMs": 30000,
+      "expect": { "allowed": false, "retryAfterMs": 20000 }
+    },
+    {
+      "id": "cooldown-elapsed",
+      "lastAt": 1799999970000,
+      "cooldownMs": 30000,
+      "expect": { "allowed": true, "retryAfterMs": 0 }
+    },
+    {
+      "id": "no-history",
+      "lastAt": null,
+      "cooldownMs": 30000,
+      "expect": { "allowed": true, "retryAfterMs": 0 }
+    }
+  ],
+  "sendRate": [
+    {
+      "id": "allowed",
+      "chatTimestamps": [1799999990000, 1799999980000],
+      "globalTimestamps": [1799999999000, 1799999998000, 1799999997000],
+      "perChatPerMinute": 3,
+      "globalPerMinute": 5,
+      "expect": { "allowed": true, "reason": "", "code": "", "scope": "", "retryAfterMs": 0 }
+    },
+    {
+      "id": "chat-rate-limited",
+      "chatTimestamps": [1799999990000, 1799999980000, 1799999970000],
+      "globalTimestamps": [],
+      "perChatPerMinute": 3,
+      "globalPerMinute": 10,
+      "expect": { "allowed": false, "reason": "chat_rate_limited", "code": "WECHAT_RATE_LIMITED", "scope": "per-chat", "retryAfterMs": 30000 }
+    },
+    {
+      "id": "global-rate-limited",
+      "chatTimestamps": [1799999990000],
+      "globalTimestamps": [1799999995000, 1799999985000, 1799999975000, 1799999965000],
+      "perChatPerMinute": 3,
+      "globalPerMinute": 4,
+      "expect": { "allowed": false, "reason": "global_rate_limited", "code": "WECHAT_RATE_LIMITED", "scope": "global", "retryAfterMs": 25000 }
+    }
+  ],
+  "daily": [
+    {
+      "id": "under-limit",
+      "action": "autoLike",
+      "used": 2,
+      "maxPerDay": 3,
+      "expect": { "allowed": true, "reason": "", "code": "", "used": 2, "remaining": 1, "retryAfterMs": 0 }
+    },
+    {
+      "id": "at-limit",
+      "action": "autoComment",
+      "used": 2,
+      "maxPerDay": 2,
+      "expect": { "allowed": false, "reason": "daily_limit", "code": "WECHAT_DAILY_LIMIT", "used": 2, "remaining": 0, "retryAfterMs": "until-next-local-day" }
+    },
+    {
+      "id": "zero-limit-denies",
+      "action": "autoPublish",
+      "used": 0,
+      "maxPerDay": 0,
+      "expect": { "allowed": false, "reason": "daily_limit", "code": "WECHAT_DAILY_LIMIT", "used": 0, "remaining": 0, "retryAfterMs": "until-next-local-day" }
+    }
+  ]
+}

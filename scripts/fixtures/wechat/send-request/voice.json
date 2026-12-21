@@ -1,0 +1,8 @@
+{
+  "kind": "voice",
+  "chatId": "wxid_owner_fixture",
+  "chatType": "private",
+  "clientMsgId": "wcm-1800000000000-0005",
+  "filePath": "C:/genzai-fixture/wechat/voice/reply_0001.mp3",
+  "durationMs": 3200
+}

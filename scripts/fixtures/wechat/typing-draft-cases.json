@@ -1,0 +1,27 @@
+{
+  "_note": "P74-S9 R29 微信草稿占位（正在输入实验，默认关）请求字段 typingDraft 的共用契约夹具：Node src/wechat/protocol.js 与 Python helper/contract.py 必须同口径。",
+  "accept": [
+    { "id": "omitted", "expect": null },
+    { "id": "null", "typingDraft": null, "expect": null },
+    { "id": "disabled-hold-dropped", "typingDraft": { "enabled": false, "holdMs": 3200 }, "expect": null },
+    { "id": "disabled-no-hold-dropped", "typingDraft": { "enabled": false }, "expect": null },
+    { "id": "enabled-min", "typingDraft": { "enabled": true, "holdMs": 200 }, "expect": { "enabled": true, "holdMs": 200 } },
+    { "id": "enabled-typical", "typingDraft": { "enabled": true, "holdMs": 3200 }, "expect": { "enabled": true, "holdMs": 3200 } },
+    { "id": "enabled-max", "typingDraft": { "enabled": true, "holdMs": 15000 }, "expect": { "enabled": true, "holdMs": 15000 } }
+  ],
+  "reject": [
+    { "id": "not-object", "typingDraft": "yes" },
+    { "id": "array", "typingDraft": [] },
+    { "id": "enabled-missing", "typingDraft": { "holdMs": 3200 } },
+    { "id": "enabled-string", "typingDraft": { "enabled": "true", "holdMs": 3200 } },
+    { "id": "enabled-number", "typingDraft": { "enabled": 1, "holdMs": 3200 } },
+    { "id": "hold-missing", "typingDraft": { "enabled": true } },
+    { "id": "hold-null", "typingDraft": { "enabled": true, "holdMs": null } },
+    { "id": "hold-too-low", "typingDraft": { "enabled": true, "holdMs": 199 } },
+    { "id": "hold-too-high", "typingDraft": { "enabled": true, "holdMs": 15001 } },
+    { "id": "hold-fraction", "typingDraft": { "enabled": true, "holdMs": 3200.5 } },
+    { "id": "hold-string", "typingDraft": { "enabled": true, "holdMs": "3200" } },
+    { "id": "hold-bool", "typingDraft": { "enabled": true, "holdMs": true } },
+    { "id": "hold-negative", "typingDraft": { "enabled": true, "holdMs": -1 } }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "$comment": "P79-S7 可见文案豁免：`?`/折叠/问号里解释「走哪个工具、哪个变量」的操作指引。每条必须真命中（过期即红），并写明位置（常显/问号/折叠/日志）与理由。门禁 scripts/test-p79-visible-copy.mjs。",
+  "version": 1,
+  "entries": [
+    {
+      "rule": "env-var-path",
+      "file": "plugins/dsh-genzai-sim-agi/src-ui/12-tabs-memory.js",
+      "fragment": "$DSH_HOME 指 DSH 的用户目录",
+      "where": "问号（记忆文件位置 HoverHint）",
+      "reason": "排障/备份时按这里找文件，必须说清数据目录变量指什么；常显路径已由 P79-S2 走显示格式化器（「程序目录\\_work」），这一句在问号里是解释而不是露路径"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/src-ui/07-overview.js",
+      "fragment": "由 B站 用 home_command 回写 running/done",
+      "where": "问号（概览子系统说明 HoverHint）",
+      "reason": "说明 B站 任务的状态怎么回写，工具名是操作指引；改成人话会说不清「谁回写什么」，且这里不是常显主区"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/src-ui/08c-prompt-inject.js",
+      "fragment": "需要时用 home_prompt 读。",
+      "where": "问号（PROMPT_TYPE_HINTS 只用于 chip title 与问号）",
+      "reason": "纯文本类型的说明：告诉用户正文按需用哪个工具读；只出现在问号/title，不在主区"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/src-ui/08c-prompt-inject.js",
+      "fragment": "正文由 home_language_mode 按需读",
+      "where": "问号（语言模式类型说明 HoverHint）",
+      "reason": "指针类型说明要指出按需读用的工具名；只出现在问号/title"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/src-ui/08c-prompt-inject.js",
+      "fragment": "模型用 home_language_mode 按需读",
+      "where": "问号（语言模式模块说明 HoverHint）",
+      "reason": "同上：说明语言模式正文不进上下文、模型按需用哪个工具读"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/src-ui/08c-prompt-inject.js",
+      "fragment": "指引 + home_prompt 地址",
+      "where": "问号（指针/内联模式说明 HoverHint）",
+      "reason": "解释「指针」形态长什么样（标题 + 指引 + 工具地址），工具名是概念的一部分"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/src-ui/09-qq.js",
+      "fragment": "或让 ta 用 home_qq_note(append) 一条一条记",
+      "where": "问号（技巧备注只读视图说明 HoverHint）",
+      "reason": "只读视图的操作指引，告诉主人「想在聊天里记一条」该走哪个工具"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/src-ui/16p-pet.js",
+      "fragment": "优先用 home_capability 受控通道",
+      "where": "问号/折叠（电脑权限「允许这一步」说明）",
+      "reason": "安全说明：一次性放行不等于金额封顶，付费动作要走受控通道——这里点名工具是安全指引，不能改模糊"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/src-ui/16p-pet.js",
+      "fragment": "付费动作优先走 home_capability 受控通",
+      "where": "折叠（硬禁止/先问清单说明）",
+      "reason": "同上：先问清单里指出付费动作应走受控通道，属于安全指引原文"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/main.js",
+      "fragment": "优先让她走 home_capability 受控通道",
+      "where": "系统对话框（「允许这一步」确认文案）",
+      "reason": "桌宠确认框里解释「这一步只是放行当前操作，付费仍走受控通道」；与 src-ui 16p 同一句安全指引，跨端一致"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/main.js",
+      "fragment": "用 home_pet pose motion=pose:<id>|route:<id>",
+      "where": "日志/诊断说明（动作请求协议说明）",
+      "reason": "动作协议速查：告诉调用方姿势/路线怎么传（<id> 占位符属于协议语法，不是给主人看的常显文案）"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/renderer/menu.js",
+      "fragment": "优先让她走 home_capability 受控通道",
+      "where": "菜单问号（付费动作说明 HoverHint）",
+      "reason": "与桌面 16p 同一句安全指引：付费动作优先走受控通道（桌宠菜单问号）"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/renderer/menu.js",
+      "fragment": "优先让她改用 home_capability 受控通道",
+      "where": "菜单提示（一次性放行说明）",
+      "reason": "同上：说明桌面点「允许这一步」只是一次性放行，付费动作改用受控通道"
+    }
+  ]
+}

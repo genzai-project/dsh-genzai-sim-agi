@@ -1,0 +1,108 @@
+{
+  "$comment": "P79-S7 可见文案基线：S3 扫描面（src-ui/pet-app/mobile）之外的已知工单号残留，按 (rule,file) 计数，只许降不许升。多了报红（新增即红）；少了也报红（已修就下调基线，别让基线变成收藏夹）。逐条来源与原文见 _work/P79/s7/REPORT.md §2.4；本轮只报告不改业务代码（S3 已收口、P79 不动 lib/src 文案）。",
+  "version": 1,
+  "entries": [
+    {
+      "rule": "ticket-number",
+      "file": "plugins/dsh-genzai-sim-agi/lib/capabilities/audio-cloud.js",
+      "count": 1,
+      "reason": "能力页提示（云端语音核价说明）里的阶段号 S10；P80 统一改口语"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "plugins/dsh-genzai-sim-agi/lib/capabilities/audio-local.js",
+      "count": 1,
+      "reason": "能力页提示里的 `_work/P76/s4/venv` 工作区路径（阶段号嵌在路径里）；P80 改成中性样例目录"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "plugins/dsh-genzai-sim-agi/lib/capabilities/service.js",
+      "count": 1,
+      "reason": "能力页 hint 里用阶段号说明 probe 只做只读健康探测；P80 改口语"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "plugins/dsh-genzai-sim-agi/lib/capabilities/voice-local.js",
+      "count": 1,
+      "reason": "能力页提示里「由主人在 S10 试听验收」；P80 改口语"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "plugins/dsh-genzai-sim-agi/lib/index.js",
+      "count": 1,
+      "reason": "B站命令通道未接的错误文案（页面错误条会显示）带 (R31)；P80 改中性说法"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "plugins/dsh-genzai-sim-agi/lib/mobile-gateway.js",
+      "count": 1,
+      "reason": "内部装配错误「需要 R3 的 store」，只在异常时抛出；P80 改成中性说法"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "plugins/dsh-genzai-sim-agi/lib/mobile-service.js",
+      "count": 1,
+      "reason": "内部装配错误「需要 R3 的 store」，只在异常时抛出；P80 改成中性说法"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "plugins/dsh-genzai-sim-agi/lib/subsystems/supervisor/views.js",
+      "count": 4,
+      "reason": "子系统页状态说明（R6 已接调度/R5 接入收发/S7 宿主服务代理）；P80 改成功能名"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "plugins/dsh-genzai-sim-agi/lib/video-service.js",
+      "count": 9,
+      "reason": "视频能力页提示里的 `_work/P53/samples/` 样例路径与「（R7 接入）」；P80 改成中性样例目录 + 功能名"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/chain-core.js",
+      "count": 5,
+      "reason": "桌宠动作链描述里的 S4/S5（动作链编辑器会显示）；S3 只改了 menu.js/menu-core.js 三处，这里漏网；P80 一并改"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/main.js",
+      "count": 2,
+      "reason": "桌宠菜单/对话框文案里的「换装留 S7」「待 S3 返工」；S3 复核 main.js 时只看了注释；P80 改成人话"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/renderer/menu-core.js",
+      "count": 1,
+      "reason": "菜单里「P66 的桌宠包 manifest 版本是 1」；S3 改这一文件另两处时漏了这句；P80 改成「桌宠包版本是 1」"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "src/bridge/routes/subsystems.js",
+      "count": 1,
+      "reason": "接口错误文案「（R8 接入 wakeNow）」会显示在页面；S3 扫描面不含 src/，P79-S7 只报不改"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "src/bridge/wechat/runtime.js",
+      "count": 2,
+      "reason": "微信页错误文案里的 S4/S8（「S4 共享工具服务」「以 S8 真机为准」）"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "src/bridge/wechat/tool-service.js",
+      "count": 3,
+      "reason": "微信页发送失败提示里的 S5/S8（「等待 S5 托管拉起」「.silk 转码待 S8 真机验证」）"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "src/wechat/helper-client.js",
+      "count": 1,
+      "reason": "微信页错误文案里的「等待 S5 托管拉起」"
+    },
+    {
+      "rule": "ticket-number",
+      "file": "src/wechat/voice.js",
+      "count": 1,
+      "reason": "微信语音失败提示里的「待 S8 真机验证」"
+    }
+  ]
+}

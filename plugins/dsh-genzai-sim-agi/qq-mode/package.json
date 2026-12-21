@@ -1,0 +1,11 @@
+{
+  "name": "dsh-genzai-sim-agi-qq-mode",
+  "version": "0.8.6-dev.10",
+  "private": true,
+  "description": "dsh-genzai-sim-agi host-only qq-mode settings namespace (no dsh.client).",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  }
+}

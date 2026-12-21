@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "local.audiocpp.track",
+  "displayName": "本地听音·音轨抽取",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": { "name": "ffmpeg", "vendor": "local", "implementation": "ffmpeg/ffprobe 受控抽音轨（16kHz 单声道 pcm_s16le）" },
+  "description": "把受控视频/音频的音轨抽成 16kHz 单声道 WAV 并登记为受控 MediaRef（只做音轨抽取，不转写、不出网）。",
+  "capabilities": [
+    {
+      "id": "understand_audio",
+      "modes": ["track"],
+      "models": [
+        {
+          "id": "ffmpeg-pcm16k",
+          "label": "FFmpeg 音轨抽取（本地）",
+          "input": ["audio", "video"],
+          "output": ["audio"],
+          "limits": { "maxDurationSec": 14400 }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": { "schema": { "type": "object", "properties": {}, "additionalProperties": false } },
+  "secrets": [],
+  "access": {
+    "callers": ["main"],
+    "network": "none",
+    "readsLocalFiles": true,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": ["life", "profile", "selfWork", "intent"]
+  },
+  "health": {
+    "checks": [
+      { "id": "ffmpeg", "kind": "binary", "target": "ffmpeg.exe", "hint": "需要 ffmpeg/ffprobe（<本机路径>）" }
+    ],
+    "timeoutMs": 1500,
+    "cacheTtlMs": 3000,
+    "fixHint": "音轨抽取需要 ffmpeg 与 ffprobe；缺项时即使转写可用，track 模式仍会明确报未配置"
+  },
+  "cost": { "billable": false, "unit": "request", "estimate": "exact_or_upper_bound", "unknownPrice": "deny" },
+  "tests": {
+    "offline": ["scripts/test-audio-local-adapter.mjs"],
+    "liveChecklist": ["S10：对带音轨视频执行 mode=track，确认返回受控 extractedAudio MediaRef"]
+  },
+  "source": {
+    "license": "LGPL/GPL（ffmpeg 构建，本机已有）",
+    "licenseNote": "仅调用本机现有 ffmpeg；不打包二进制",
+    "verifiedAt": "2026-12-19",
+    "evidence": ["_work/P76/s4/R9.md"]
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "$comment": "P79-S7 未用导入基线：S6 的 129 条清单只覆盖本地模块导入，node:fs/node:path/node:os 的默认导入与「同符号二次导入」没进清单。本轮按「只报告、不改业务代码」登记为已知残留，只许降不许升；修掉一条必须同步删条目（否则报红）。门禁 scripts/test-no-unused-imports.mjs。",
+  "version": 1,
+  "entries": [
+    {
+      "file": "plugins/dsh-genzai-sim-agi/lib/align.js",
+      "symbol": "fs",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/lib/capabilities/service.js",
+      "symbol": "GRANT_DEFAULT_TTL_MS",
+      "reason": "同一模块在第二处 import 里以 `as GTT` 又导入了一次，第一处绑定重复且未用；P80 删掉第一处"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/lib/characters.js",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/commands/comment-await.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/commands/comment-del.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/commands/comment-digest.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/commands/danmaku.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/commands/dynamic.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/commands/edit-dynamic.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/commands/likes.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/commands/search.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/commands/video-content.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/diagnostics/whois.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/lib/config.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/lib/forward.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/lib/state-paths.mjs",
+      "symbol": "os",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/verify/comment-exists.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/tools/verify/session.mjs",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "src/billing-report.js",
+      "symbol": "fs",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "src/billing-report.js",
+      "symbol": "path",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "src/bridge/routes/social-v2-home-tools.js",
+      "symbol": "parseSessionKey",
+      "reason": "本文件实际用 wechat/key.js 的 parseSessionKey（as parseWechatSessionKey），qq-key 这条绑定未用；P80 删"
+    },
+    {
+      "file": "src/bridge/wechat/helper-supervisor.js",
+      "symbol": "fs",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "src/bridge/wechat/tool-service.js",
+      "symbol": "fs",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "src/character-persona.js",
+      "symbol": "os",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "src/token-budget.js",
+      "symbol": "os",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "src/wechat/helper-client.js",
+      "symbol": "fs",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    },
+    {
+      "file": "src/wechat/voice.js",
+      "symbol": "os",
+      "reason": "S6 的 129 条清单只覆盖本地模块导入（其复扫只看「命名导入」），node:* 默认导入漏网；本轮只报告不改业务代码，P80 清"
+    }
+  ]
+}

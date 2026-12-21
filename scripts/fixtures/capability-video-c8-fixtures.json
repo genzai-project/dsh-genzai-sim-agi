@@ -1,0 +1,88 @@
+{
+  "status": {
+    "ok": true,
+    "checkedAt": "2026-12-06T04:00:00.000Z",
+    "configValid": true,
+    "config": {
+      "enabled": true,
+      "asr": { "provider": "auto", "cloud": false, "language": "zh", "auto": true, "autoMaxSec": 1800 },
+      "gpu": { "lease": true },
+      "sidecar": { "port": 8765, "idleMinutes": 10 },
+      "keys": { "asrCloud": { "configured": false } }
+    },
+    "stamps": { "unified": "video-stamp" },
+    "service": {
+      "ffmpeg": { "ok": true, "path": "<本机路径>", "version": "7.1-full_build" },
+      "python": { "path": "<本机路径>", "ok": true, "version": "3.12.10" },
+      "venv": { "path": "<本机路径>", "ok": true, "version": "3.12.10" },
+      "sidecar": { "running": true, "ready": true, "warming": false, "port": 8765, "tokenConfigured": true, "demucs": { "ready": true } },
+      "install": {
+        "ok": true, "pending": false, "required": ["python", "venv", "packages"], "failed": [], "checkedAt": "2026-12-06T04:00:00.000Z"
+      },
+      "paths": {
+        "videoRoot": "<本机路径>",
+        "pythonHome": "<本机路径>",
+        "modelsRoot": "<本机路径>",
+        "dataRoot": "C:/data/video",
+        "dataHome": "C:/data",
+        "ffmpeg": "<本机路径>"
+      }
+    },
+    "models": [
+      { "id": "qwen-model", "label": "Qwen3-ASR 0.6B", "ready": true, "optional": true, "sizeLabel": "1.75 GB", "path": "<本机路径>", "hint": "" },
+      { "id": "qwen-config", "label": "Qwen3-ASR 配置", "ready": true, "optional": true, "sizeLabel": "6 KB", "path": "<本机路径>", "hint": "" },
+      { "id": "sensevoice-model", "label": "SenseVoice int8", "ready": true, "sizeLabel": "228.2 MB", "path": "<本机路径>", "hint": "" },
+      { "id": "sensevoice-tokens", "label": "SenseVoice tokens", "ready": true, "sizeLabel": "309 KB", "path": "<本机路径>", "hint": "" },
+      { "id": "demucs-weights", "label": "Demucs 权重", "ready": true, "sizeLabel": "80.2 MB", "path": "<本机路径>", "hint": "" },
+      { "id": "clap-ckpt", "label": "CLAP 权重", "ready": false, "optional": true, "sizeLabel": "0 B", "path": "<本机路径>", "hint": "可选；1.86GB，按需下载" }
+    ],
+    "data": {
+      "mode": "new",
+      "home": "C:/data",
+      "root": "C:/data/video",
+      "cache": { "files": 998, "bytes": 93600000, "label": "89.3 MB", "legacyFiles": 0, "legacyBytes": 0, "legacyLabel": "0 B", "totalFiles": 998, "totalBytes": 93600000, "totalLabel": "89.3 MB" },
+      "migration": { "present": true, "at": "2026-12-06T04:00:00.000Z", "copied": 500, "skipped": 0, "conflicts": 0, "manifestName": "m.json" }
+    },
+    "gpu": {
+      "ok": true, "used": 152, "total": 8151, "usedLabel": "152 MB", "totalLabel": "8151 MB",
+      "lease": { "enabled": true, "available": true, "kind": "voice", "holder": "voice", "untilMs": 1796616000000, "waiting": 0, "waitTime": 0 },
+      "ollama": { "running": true, "loaded": [{ "id": "qwen2.5:7b", "sizeLabel": "4.7 GB" }] },
+      "lastOom": null
+    },
+    "usage": { "calls": 2, "failures": 0 },
+    "cloudUsage": { "calls": 0, "cnyLabel": "¥0.0000" },
+    "qa": {
+      "n": 2,
+      "lastAt": "2026-12-06T04:00:00.000Z",
+      "recent": [
+        { "key": "q1", "at": 1796539200000, "atIso": "2026-12-06T04:00:00.000Z", "question": "第3分钟为什么好笑", "source": "BV1", "answer": "因为她在第3分钟突然改口，先说A又说B。", "citations": ["03:20"], "model": "mock-model", "ms": 12, "cached": true }
+      ]
+    },
+    "library": { "total": 2, "missing": 0, "scans": { "lastAt": 1796539200000, "found": 2, "added": 2 } },
+    "clips": { "n": 2, "lastAt": "2026-12-06T04:00:00.000Z" }
+  },
+  "library": {
+    "ok": true, "root": "C:/data/video", "version": 1, "total": 2, "filtered": 2,
+    "scans": { "lastAt": 1796539200000, "found": 2, "added": 2 },
+    "collections": [{ "id": "col-20261206-ab12", "name": "周末看", "createdAt": 1796539200000, "items": ["lib-l-aaaaaaaaaa"] }],
+    "items": [
+      { "id": "lib-l-aaaaaaaaaa", "kind": "local", "file": "videos/a.mp4", "bvid": "", "title": "A 片", "durationSec": 127, "sizeBytes": 2, "tags": ["AI歌"], "collections": ["col-20261206-ab12"], "note": "", "cover": "", "addedAt": 1796539200000, "lastOpenedAt": 0, "missingAt": 0 },
+      { "id": "lib-b-BV1YheXzrEAw", "kind": "bili", "file": "", "bvid": "BV1YheXzrEAw", "title": "B站 片", "durationSec": 47, "sizeBytes": 0, "tags": [], "collections": [], "note": "", "cover": "shots/covers/BV1YheXzrEAw.jpg", "addedAt": 1796539200000, "lastOpenedAt": 0, "missingAt": 0 }
+    ]
+  },
+  "qa": {
+    "ok": true, "total": 2,
+    "recent": [
+      { "key": "q1", "at": 1796539200000, "atIso": "2026-12-06T04:00:00.000Z", "question": "第3分钟为什么好笑", "source": "BV1", "answer": "因为她在第3分钟突然改口，先说A又说B。", "citations": ["03:20"], "model": "mock-model", "ms": 12, "cached": true },
+      { "key": "q2", "at": 1796539140000, "atIso": "2026-12-06T03:59:00.000Z", "question": "两版有什么区别", "source": "a.mp4", "answer": "第一版短、第二版多了 12 秒结尾。", "citations": ["00:01", "01:02"], "model": "mock2", "ms": 20, "cached": true }
+    ]
+  },
+  "clips": {
+    "ok": true, "total": 2, "root": "clips", "warnings": [],
+    "clips": [
+      { "id": "clip-0123456789", "source": { "kind": "local", "file": "videos/a.mp4", "title": "A 片" }, "startSec": 0, "endSec": 15, "durationSec": 15, "score": 0.82, "reasons": { "energy": 0.9, "scene": 0.5, "line": 0.3, "hitLines": ["哈哈这里"] }, "time": "00:00–00:15", "cover": "clips/clip-0123456789/cover.jpg", "clip": "clips/clip-0123456789/clip.mp4", "shortFilm": false, "createdAt": 1796539200000, "exists": true },
+      { "id": "clip-abcdef0123", "source": { "kind": "local", "file": "videos/b.mp4", "title": "B 片" }, "startSec": 15, "endSec": 30, "durationSec": 15, "score": 0.55, "reasons": { "energy": 0.4, "scene": 0.3, "line": 0.8, "hitLines": [] }, "time": "00:15–00:30", "cover": "", "clip": "clips/clip-abcdef0123/clip.mp4", "shortFilm": true, "createdAt": 1796539199000, "exists": true }
+    ]
+  },
+  "now": 1796539200000
+}

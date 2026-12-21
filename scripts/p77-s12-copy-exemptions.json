@@ -1,0 +1,101 @@
+{
+  "$comment": "P77-S12 用户可见文案“她/她的”与大写 TA 豁免表。每条必须有 reason；整文件豁免为历史台账/旧版本记录，片段豁免为内部正则/停用字表/提示词引号内反例。门禁 scripts/test-p77-s12-copy-tone.mjs 会校验每条至少命中一次且理由非空，过期/失效即红。",
+  "version": 1,
+  "files": [
+    {
+      "file": "docs/DECISIONS.md",
+      "reason": "治理台账：主人原话与逐条转述的历史引用，按 CONTRACT §3.1 豁免历史引用，不追溯改写原话"
+    },
+    {
+      "file": "docs/ROUNDS.md",
+      "reason": "旧轮次历史记录（含 P56–P71 旧阶段成果描述），属历史归档口径，不追溯改写"
+    },
+    {
+      "file": "docs/VERSIONS.md",
+      "reason": "旧版本发布记录（与旧 CHANGELOG 同口径），历史条文保留原文"
+    }
+  ],
+  "lines": [
+    {
+      "file": "src/bili-memory.js",
+      "line": 27,
+      "fragment": "回她",
+      "reason": "内部正则字符集（私信/互动识别），不面向用户"
+    },
+    {
+      "file": "src/bili-memory.js",
+      "line": 31,
+      "fragment": "他|她|有人",
+      "reason": "内部正则字符集（互动识别），不面向用户"
+    },
+    {
+      "file": "src/bili-memory.js",
+      "line": 582,
+      "fragment": "我认识她/那是另一个号",
+      "reason": "提示词引号内的反例原话（告诉模型不要这么说），引用原文不改"
+    },
+    {
+      "file": "src/memory-search.js",
+      "line": 21,
+      "fragment": "'个她'",
+      "reason": "内部停用词/停用字表"
+    },
+    {
+      "file": "src/memory-search.js",
+      "line": 44,
+      "fragment": "你他她它们",
+      "reason": "内部停用字集合"
+    },
+    {
+      "file": "src/skill-sanitize.js",
+      "line": 78,
+      "fragment": "她说|他说",
+      "reason": "内部聊天转写识别正则"
+    },
+    {
+      "file": "src/bridge.js",
+      "line": 3327,
+      "fragment": "我|你|他|她|它",
+      "reason": "内部断句正则的尾字字符集"
+    },
+    {
+      "file": "src/self-identity.js",
+      "line": 141,
+      "fragment": "我认识她",
+      "reason": "提示词引号内的反例原话（告诉模型不要这么说），引用原文不改"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/lib/pet-chat.js",
+      "line": 105,
+      "fragment": "小肥鱼|我|她",
+      "reason": "内部正则：剥离开头发言人标签（我/她/小肥鱼），不面向用户"
+    }
+  ],
+  "debt": [
+    {
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/main.js",
+      "count": 8,
+      "reason": "桌宠主进程对话框/托盘文案仍用「她」；P77-S12 扫描面不含 pet-app（D6-FE-04 缺口），P79-S3 只清工单号；P80 统一改「ta」"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/renderer/bubble.html",
+      "count": 2,
+      "reason": "气泡窗静态占位文案仍用「她」；同上，P80 改成 ta"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/renderer/bubble.js",
+      "count": 12,
+      "reason": "气泡窗状态标题/提示（她正在想/她在干活…）仍用「她」；同上，P80 改成 ta"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/renderer/menu-core.js",
+      "count": 2,
+      "reason": "菜单提示（她一次读不了太长/她这次没说话）仍用「她」；同上，P80 改成 ta"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/renderer/menu.js",
+      "count": 7,
+      "reason": "菜单/对话框文案（双击她、她现在、退出后她会…）仍用「她」；同上，P80 改成 ta"
+    }
+  ]
+}

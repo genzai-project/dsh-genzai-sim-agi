@@ -1,0 +1,47 @@
+{
+  "positive": [
+    {
+      "name": "默认导入 + 具名导入都被使用",
+      "text": "import fs from 'node:fs';\nimport { readFile } from 'node:fs/promises';\nexport const a = fs.statSync('.');\nexport const b = readFile;\n"
+    },
+    {
+      "name": "命名空间导入被使用",
+      "text": "import * as path from 'node:path';\nexport const p = path.join('a', 'b');\n"
+    },
+    {
+      "name": "副作用导入不产生绑定（不该报）",
+      "text": "import './side-effect.js';\nexport const a = 1;\n"
+    },
+    {
+      "name": "启发式是保守的：字符串/注释里提到算「用过」（宁可漏报不误报）",
+      "text": "import { formatTitle } from './title.js';\n// formatTitle 在迁移时删了调用，注释里还留着\nconst doc = 'formatTitle';\nexport default doc;\n"
+    }
+  ],
+  "negative": [
+    {
+      "name": "默认导入没用到",
+      "text": "import fs from 'node:fs';\nexport const a = 1;\n",
+      "expect": ["fs"]
+    },
+    {
+      "name": "具名导入里只有一个没用到",
+      "text": "import { used, unused } from './m.js';\nexport const a = used;\n",
+      "expect": ["unused"]
+    },
+    {
+      "name": "别名导入（as）没用到",
+      "text": "import { real as alias } from './m.js';\nexport const a = 1;\n",
+      "expect": ["alias"]
+    },
+    {
+      "name": "命名空间导入没用到",
+      "text": "import * as ns from './m.js';\nexport const a = 1;\n",
+      "expect": ["ns"]
+    },
+    {
+      "name": "跨行花括号的具名导入里没用到的那一个",
+      "text": "import {\n  keep,\n  drop,\n} from './m.js';\nexport const a = keep;\n",
+      "expect": ["drop"]
+    }
+  ]
+}

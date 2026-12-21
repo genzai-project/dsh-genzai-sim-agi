@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <!-- 只加载本地脚本/样式；无远程内容、无 nodeIntegration。菜单窗默认 focusable:false。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; base-uri 'none'; form-action 'none'" />
+  <title>GENZAI 桌宠功能键</title>
+  <!-- P68-S3 R6：--gz-* token 的唯一来源（跟气泡同一份取值）。 -->
+  <link rel="stylesheet" href="theme-tokens.css" />
+  <link rel="stylesheet" href="menu.css" />
+</head>
+<body>
+  <div id="wrench-root" aria-hidden="true">
+    <button id="wrench" type="button" aria-label="打开桌宠功能键" title="">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 3.6a4.7 4.7 0 0 0-6 6l-5.3 5.3a1.9 1.9 0 1 0 2.7 2.7l5.3-5.3a4.7 4.7 0 0 0 6-6l-3.2 3.2-2.8-2.8 3.3-3.1Z"/></svg>
+    </button>
+  </div>
+  <div id="menu-root" role="menu" aria-label="桌宠功能键">
+    <div id="ring"></div>
+    <div id="panel" hidden></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="menu-core.js"></script>
+  <script src="menu.js"></script>
+</body>
+</html>

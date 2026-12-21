@@ -1,0 +1,8 @@
+{
+  "imports": {
+    "@noble/post-quantum/": "/m/vendor/noble/post-quantum/",
+    "@noble/curves/": "/m/vendor/noble/curves/",
+    "@noble/hashes/": "/m/vendor/noble/hashes/",
+    "@noble/ciphers/": "/m/vendor/noble/ciphers/"
+  }
+}

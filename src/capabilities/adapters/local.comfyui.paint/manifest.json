@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "id": "local.comfyui.paint",
+  "displayName": "本机画画 · ComfyUI / 无界工作台（本地免费）",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": {
+    "name": "comfyui-paint",
+    "vendor": "local",
+    "implementation": "既有 GENZAI 画画子系统（createPaintService → 无界工作台网关 127.0.0.1:8190 → ComfyUI 8188）：单队列、GPU 租约、降档重试、成片落旧作品库；本适配器只委托它并在完成后登记统一 MediaRef"
+  },
+  "description": "本机免费出图与出视频：图片走现有 ComfyUI 文生图/改图（referenceImages），视频走现有 t2v（自动生首帧）/i2v（firstFrame）。仍是一个画画队列与同一 GPU 租约；未启用或网关/ComfyUI 未运行时健康如实 unconfigured/unavailable，不自动启动服务。",
+  "capabilities": [
+    {
+      "id": "image",
+      "modes": ["default"],
+      "models": [
+        {
+          "id": "paint-image-auto",
+          "label": "本机图片（按现有画画默认/可用工作流自动选型）",
+          "input": ["text", "image"],
+          "output": ["image"],
+          "limits": { "maxReferenceImages": 4 },
+          "params": {
+            "n": { "type": "integer", "min": 1, "max": 4, "default": 1 }
+          }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    },
+    {
+      "id": "video",
+      "modes": ["t2v", "i2v"],
+      "models": [
+        {
+          "id": "paint-video-auto",
+          "label": "本机视频（按现有画画默认/可用视频工作流自动选型）",
+          "input": ["text", "image"],
+          "output": ["video"],
+          "limits": { "maxDurationSec": 5 },
+          "params": {
+            "durationSec": { "type": "integer", "min": 2, "max": 5 },
+            "generateAudio": { "type": "boolean", "enum": [false], "default": false }
+          }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": { "schema": { "type": "object", "properties": {}, "additionalProperties": false } },
+  "secrets": [],
+  "access": {
+    "callers": ["main"],
+    "network": "loopback",
+    "readsLocalFiles": true,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "requiresLease": true,
+    "guards": ["life", "profile", "selfWork", "intent"]
+  },
+  "health": {
+    "checks": [
+      { "id": "paint-gateway", "kind": "tcp", "target": "127.0.0.1:8190", "hint": "无界工作台/画画网关未监听（只读探测，不自动启动）；到画画页手动启动后再试" }
+    ],
+    "timeoutMs": 1600,
+    "cacheTtlMs": 3000,
+    "fixHint": "主人配置 subsystems.paint.enabled=false 时健康=unconfigured；网关/ComfyUI 未运行则 unavailable。健康只读，不启动服务、不出图。"
+  },
+  "cost": { "billable": false, "unit": "request", "estimate": "exact_or_upper_bound", "unknownPrice": "deny" },
+  "tests": {
+    "offline": ["scripts/test-paint-local-adapter.mjs"],
+    "liveChecklist": [
+      "S10（主人维护窗口）：启动无界工作台/ComfyUI 后，经 home_capability adapter=local.comfyui.paint 本机出图一张、出视频一段；核对单队列/GPU 租约/作品库旧文件与统一作品索引",
+      "S10：网关未启动时健康为 unavailable、零生成请求；排队中任务可取消、运行中如实不可中断"
+    ]
+  },
+  "source": {
+    "license": "项目自有画画子系统代码（既有 lib/paint-*.js）；不新增第三方依赖、不随包分发模型/工作流权重",
+    "licenseNote": "真实出图/出片依赖本机无界工作台与 ComfyUI 工作流/模型，S6 夜间未启动也未做真实生成；测试只用 fake gateway / fake paint 服务与临时数据根。",
+    "verifiedAt": "2026-12-20",
+    "evidence": ["_work/P76/s6/R17.md"]
+  },
+  "notes": "参数收窄（按现有 paint 实际能力）：image 只支持 prompt/size/n(1–4)/seed/style/referenceImages(≤4，走既有改图 kind=edit)；quality 不支持（传即 CAPABILITY_INVALID_ARGS）。video 只支持 prompt/mode(t2v|i2v)/firstFrame(i2v 必填)/durationSec(整数2–5，且不超过现行配置 videoMaxSeconds)/resolution(写成 WxH 像素)、generateAudio 只能省略或 false；lastFrame/referenceImages/aspectRatio/shot/from/characters 不支持；flf2v/s2v 在路由期 CAPABILITY_MODE_UNSUPPORTED。出片沿用既有 videoTimeoutMs/队首等待；运行中任务不可中断（既有『放弃』语义），排队中任务取消成功。成片先由旧 paint 服务落到旧作品库原目录，再复制进 <DATA_HOME>/capabilities/media 并登记统一索引（source=local.comfyui.paint, originTaskId=旧 paint jobId）；MediaRef.provenance.model 是实际选中的工作流 id。"
+}

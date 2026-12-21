@@ -1,0 +1,2249 @@
+{
+  "note": "P61-R15/R16：旧 16i-video.js 在同一份 fixture 上跑出的行为快照（六/七类事实）；新 16z-capability-video 逐项 deepEqual。",
+  "fixtures": "scripts/fixtures/capability-video-c8-fixtures.json",
+  "facts": {
+    "initial": {
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/video"
+        },
+        {
+          "method": "GET",
+          "path": "/video/library"
+        }
+      ],
+      "debounce": [
+        300
+      ],
+      "facts": {
+        "cards": [
+          {
+            "title": "看懂视频",
+            "value": "已就绪",
+            "sub": "视频处理组件就绪 自动（本地优先） 本地模型齐全 本地缓存 998 个",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "问答",
+            "value": "2 条记录",
+            "sub": "最近 2026/12/6 12:00:00 只看文字证据（不看画面）",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "片库",
+            "value": "2 部",
+            "sub": "缺文件 0 最近扫描 2026/12/6 14:40:00",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "高光",
+            "value": "2 段",
+            "sub": "最近 2026/12/6 12:00:00 只剪本地片",
+            "tone": "ok",
+            "action": ""
+          }
+        ],
+        "tabs": [
+          {
+            "label": "片库",
+            "selected": "true"
+          },
+          {
+            "label": "问答",
+            "selected": "false"
+          },
+          {
+            "label": "高光",
+            "selected": "false"
+          },
+          {
+            "label": "设置",
+            "selected": "false"
+          }
+        ],
+        "rows": [
+          "本地 A 片 本地 2:07 videos/a.mp4 AI歌 周末看",
+          "B站 片 B站 0:47 BV1YheXzrEAw 还没标签/合集"
+        ],
+        "settings": [],
+        "buttons": [
+          {
+            "label": "标签",
+            "disabled": false
+          },
+          {
+            "label": "合集",
+            "disabled": false
+          },
+          {
+            "label": "扫描本地视频",
+            "disabled": false
+          },
+          {
+            "label": "删除到回收站",
+            "disabled": false
+          },
+          {
+            "label": "释放租约",
+            "disabled": false
+          },
+          {
+            "label": "收进片库",
+            "disabled": true
+          },
+          {
+            "label": "刷新",
+            "disabled": false
+          }
+        ],
+        "links": [],
+        "images": [
+          "/api/bili/media?path=video%2Fshots%2Fcovers%2FBV1YheXzrEAw.jpg"
+        ],
+        "inputs": [
+          {
+            "type": "text",
+            "value": "",
+            "checked": null,
+            "placeholder": "搜索标题/标签/笔记"
+          },
+          {
+            "type": "text",
+            "value": "",
+            "checked": null,
+            "placeholder": "B站 BV 号，例如 BV1YheXzrEAw"
+          }
+        ],
+        "selects": [
+          {
+            "value": "",
+            "options": [
+              "全部标签",
+              "AI歌"
+            ]
+          },
+          {
+            "value": "",
+            "options": [
+              "全部合集",
+              "周末看"
+            ]
+          }
+        ],
+        "texts": {
+          "errors": [],
+          "hints": [
+            "0:47 BV1YheXzrEAw",
+            "2:07 videos/a.mp4",
+            "AI歌",
+            "B站",
+            "只存元数据，不下载 B站 视频",
+            "周末看",
+            "扫描只读本地片库；删除只进回收站；最近扫描 2026/12/6 14:40:00",
+            "本地",
+            "还没标签/合集"
+          ]
+        }
+      },
+      "polling": [
+        10000
+      ]
+    },
+    "scan": {
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/video/library"
+        },
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "library-scan"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video/library"
+        }
+      ],
+      "toasts": [
+        "✓ 扫描完成"
+      ]
+    },
+    "addWatch": {
+      "badBv": {
+        "calls": [],
+        "toasts": [
+          "✗ BV 号不对；示例 BV1YheXzrEAw"
+        ]
+      },
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "library-add-watch",
+            "bvid": "BV1YheXzrEAw"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video/library"
+        }
+      ],
+      "toasts": [
+        "✓ 已收进片库"
+      ]
+    },
+    "tag": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "library-tag",
+            "id": "lib-l-aaaaaaaaaa",
+            "tags": [
+              "ai歌",
+              "流行"
+            ],
+            "mode": "set"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video/library"
+        }
+      ],
+      "toasts": [
+        "✓ 标签已保存"
+      ]
+    },
+    "collection": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "library-collection",
+            "name": "周末看"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "library-collect",
+            "id": "lib-l-aaaaaaaaaa",
+            "collection": "周末看"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video/library"
+        }
+      ],
+      "toasts": [
+        "✓ 已加入合集"
+      ]
+    },
+    "remove": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "library-remove",
+            "id": "lib-l-aaaaaaaaaa"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video/library"
+        }
+      ],
+      "toasts": [
+        "✓ 已移到回收站"
+      ]
+    },
+    "search": {
+      "calls": [],
+      "debounce": [
+        300
+      ]
+    },
+    "filterTag": {
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/video/library?q=A+%E7%89%87"
+        }
+      ],
+      "debounce": [
+        300
+      ]
+    },
+    "filterCollection": {
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/video/library?q=A+%E7%89%87&tag=AI%E6%AD%8C"
+        }
+      ],
+      "debounce": [
+        300
+      ]
+    },
+    "refreshLibrary": {
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/video/library?q=A+%E7%89%87&tag=AI%E6%AD%8C&collection=%E5%91%A8%E6%9C%AB%E7%9C%8B"
+        },
+        {
+          "method": "GET",
+          "path": "/video/library?q=A+%E7%89%87&tag=AI%E6%AD%8C&collection=%E5%91%A8%E6%9C%AB%E7%9C%8B"
+        }
+      ]
+    },
+    "qaTab": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "qa-recent",
+            "limit": 5
+          }
+        }
+      ],
+      "facts": {
+        "cards": [
+          {
+            "title": "看懂视频",
+            "value": "已就绪",
+            "sub": "视频处理组件就绪 自动（本地优先） 本地模型齐全 本地缓存 998 个",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "问答",
+            "value": "2 条记录",
+            "sub": "最近 2026/12/6 12:00:00 只看文字证据（不看画面）",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "片库",
+            "value": "2 部",
+            "sub": "缺文件 0 最近扫描 2026/12/6 14:40:00",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "高光",
+            "value": "2 段",
+            "sub": "最近 2026/12/6 12:00:00 只剪本地片",
+            "tone": "ok",
+            "action": ""
+          }
+        ],
+        "tabs": [
+          {
+            "label": "片库",
+            "selected": "false"
+          },
+          {
+            "label": "问答",
+            "selected": "true"
+          },
+          {
+            "label": "高光",
+            "selected": "false"
+          },
+          {
+            "label": "设置",
+            "selected": "false"
+          }
+        ],
+        "rows": [
+          "问：第3分钟为什么好笑 因为她在第3分钟突然改口，先说A又说B。 [03:20] mock-model 12ms 缓存 2026/12/6 12:00:00",
+          "问：两版有什么区别 第一版短、第二版多了 12 秒结尾。 [00:01] [01:02] mock2 20ms 缓存 2026/12/6 11:59:00"
+        ],
+        "settings": [],
+        "buttons": [
+          {
+            "label": "发送问题",
+            "disabled": false
+          },
+          {
+            "label": "释放租约",
+            "disabled": false
+          }
+        ],
+        "links": [],
+        "images": [],
+        "inputs": [
+          {
+            "type": "text",
+            "value": "",
+            "checked": null,
+            "placeholder": "片源：BV 号或本地文件名"
+          },
+          {
+            "type": "text",
+            "value": "",
+            "checked": null,
+            "placeholder": "问题：第 3 分钟为什么好笑？"
+          }
+        ],
+        "selects": [
+          {
+            "value": "",
+            "options": [
+              "自动判断",
+              "本地片",
+              "B站"
+            ]
+          }
+        ],
+        "texts": {
+          "errors": [],
+          "hints": [
+            "2026/12/6 11:59:00",
+            "2026/12/6 12:00:00",
+            "[00:01]",
+            "[01:02]",
+            "[03:20]",
+            "mock-model 12ms",
+            "mock2 20ms",
+            "共 2 条 当前只看文字证据",
+            "当前只看文字证据；关键帧请在观影页的「片库」查看画面。",
+            "缓存"
+          ]
+        }
+      }
+    },
+    "askEmpty": {
+      "calls": [],
+      "toasts": [],
+      "facts": {
+        "cards": [
+          {
+            "title": "看懂视频",
+            "value": "已就绪",
+            "sub": "视频处理组件就绪 自动（本地优先） 本地模型齐全 本地缓存 998 个",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "问答",
+            "value": "2 条记录",
+            "sub": "最近 2026/12/6 12:00:00 只看文字证据（不看画面）",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "片库",
+            "value": "2 部",
+            "sub": "缺文件 0 最近扫描 2026/12/6 14:40:00",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "高光",
+            "value": "2 段",
+            "sub": "最近 2026/12/6 12:00:00 只剪本地片",
+            "tone": "ok",
+            "action": ""
+          }
+        ],
+        "tabs": [
+          {
+            "label": "片库",
+            "selected": "false"
+          },
+          {
+            "label": "问答",
+            "selected": "true"
+          },
+          {
+            "label": "高光",
+            "selected": "false"
+          },
+          {
+            "label": "设置",
+            "selected": "false"
+          }
+        ],
+        "rows": [
+          "问：第3分钟为什么好笑 因为她在第3分钟突然改口，先说A又说B。 [03:20] mock-model 12ms 缓存 2026/12/6 12:00:00",
+          "问：两版有什么区别 第一版短、第二版多了 12 秒结尾。 [00:01] [01:02] mock2 20ms 缓存 2026/12/6 11:59:00"
+        ],
+        "settings": [],
+        "buttons": [
+          {
+            "label": "发送问题",
+            "disabled": false
+          },
+          {
+            "label": "释放租约",
+            "disabled": false
+          }
+        ],
+        "links": [],
+        "images": [],
+        "inputs": [
+          {
+            "type": "text",
+            "value": "",
+            "checked": null,
+            "placeholder": "片源：BV 号或本地文件名"
+          },
+          {
+            "type": "text",
+            "value": "",
+            "checked": null,
+            "placeholder": "问题：第 3 分钟为什么好笑？"
+          }
+        ],
+        "selects": [
+          {
+            "value": "",
+            "options": [
+              "自动判断",
+              "本地片",
+              "B站"
+            ]
+          }
+        ],
+        "texts": {
+          "errors": [
+            "先填片源和问题"
+          ],
+          "hints": [
+            "2026/12/6 11:59:00",
+            "2026/12/6 12:00:00",
+            "[00:01]",
+            "[01:02]",
+            "[03:20]",
+            "mock-model 12ms",
+            "mock2 20ms",
+            "下一步：片源写 BV 号或本地文件名；问题写得越具体越好",
+            "共 2 条 当前只看文字证据",
+            "当前只看文字证据；关键帧请在观影页的「片库」查看画面。",
+            "缓存"
+          ]
+        }
+      }
+    },
+    "ask": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "ask",
+            "source": "BV1YheXzrEAw",
+            "question": "第 3 分钟为什么好笑",
+            "frames": 2
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "qa-recent",
+            "limit": 5
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video"
+        }
+      ],
+      "toasts": [
+        "✓ 已回答；只看文字证据"
+      ],
+      "facts": {
+        "cards": [
+          {
+            "title": "看懂视频",
+            "value": "已就绪",
+            "sub": "视频处理组件就绪 自动（本地优先） 本地模型齐全 本地缓存 998 个",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "问答",
+            "value": "2 条记录",
+            "sub": "最近 2026/12/6 12:00:00 只看文字证据（不看画面）",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "片库",
+            "value": "2 部",
+            "sub": "缺文件 0 最近扫描 2026/12/6 14:40:00",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "高光",
+            "value": "2 段",
+            "sub": "最近 2026/12/6 12:00:00 只剪本地片",
+            "tone": "ok",
+            "action": ""
+          }
+        ],
+        "tabs": [
+          {
+            "label": "片库",
+            "selected": "false"
+          },
+          {
+            "label": "问答",
+            "selected": "true"
+          },
+          {
+            "label": "高光",
+            "selected": "false"
+          },
+          {
+            "label": "设置",
+            "selected": "false"
+          }
+        ],
+        "rows": [
+          "问：第3分钟为什么好笑 因为她在第3分钟突然改口，先说A又说B。 [03:20] mock-model 12ms 缓存 2026/12/6 12:00:00",
+          "问：两版有什么区别 第一版短、第二版多了 12 秒结尾。 [00:01] [01:02] mock2 20ms 缓存 2026/12/6 11:59:00"
+        ],
+        "settings": [],
+        "buttons": [
+          {
+            "label": "发送问题",
+            "disabled": false
+          },
+          {
+            "label": "释放租约",
+            "disabled": false
+          }
+        ],
+        "links": [],
+        "images": [],
+        "inputs": [
+          {
+            "type": "text",
+            "value": "BV1YheXzrEAw",
+            "checked": null,
+            "placeholder": "片源：BV 号或本地文件名"
+          },
+          {
+            "type": "text",
+            "value": "第 3 分钟为什么好笑",
+            "checked": null,
+            "placeholder": "问题：第 3 分钟为什么好笑？"
+          }
+        ],
+        "selects": [
+          {
+            "value": "",
+            "options": [
+              "自动判断",
+              "本地片",
+              "B站"
+            ]
+          }
+        ],
+        "texts": {
+          "errors": [],
+          "hints": [
+            "2026/12/6 11:59:00",
+            "2026/12/6 12:00:00",
+            "[00:01]",
+            "[01:02]",
+            "[03:20]",
+            "mock-model 12ms",
+            "mock-model 9ms",
+            "mock2 20ms",
+            "共 2 条 当前只看文字证据",
+            "当前只看文字证据；关键帧请在观影页的「片库」查看画面。",
+            "新生成",
+            "缓存"
+          ]
+        }
+      }
+    },
+    "askFail": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "ask",
+            "source": "BV1YheXzrEAw",
+            "question": "第 3 分钟为什么好笑",
+            "frames": 2
+          }
+        }
+      ],
+      "toasts": [],
+      "facts": {
+        "cards": [
+          {
+            "title": "看懂视频",
+            "value": "已就绪",
+            "sub": "视频处理组件就绪 自动（本地优先） 本地模型齐全 本地缓存 998 个",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "问答",
+            "value": "2 条记录",
+            "sub": "最近 2026/12/6 12:00:00 只看文字证据（不看画面）",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "片库",
+            "value": "2 部",
+            "sub": "缺文件 0 最近扫描 2026/12/6 14:40:00",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "高光",
+            "value": "2 段",
+            "sub": "最近 2026/12/6 12:00:00 只剪本地片",
+            "tone": "ok",
+            "action": ""
+          }
+        ],
+        "tabs": [
+          {
+            "label": "片库",
+            "selected": "false"
+          },
+          {
+            "label": "问答",
+            "selected": "true"
+          },
+          {
+            "label": "高光",
+            "selected": "false"
+          },
+          {
+            "label": "设置",
+            "selected": "false"
+          }
+        ],
+        "rows": [
+          "问：第3分钟为什么好笑 因为她在第3分钟突然改口，先说A又说B。 [03:20] mock-model 12ms 缓存 2026/12/6 12:00:00",
+          "问：两版有什么区别 第一版短、第二版多了 12 秒结尾。 [00:01] [01:02] mock2 20ms 缓存 2026/12/6 11:59:00"
+        ],
+        "settings": [],
+        "buttons": [
+          {
+            "label": "发送问题",
+            "disabled": false
+          },
+          {
+            "label": "释放租约",
+            "disabled": false
+          }
+        ],
+        "links": [],
+        "images": [],
+        "inputs": [
+          {
+            "type": "text",
+            "value": "BV1YheXzrEAw",
+            "checked": null,
+            "placeholder": "片源：BV 号或本地文件名"
+          },
+          {
+            "type": "text",
+            "value": "第 3 分钟为什么好笑",
+            "checked": null,
+            "placeholder": "问题：第 3 分钟为什么好笑？"
+          }
+        ],
+        "selects": [
+          {
+            "value": "",
+            "options": [
+              "自动判断",
+              "本地片",
+              "B站"
+            ]
+          }
+        ],
+        "texts": {
+          "errors": [
+            "问答失败"
+          ],
+          "hints": [
+            "2026/12/6 11:59:00",
+            "2026/12/6 12:00:00",
+            "[00:01]",
+            "[01:02]",
+            "[03:20]",
+            "mock-model 12ms",
+            "mock2 20ms",
+            "下一步：重试一次",
+            "共 2 条 当前只看文字证据",
+            "当前只看文字证据；关键帧请在观影页的「片库」查看画面。",
+            "缓存"
+          ]
+        }
+      }
+    },
+    "clipsTab": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "clips-list"
+          }
+        }
+      ],
+      "facts": {
+        "cards": [
+          {
+            "title": "看懂视频",
+            "value": "已就绪",
+            "sub": "视频处理组件就绪 自动（本地优先） 本地模型齐全 本地缓存 998 个",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "问答",
+            "value": "2 条记录",
+            "sub": "最近 2026/12/6 12:00:00 只看文字证据（不看画面）",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "片库",
+            "value": "2 部",
+            "sub": "缺文件 0 最近扫描 2026/12/6 14:40:00",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "高光",
+            "value": "2 段",
+            "sub": "最近 2026/12/6 12:00:00 只剪本地片",
+            "tone": "ok",
+            "action": ""
+          }
+        ],
+        "tabs": [
+          {
+            "label": "片库",
+            "selected": "false"
+          },
+          {
+            "label": "问答",
+            "selected": "false"
+          },
+          {
+            "label": "高光",
+            "selected": "true"
+          },
+          {
+            "label": "设置",
+            "selected": "false"
+          }
+        ],
+        "rows": [
+          "A 片 0:15 82 分 00:00–00:15 clip-0123456789 台词：哈哈这里",
+          "没有封面 B 片 0:15 55 分 00:15–00:30 clip-abcdef0123 能量 40 切点 30 台词 80 片短，段数/时长已收"
+        ],
+        "settings": [],
+        "buttons": [
+          {
+            "label": "删除到回收站",
+            "disabled": false
+          },
+          {
+            "label": "生成高光",
+            "disabled": false
+          },
+          {
+            "label": "释放租约",
+            "disabled": false
+          }
+        ],
+        "links": [
+          {
+            "label": "播放",
+            "href": "/api/video/media?path=clips%2Fclip-0123456789%2Fclip.mp4"
+          },
+          {
+            "label": "播放",
+            "href": "/api/video/media?path=clips%2Fclip-abcdef0123%2Fclip.mp4"
+          }
+        ],
+        "images": [
+          "/api/video/media?path=clips%2Fclip-0123456789%2Fcover.jpg"
+        ],
+        "inputs": [
+          {
+            "type": "number",
+            "value": 3,
+            "checked": null,
+            "placeholder": ""
+          },
+          {
+            "type": "number",
+            "value": 15,
+            "checked": null,
+            "placeholder": ""
+          },
+          {
+            "type": "number",
+            "value": 45,
+            "checked": null,
+            "placeholder": ""
+          }
+        ],
+        "selects": [
+          {
+            "value": "",
+            "options": [
+              "选一部本地片",
+              "A 片"
+            ]
+          }
+        ],
+        "texts": {
+          "errors": [],
+          "hints": [
+            "00:00–00:15 clip-0123456789",
+            "00:15–00:30 clip-abcdef0123",
+            "0:15 55 分",
+            "0:15 82 分",
+            "3 秒窗评分：能量 0.45 / 切点 0.35 / 台词 0.20；只剪本地片，删除只进回收站。",
+            "台词：哈哈这里",
+            "片短，段数/时长已收",
+            "能量 40 切点 30 台词 80",
+            "高光只剪本地片：先把要剪的视频加进「片库」，再点「扫描」。"
+          ]
+        }
+      }
+    },
+    "clipEmptySource": {
+      "calls": [],
+      "toasts": [],
+      "facts": {
+        "cards": [
+          {
+            "title": "看懂视频",
+            "value": "已就绪",
+            "sub": "视频处理组件就绪 自动（本地优先） 本地模型齐全 本地缓存 998 个",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "问答",
+            "value": "2 条记录",
+            "sub": "最近 2026/12/6 12:00:00 只看文字证据（不看画面）",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "片库",
+            "value": "2 部",
+            "sub": "缺文件 0 最近扫描 2026/12/6 14:40:00",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "高光",
+            "value": "2 段",
+            "sub": "最近 2026/12/6 12:00:00 只剪本地片",
+            "tone": "ok",
+            "action": ""
+          }
+        ],
+        "tabs": [
+          {
+            "label": "片库",
+            "selected": "false"
+          },
+          {
+            "label": "问答",
+            "selected": "false"
+          },
+          {
+            "label": "高光",
+            "selected": "true"
+          },
+          {
+            "label": "设置",
+            "selected": "false"
+          }
+        ],
+        "rows": [
+          "A 片 0:15 82 分 00:00–00:15 clip-0123456789 台词：哈哈这里",
+          "没有封面 B 片 0:15 55 分 00:15–00:30 clip-abcdef0123 能量 40 切点 30 台词 80 片短，段数/时长已收"
+        ],
+        "settings": [],
+        "buttons": [
+          {
+            "label": "删除到回收站",
+            "disabled": false
+          },
+          {
+            "label": "生成高光",
+            "disabled": false
+          },
+          {
+            "label": "释放租约",
+            "disabled": false
+          }
+        ],
+        "links": [
+          {
+            "label": "播放",
+            "href": "/api/video/media?path=clips%2Fclip-0123456789%2Fclip.mp4"
+          },
+          {
+            "label": "播放",
+            "href": "/api/video/media?path=clips%2Fclip-abcdef0123%2Fclip.mp4"
+          }
+        ],
+        "images": [
+          "/api/video/media?path=clips%2Fclip-0123456789%2Fcover.jpg"
+        ],
+        "inputs": [
+          {
+            "type": "number",
+            "value": 3,
+            "checked": null,
+            "placeholder": ""
+          },
+          {
+            "type": "number",
+            "value": 15,
+            "checked": null,
+            "placeholder": ""
+          },
+          {
+            "type": "number",
+            "value": 45,
+            "checked": null,
+            "placeholder": ""
+          }
+        ],
+        "selects": [
+          {
+            "value": "",
+            "options": [
+              "选一部本地片",
+              "A 片"
+            ]
+          }
+        ],
+        "texts": {
+          "errors": [
+            "先选一部本地片"
+          ],
+          "hints": [
+            "00:00–00:15 clip-0123456789",
+            "00:15–00:30 clip-abcdef0123",
+            "0:15 55 分",
+            "0:15 82 分",
+            "3 秒窗评分：能量 0.45 / 切点 0.35 / 台词 0.20；只剪本地片，删除只进回收站。",
+            "下一步：片库还没有本地片时，先去「片库」点扫描",
+            "台词：哈哈这里",
+            "片短，段数/时长已收",
+            "能量 40 切点 30 台词 80",
+            "高光只剪本地片：先把要剪的视频加进「片库」，再点「扫描」。"
+          ]
+        }
+      }
+    },
+    "clipGenerate": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "clips",
+            "source": "videos/a.mp4",
+            "count": 3,
+            "minSec": 15,
+            "maxSec": 45
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "clips-list"
+          }
+        }
+      ],
+      "toasts": [
+        "✓ 已生成 1 段"
+      ],
+      "facts": {
+        "cards": [
+          {
+            "title": "看懂视频",
+            "value": "已就绪",
+            "sub": "视频处理组件就绪 自动（本地优先） 本地模型齐全 本地缓存 998 个",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "问答",
+            "value": "2 条记录",
+            "sub": "最近 2026/12/6 12:00:00 只看文字证据（不看画面）",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "片库",
+            "value": "2 部",
+            "sub": "缺文件 0 最近扫描 2026/12/6 14:40:00",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "高光",
+            "value": "2 段",
+            "sub": "最近 2026/12/6 12:00:00 只剪本地片",
+            "tone": "ok",
+            "action": ""
+          }
+        ],
+        "tabs": [
+          {
+            "label": "片库",
+            "selected": "false"
+          },
+          {
+            "label": "问答",
+            "selected": "false"
+          },
+          {
+            "label": "高光",
+            "selected": "true"
+          },
+          {
+            "label": "设置",
+            "selected": "false"
+          }
+        ],
+        "rows": [
+          "A 片 0:15 82 分 00:00–00:15 clip-0123456789 台词：哈哈这里",
+          "没有封面 B 片 0:15 55 分 00:15–00:30 clip-abcdef0123 能量 40 切点 30 台词 80 片短，段数/时长已收"
+        ],
+        "settings": [],
+        "buttons": [
+          {
+            "label": "删除到回收站",
+            "disabled": false
+          },
+          {
+            "label": "生成高光",
+            "disabled": false
+          },
+          {
+            "label": "释放租约",
+            "disabled": false
+          }
+        ],
+        "links": [
+          {
+            "label": "播放",
+            "href": "/api/video/media?path=clips%2Fclip-0123456789%2Fclip.mp4"
+          },
+          {
+            "label": "播放",
+            "href": "/api/video/media?path=clips%2Fclip-abcdef0123%2Fclip.mp4"
+          }
+        ],
+        "images": [
+          "/api/video/media?path=clips%2Fclip-0123456789%2Fcover.jpg"
+        ],
+        "inputs": [
+          {
+            "type": "number",
+            "value": 3,
+            "checked": null,
+            "placeholder": ""
+          },
+          {
+            "type": "number",
+            "value": 15,
+            "checked": null,
+            "placeholder": ""
+          },
+          {
+            "type": "number",
+            "value": 45,
+            "checked": null,
+            "placeholder": ""
+          }
+        ],
+        "selects": [
+          {
+            "value": "videos/a.mp4",
+            "options": [
+              "选一部本地片",
+              "A 片"
+            ]
+          }
+        ],
+        "texts": {
+          "errors": [],
+          "hints": [
+            "00:00–00:15 clip-0123456789",
+            "00:15–00:30 clip-abcdef0123",
+            "0:15 55 分",
+            "0:15 82 分",
+            "3 秒窗评分：能量 0.45 / 切点 0.35 / 台词 0.20；只剪本地片，删除只进回收站。",
+            "台词：哈哈这里",
+            "已生成 1 段 321ms",
+            "片短，段数/时长已收",
+            "能量 40 切点 30 台词 80",
+            "高光只剪本地片：先把要剪的视频加进「片库」，再点「扫描」。"
+          ]
+        }
+      }
+    },
+    "clipRemove": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "clips-remove",
+            "id": "clip-0123456789"
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "clips-list"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video"
+        }
+      ],
+      "toasts": [
+        "✓ 已移到回收站"
+      ]
+    },
+    "settingsTab": {
+      "calls": [],
+      "facts": {
+        "cards": [
+          {
+            "title": "看懂视频",
+            "value": "已就绪",
+            "sub": "视频处理组件就绪 自动（本地优先） 本地模型齐全 本地缓存 998 个",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "问答",
+            "value": "2 条记录",
+            "sub": "最近 2026/12/6 12:00:00 只看文字证据（不看画面）",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "片库",
+            "value": "2 部",
+            "sub": "缺文件 0 最近扫描 2026/12/6 14:40:00",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "高光",
+            "value": "2 段",
+            "sub": "最近 2026/12/6 12:00:00 只剪本地片",
+            "tone": "ok",
+            "action": ""
+          }
+        ],
+        "tabs": [
+          {
+            "label": "片库",
+            "selected": "false"
+          },
+          {
+            "label": "问答",
+            "selected": "false"
+          },
+          {
+            "label": "高光",
+            "selected": "false"
+          },
+          {
+            "label": "设置",
+            "selected": "true"
+          }
+        ],
+        "rows": [
+          "Qwen3-ASR 0.6B 就绪 占用 1.75 GB 可选：音乐与歌词优先",
+          "SenseVoice 就绪 占用 228.2 MB 默认的说话识别引擎；不占显存，短片也快",
+          "Demucs 就绪 占用 80.2 MB 人声与伴奏分离；只对音乐类内容按需启用",
+          "本地转写服务 已就绪 本地转写已就绪 人声分离已就绪；旧的音乐标签与深度理解仍可在这里兜底",
+          "环境体检 就绪 必需 3 项 最近 2026/12/6 12:00:00",
+          "本地运行环境 已就绪 3.12.10",
+          "本地模型 必需模型已齐 可分析",
+          "数据迁移 已迁移 旧数据已复制留档（复制 500 / 跳过 0 / 冲突 0）；旧目录保留不删除"
+        ],
+        "settings": [
+          {
+            "label": "识别引擎",
+            "hint": "自动：说话识别与音乐/歌词识别自动分配；也可以在这里固定一种本机引擎",
+            "badge": "",
+            "kind": "select",
+            "value": "auto",
+            "options": [
+              "自动（本地优先）",
+              "SenseVoice（本地）",
+              "Qwen3-ASR（本地）",
+              "云端 DashScope（默认关）"
+            ]
+          },
+          {
+            "label": "无字幕时自动听",
+            "hint": "默认开；有字幕仍字幕优先；超过上限自动跳过（--asr 可强制）",
+            "badge": "",
+            "kind": "switch",
+            "checked": true
+          },
+          {
+            "label": "允许云端识别",
+            "hint": "默认关闭；云端识别未配置时不会发请求，媒体不会自动上传。已用 0 次 / ¥0.0000",
+            "badge": "未配置",
+            "kind": "switch",
+            "checked": false
+          },
+          {
+            "label": "识别语言",
+            "hint": "默认中文；auto 让引擎自己判断",
+            "badge": "",
+            "kind": "select",
+            "value": "zh",
+            "options": [
+              "中文",
+              "英文",
+              "日文",
+              "韩语",
+              "粤语",
+              "自动判断"
+            ]
+          },
+          {
+            "label": "多个本机任务共用显存的排队开关",
+            "hint": "默认开；优先级：发声 > 画画 > 文字/批处理，同级先来先跑；只排队不抢占。关掉后本页任务不申请排队",
+            "badge": "",
+            "kind": "switch",
+            "checked": true
+          },
+          {
+            "label": "本机额外模型服务",
+            "hint": "只读观测：这里有本机模型服务在跑；本页不会加载或卸载它。文字模型请在 DSH 里配置。",
+            "badge": "运行中",
+            "kind": "none"
+          },
+          {
+            "label": "最近显存不足",
+            "hint": "有记录会显示在这里；显存租约跨能力共用，不影响正常使用",
+            "badge": "无",
+            "kind": "none"
+          },
+          {
+            "label": "本地转写服务端口",
+            "hint": "只监听本机；1024–65535，默认 8765",
+            "badge": "",
+            "kind": "number",
+            "value": 8765,
+            "min": 1024,
+            "max": 65535
+          },
+          {
+            "label": "空闲自动停（分钟）",
+            "hint": "1–120 分钟，默认 10；空闲到点自动停，下次用时再启动",
+            "badge": "",
+            "kind": "number",
+            "value": 10,
+            "min": 1,
+            "max": 120
+          }
+        ],
+        "buttons": [
+          {
+            "label": "按需",
+            "disabled": true
+          },
+          {
+            "label": "测试",
+            "disabled": false
+          },
+          {
+            "label": "测说话识别",
+            "disabled": false
+          },
+          {
+            "label": "启动本地转写服务",
+            "disabled": false
+          },
+          {
+            "label": "去听音页",
+            "disabled": false
+          },
+          {
+            "label": "释放租约",
+            "disabled": false
+          },
+          {
+            "label": "刷新",
+            "disabled": false
+          },
+          {
+            "label": "刷新状态",
+            "disabled": false
+          },
+          {
+            "label": "停止本地转写服务",
+            "disabled": false
+          },
+          {
+            "label": "已保存",
+            "disabled": true
+          },
+          {
+            "label": "重新读取",
+            "disabled": true
+          },
+          {
+            "label": "重新体检",
+            "disabled": false
+          }
+        ],
+        "links": [],
+        "images": [],
+        "inputs": [
+          {
+            "type": "checkbox",
+            "value": null,
+            "checked": true,
+            "placeholder": ""
+          },
+          {
+            "type": "checkbox",
+            "value": null,
+            "checked": false,
+            "placeholder": ""
+          },
+          {
+            "type": "checkbox",
+            "value": null,
+            "checked": true,
+            "placeholder": ""
+          },
+          {
+            "type": "number",
+            "value": 8765,
+            "checked": null,
+            "placeholder": ""
+          },
+          {
+            "type": "number",
+            "value": 10,
+            "checked": null,
+            "placeholder": ""
+          }
+        ],
+        "selects": [
+          {
+            "value": "auto",
+            "options": [
+              "自动（本地优先）",
+              "SenseVoice（本地）",
+              "Qwen3-ASR（本地）",
+              "云端 DashScope（默认关）"
+            ]
+          },
+          {
+            "value": "zh",
+            "options": [
+              "中文",
+              "英文",
+              "日文",
+              "韩语",
+              "粤语",
+              "自动判断"
+            ]
+          }
+        ],
+        "texts": {
+          "errors": [],
+          "hints": [
+            "3.12.10",
+            "B站",
+            "qwen2.5:7b 4.7 GB",
+            "主循环",
+            "人声与伴奏分离；只对音乐类内容按需启用",
+            "今日测试 2 次 失败 0",
+            "占用 1.75 GB",
+            "占用 228.2 MB",
+            "占用 80.2 MB",
+            "可分析",
+            "可选：音乐与歌词优先",
+            "就绪",
+            "已就绪",
+            "已迁移",
+            "必需 3 项 最近 2026/12/6 12:00:00",
+            "必需模型已齐",
+            "改动只影响下一次调用",
+            "改完点「保存」；有未保存改动时，10 秒静默刷新不会覆盖草稿。",
+            "旧数据已复制留档（复制 500 / 跳过 0 / 冲突 0）；旧目录保留不删除",
+            "最近没有显存不足记录",
+            "本地组件启停 / 环境体检 / 本地模型与迁移信息；不含密钥",
+            "本地转写与理解缓存：998 个（89.3 MB）。旧缓存只读保留，不删除。",
+            "本地转写已就绪 人声分离已就绪；旧的音乐标签与深度理解仍可在这里兜底",
+            "看懂视频只给主循环与 B站 使用；页面只读，不会自己动用模型",
+            "这里只查看看懂视频要用的本地模型是否就绪、最近测试结果；缺什么会直接说明，不在这里下载。听音模型在「听音」页。",
+            "音乐理解、识曲、标签、深度听懂和曲库都在「听音」页设置和查看。",
+            "默认的说话识别引擎；不占显存，短片也快"
+          ]
+        }
+      }
+    },
+    "save": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "settings",
+            "settings": {
+              "enabled": true,
+              "asr": {
+                "provider": "auto",
+                "cloud": false,
+                "language": "zh",
+                "auto": true,
+                "autoMaxSec": 1800
+              },
+              "gpu": {
+                "lease": true
+              },
+              "sidecar": {
+                "port": 8765,
+                "idleMinutes": 20
+              },
+              "keys": {
+                "asrCloud": {
+                  "configured": false
+                }
+              }
+            },
+            "baseStamp": {
+              "unified": "video-stamp"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video"
+        }
+      ],
+      "toasts": [
+        "✓ 已保存；下一次调用生效"
+      ]
+    },
+    "testAsr": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "test-asr"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video"
+        }
+      ],
+      "toasts": [
+        "✓ 语音识别正常（110ms）"
+      ]
+    },
+    "checkEnv": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "check-env"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video"
+        }
+      ],
+      "toasts": [
+        "✓ 视频环境核心就绪"
+      ],
+      "facts": {
+        "cards": [
+          {
+            "title": "看懂视频",
+            "value": "已就绪",
+            "sub": "视频处理组件就绪 自动（本地优先） 本地模型齐全 本地缓存 998 个",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "问答",
+            "value": "2 条记录",
+            "sub": "最近 2026/12/6 12:00:00 只看文字证据（不看画面）",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "片库",
+            "value": "2 部",
+            "sub": "缺文件 0 最近扫描 2026/12/6 14:40:00",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "高光",
+            "value": "2 段",
+            "sub": "最近 2026/12/6 12:00:00 只剪本地片",
+            "tone": "ok",
+            "action": ""
+          }
+        ],
+        "tabs": [
+          {
+            "label": "片库",
+            "selected": "false"
+          },
+          {
+            "label": "问答",
+            "selected": "false"
+          },
+          {
+            "label": "高光",
+            "selected": "false"
+          },
+          {
+            "label": "设置",
+            "selected": "true"
+          }
+        ],
+        "rows": [
+          "Qwen3-ASR 0.6B 就绪 占用 1.75 GB 可选：音乐与歌词优先 110ms",
+          "SenseVoice 就绪 占用 228.2 MB 默认的说话识别引擎；不占显存，短片也快 110ms",
+          "Demucs 就绪 占用 80.2 MB 人声与伴奏分离；只对音乐类内容按需启用",
+          "本地转写服务 已就绪 本地转写已就绪 人声分离已就绪；旧的音乐标签与深度理解仍可在这里兜底",
+          "环境体检 就绪 必需 3 项 最近 2026/12/6 12:00:00",
+          "本地运行环境 已就绪 3.12.10",
+          "本地模型 必需模型已齐 可分析",
+          "数据迁移 已迁移 旧数据已复制留档（复制 500 / 跳过 0 / 冲突 0）；旧目录保留不删除"
+        ],
+        "settings": [
+          {
+            "label": "识别引擎",
+            "hint": "自动：说话识别与音乐/歌词识别自动分配；也可以在这里固定一种本机引擎",
+            "badge": "",
+            "kind": "select",
+            "value": "auto",
+            "options": [
+              "自动（本地优先）",
+              "SenseVoice（本地）",
+              "Qwen3-ASR（本地）",
+              "云端 DashScope（默认关）"
+            ]
+          },
+          {
+            "label": "无字幕时自动听",
+            "hint": "默认开；有字幕仍字幕优先；超过上限自动跳过（--asr 可强制）",
+            "badge": "",
+            "kind": "switch",
+            "checked": true
+          },
+          {
+            "label": "允许云端识别",
+            "hint": "默认关闭；云端识别未配置时不会发请求，媒体不会自动上传。已用 0 次 / ¥0.0000",
+            "badge": "未配置",
+            "kind": "switch",
+            "checked": false
+          },
+          {
+            "label": "识别语言",
+            "hint": "默认中文；auto 让引擎自己判断",
+            "badge": "",
+            "kind": "select",
+            "value": "zh",
+            "options": [
+              "中文",
+              "英文",
+              "日文",
+              "韩语",
+              "粤语",
+              "自动判断"
+            ]
+          },
+          {
+            "label": "多个本机任务共用显存的排队开关",
+            "hint": "默认开；优先级：发声 > 画画 > 文字/批处理，同级先来先跑；只排队不抢占。关掉后本页任务不申请排队",
+            "badge": "",
+            "kind": "switch",
+            "checked": true
+          },
+          {
+            "label": "本机额外模型服务",
+            "hint": "只读观测：这里有本机模型服务在跑；本页不会加载或卸载它。文字模型请在 DSH 里配置。",
+            "badge": "运行中",
+            "kind": "none"
+          },
+          {
+            "label": "最近显存不足",
+            "hint": "有记录会显示在这里；显存租约跨能力共用，不影响正常使用",
+            "badge": "无",
+            "kind": "none"
+          },
+          {
+            "label": "本地转写服务端口",
+            "hint": "只监听本机；1024–65535，默认 8765",
+            "badge": "",
+            "kind": "number",
+            "value": 8765,
+            "min": 1024,
+            "max": 65535
+          },
+          {
+            "label": "空闲自动停（分钟）",
+            "hint": "1–120 分钟，默认 10；空闲到点自动停，下次用时再启动",
+            "badge": "",
+            "kind": "number",
+            "value": 10,
+            "min": 1,
+            "max": 120
+          }
+        ],
+        "buttons": [
+          {
+            "label": "按需",
+            "disabled": true
+          },
+          {
+            "label": "测试",
+            "disabled": false
+          },
+          {
+            "label": "测说话识别",
+            "disabled": false
+          },
+          {
+            "label": "启动本地转写服务",
+            "disabled": false
+          },
+          {
+            "label": "去听音页",
+            "disabled": false
+          },
+          {
+            "label": "释放租约",
+            "disabled": false
+          },
+          {
+            "label": "刷新",
+            "disabled": false
+          },
+          {
+            "label": "刷新状态",
+            "disabled": false
+          },
+          {
+            "label": "停止本地转写服务",
+            "disabled": false
+          },
+          {
+            "label": "已保存",
+            "disabled": true
+          },
+          {
+            "label": "重新读取",
+            "disabled": true
+          },
+          {
+            "label": "重新体检",
+            "disabled": false
+          }
+        ],
+        "links": [],
+        "images": [],
+        "inputs": [
+          {
+            "type": "checkbox",
+            "value": null,
+            "checked": true,
+            "placeholder": ""
+          },
+          {
+            "type": "checkbox",
+            "value": null,
+            "checked": false,
+            "placeholder": ""
+          },
+          {
+            "type": "checkbox",
+            "value": null,
+            "checked": true,
+            "placeholder": ""
+          },
+          {
+            "type": "number",
+            "value": 8765,
+            "checked": null,
+            "placeholder": ""
+          },
+          {
+            "type": "number",
+            "value": 10,
+            "checked": null,
+            "placeholder": ""
+          }
+        ],
+        "selects": [
+          {
+            "value": "auto",
+            "options": [
+              "自动（本地优先）",
+              "SenseVoice（本地）",
+              "Qwen3-ASR（本地）",
+              "云端 DashScope（默认关）"
+            ]
+          },
+          {
+            "value": "zh",
+            "options": [
+              "中文",
+              "英文",
+              "日文",
+              "韩语",
+              "粤语",
+              "自动判断"
+            ]
+          }
+        ],
+        "texts": {
+          "errors": [],
+          "hints": [
+            "110ms",
+            "3.12.10",
+            "B站",
+            "qwen2.5:7b 4.7 GB",
+            "主循环",
+            "人声与伴奏分离；只对音乐类内容按需启用",
+            "今日测试 2 次 失败 0",
+            "占用 1.75 GB",
+            "占用 228.2 MB",
+            "占用 80.2 MB",
+            "可分析",
+            "可选：音乐与歌词优先",
+            "就绪",
+            "已就绪",
+            "已迁移",
+            "必需 3 项 最近 2026/12/6 12:00:00",
+            "必需模型已齐",
+            "改动只影响下一次调用",
+            "改完点「保存」；有未保存改动时，10 秒静默刷新不会覆盖草稿。",
+            "旧数据已复制留档（复制 500 / 跳过 0 / 冲突 0）；旧目录保留不删除",
+            "最近没有显存不足记录",
+            "最近测试：说话识别 sensevoice 110ms 4 字 你好世界",
+            "本地组件启停 / 环境体检 / 本地模型与迁移信息；不含密钥",
+            "本地转写与理解缓存：998 个（89.3 MB）。旧缓存只读保留，不删除。",
+            "本地转写已就绪 人声分离已就绪；旧的音乐标签与深度理解仍可在这里兜底",
+            "看懂视频只给主循环与 B站 使用；页面只读，不会自己动用模型",
+            "这里只查看看懂视频要用的本地模型是否就绪、最近测试结果；缺什么会直接说明，不在这里下载。听音模型在「听音」页。",
+            "音乐理解、识曲、标签、深度听懂和曲库都在「听音」页设置和查看。",
+            "默认的说话识别引擎；不占显存，短片也快"
+          ]
+        }
+      }
+    },
+    "startSidecar": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "start-sidecar"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video"
+        }
+      ],
+      "toasts": [
+        "✓ 边车已启动"
+      ]
+    },
+    "stopSidecar": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "stop-sidecar"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video"
+        }
+      ],
+      "toasts": [
+        "✓ 边车已停止"
+      ]
+    },
+    "refreshStatus": {
+      "calls": [
+        {
+          "method": "GET",
+          "path": "/video"
+        }
+      ]
+    },
+    "gpuDetail": {
+      "text": "租约 开 排队 0 发声 到期 2026/12/7 12:00:00 Ollama：qwen2.5:7b 4.7 GB 最近没有显存不足记录 说话识别固定用 CPU、不占显存；释放租约只让出排队位，不终止正在跑的任务"
+    },
+    "leaseRelease": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/video",
+          "body": {
+            "action": "lease-release"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/video"
+        }
+      ],
+      "toasts": [
+        "✓ 已释放显存租约"
+      ]
+    },
+    "statusError": {
+      "facts": {
+        "cards": [
+          {
+            "title": "看懂视频",
+            "value": "已就绪",
+            "sub": "视频处理组件就绪 自动（本地优先） 本地模型齐全 本地缓存 998 个",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "问答",
+            "value": "2 条记录",
+            "sub": "最近 2026/12/6 12:00:00 只看文字证据（不看画面）",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "片库",
+            "value": "2 部",
+            "sub": "缺文件 0 最近扫描 2026/12/6 14:40:00",
+            "tone": "ok",
+            "action": ""
+          },
+          {
+            "title": "高光",
+            "value": "2 段",
+            "sub": "最近 2026/12/6 12:00:00 只剪本地片",
+            "tone": "ok",
+            "action": ""
+          }
+        ],
+        "tabs": [
+          {
+            "label": "片库",
+            "selected": "false"
+          },
+          {
+            "label": "问答",
+            "selected": "false"
+          },
+          {
+            "label": "高光",
+            "selected": "false"
+          },
+          {
+            "label": "设置",
+            "selected": "true"
+          }
+        ],
+        "rows": [
+          "Qwen3-ASR 0.6B 就绪 占用 1.75 GB 可选：音乐与歌词优先 110ms",
+          "SenseVoice 就绪 占用 228.2 MB 默认的说话识别引擎；不占显存，短片也快 110ms",
+          "Demucs 就绪 占用 80.2 MB 人声与伴奏分离；只对音乐类内容按需启用",
+          "本地转写服务 已就绪 本地转写已就绪 人声分离已就绪；旧的音乐标签与深度理解仍可在这里兜底",
+          "环境体检 就绪 必需 3 项 最近 2026/12/6 12:00:00",
+          "本地运行环境 已就绪 3.12.10",
+          "本地模型 必需模型已齐 可分析",
+          "数据迁移 已迁移 旧数据已复制留档（复制 500 / 跳过 0 / 冲突 0）；旧目录保留不删除"
+        ],
+        "settings": [
+          {
+            "label": "识别引擎",
+            "hint": "自动：说话识别与音乐/歌词识别自动分配；也可以在这里固定一种本机引擎",
+            "badge": "",
+            "kind": "select",
+            "value": "auto",
+            "options": [
+              "自动（本地优先）",
+              "SenseVoice（本地）",
+              "Qwen3-ASR（本地）",
+              "云端 DashScope（默认关）"
+            ]
+          },
+          {
+            "label": "无字幕时自动听",
+            "hint": "默认开；有字幕仍字幕优先；超过上限自动跳过（--asr 可强制）",
+            "badge": "",
+            "kind": "switch",
+            "checked": true
+          },
+          {
+            "label": "允许云端识别",
+            "hint": "默认关闭；云端识别未配置时不会发请求，媒体不会自动上传。已用 0 次 / ¥0.0000",
+            "badge": "未配置",
+            "kind": "switch",
+            "checked": false
+          },
+          {
+            "label": "识别语言",
+            "hint": "默认中文；auto 让引擎自己判断",
+            "badge": "",
+            "kind": "select",
+            "value": "zh",
+            "options": [
+              "中文",
+              "英文",
+              "日文",
+              "韩语",
+              "粤语",
+              "自动判断"
+            ]
+          },
+          {
+            "label": "多个本机任务共用显存的排队开关",
+            "hint": "默认开；优先级：发声 > 画画 > 文字/批处理，同级先来先跑；只排队不抢占。关掉后本页任务不申请排队",
+            "badge": "",
+            "kind": "switch",
+            "checked": true
+          },
+          {
+            "label": "本机额外模型服务",
+            "hint": "只读观测：这里有本机模型服务在跑；本页不会加载或卸载它。文字模型请在 DSH 里配置。",
+            "badge": "运行中",
+            "kind": "none"
+          },
+          {
+            "label": "最近显存不足",
+            "hint": "有记录会显示在这里；显存租约跨能力共用，不影响正常使用",
+            "badge": "无",
+            "kind": "none"
+          },
+          {
+            "label": "本地转写服务端口",
+            "hint": "只监听本机；1024–65535，默认 8765",
+            "badge": "",
+            "kind": "number",
+            "value": 8765,
+            "min": 1024,
+            "max": 65535
+          },
+          {
+            "label": "空闲自动停（分钟）",
+            "hint": "1–120 分钟，默认 10；空闲到点自动停，下次用时再启动",
+            "badge": "",
+            "kind": "number",
+            "value": 10,
+            "min": 1,
+            "max": 120
+          }
+        ],
+        "buttons": [
+          {
+            "label": "按需",
+            "disabled": true
+          },
+          {
+            "label": "测试",
+            "disabled": false
+          },
+          {
+            "label": "测说话识别",
+            "disabled": false
+          },
+          {
+            "label": "启动本地转写服务",
+            "disabled": false
+          },
+          {
+            "label": "去听音页",
+            "disabled": false
+          },
+          {
+            "label": "释放租约",
+            "disabled": false
+          },
+          {
+            "label": "刷新",
+            "disabled": false
+          },
+          {
+            "label": "刷新状态",
+            "disabled": false
+          },
+          {
+            "label": "停止本地转写服务",
+            "disabled": false
+          },
+          {
+            "label": "已保存",
+            "disabled": true
+          },
+          {
+            "label": "重新读取",
+            "disabled": true
+          },
+          {
+            "label": "重新体检",
+            "disabled": false
+          }
+        ],
+        "links": [],
+        "images": [],
+        "inputs": [
+          {
+            "type": "checkbox",
+            "value": null,
+            "checked": true,
+            "placeholder": ""
+          },
+          {
+            "type": "checkbox",
+            "value": null,
+            "checked": false,
+            "placeholder": ""
+          },
+          {
+            "type": "checkbox",
+            "value": null,
+            "checked": true,
+            "placeholder": ""
+          },
+          {
+            "type": "number",
+            "value": 8765,
+            "checked": null,
+            "placeholder": ""
+          },
+          {
+            "type": "number",
+            "value": 10,
+            "checked": null,
+            "placeholder": ""
+          }
+        ],
+        "selects": [
+          {
+            "value": "auto",
+            "options": [
+              "自动（本地优先）",
+              "SenseVoice（本地）",
+              "Qwen3-ASR（本地）",
+              "云端 DashScope（默认关）"
+            ]
+          },
+          {
+            "value": "zh",
+            "options": [
+              "中文",
+              "英文",
+              "日文",
+              "韩语",
+              "粤语",
+              "自动判断"
+            ]
+          }
+        ],
+        "texts": {
+          "errors": [],
+          "hints": [
+            "110ms",
+            "3.12.10",
+            "B站",
+            "Ollama：qwen2.5:7b 4.7 GB",
+            "qwen2.5:7b 4.7 GB",
+            "主循环",
+            "人声与伴奏分离；只对音乐类内容按需启用",
+            "今日测试 2 次 失败 0",
+            "占用 1.75 GB",
+            "占用 228.2 MB",
+            "占用 80.2 MB",
+            "发声 到期 2026/12/7 12:00:00",
+            "可分析",
+            "可选：音乐与歌词优先",
+            "就绪",
+            "已就绪",
+            "已迁移",
+            "必需 3 项 最近 2026/12/6 12:00:00",
+            "必需模型已齐",
+            "改动只影响下一次调用",
+            "改完点「保存」；有未保存改动时，10 秒静默刷新不会覆盖草稿。",
+            "旧数据已复制留档（复制 500 / 跳过 0 / 冲突 0）；旧目录保留不删除",
+            "最近没有显存不足记录",
+            "最近测试：说话识别 sensevoice 110ms 4 字 你好世界",
+            "本地组件启停 / 环境体检 / 本地模型与迁移信息；不含密钥",
+            "本地转写与理解缓存：998 个（89.3 MB）。旧缓存只读保留，不删除。",
+            "本地转写已就绪 人声分离已就绪；旧的音乐标签与深度理解仍可在这里兜底",
+            "看懂视频只给主循环与 B站 使用；页面只读，不会自己动用模型",
+            "租约 开 排队 0",
+            "说话识别固定用 CPU、不占显存；释放租约只让出排队位，不终止正在跑的任务",
+            "这里只查看看懂视频要用的本地模型是否就绪、最近测试结果；缺什么会直接说明，不在这里下载。听音模型在「听音」页。",
+            "音乐理解、识曲、标签、深度听懂和曲库都在「听音」页设置和查看。",
+            "默认的说话识别引擎；不占显存，短片也快"
+          ]
+        }
+      },
+      "toasts": []
+    }
+  },
+  "refreshedAt": "2026-12-19T17:44:19.563Z",
+  "refreshNote": "P76-S8：按新显示名/职责文案刷新渲染文案；交互与结构事实不变"
+}

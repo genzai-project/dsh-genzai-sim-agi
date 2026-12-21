@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "note": "P73-S1 共用分条夹具：input 直接喂给 splitWechatReply(input, options)。成功会自动检查每条非空、trim 过、长度 ≤ maxCharsPerBubble、条数 ≤ maxBubbles；auto 且 checkJoin=true 时再检查去掉空白后拼回等于原文。",
+  "cases": [
+    {
+      "id": "explicit-basic",
+      "input": { "bubbles": [" 第一条 ", "", "  ", "第二条"] },
+      "expect": { "ok": true, "source": "explicit", "bubbles": ["第一条", "第二条"] }
+    },
+    {
+      "id": "explicit-precedence",
+      "input": { "text": "备用文本", "bubbles": ["显式一条", "显式两条"] },
+      "expect": { "ok": true, "source": "explicit", "bubbles": ["显式一条", "显式两条"] }
+    },
+    {
+      "id": "explicit-empty-falls-back-to-text",
+      "input": { "text": " 自动回落。", "bubbles": ["", "  "] },
+      "options": { "maxCharsPerBubble": 20, "maxBubbles": 4 },
+      "expect": { "ok": true, "source": "auto", "bubbles": ["自动回落。"] }
+    },
+    {
+      "id": "explicit-too-many",
+      "input": { "bubbles": ["一", "二", "三", "四", "五"] },
+      "expect": { "ok": false, "code": "WECHAT_TOO_MANY_BUBBLES" }
+    },
+    {
+      "id": "explicit-too-long",
+      "input": { "bubbles": ["一二三四五六七八九十十一"] },
+      "options": { "maxCharsPerBubble": 10, "maxBubbles": 4 },
+      "expect": { "ok": false, "code": "WECHAT_BUBBLE_TOO_LONG" }
+    },
+    {
+      "id": "explicit-empty-array",
+      "input": { "bubbles": [] },
+      "expect": { "ok": false, "code": "WECHAT_EMPTY_REPLY" }
+    },
+    {
+      "id": "empty-string",
+      "input": "",
+      "expect": { "ok": false, "code": "WECHAT_EMPTY_REPLY" }
+    },
+    {
+      "id": "whitespace-only",
+      "input": " \n\t ",
+      "expect": { "ok": false, "code": "WECHAT_EMPTY_REPLY" }
+    },
+    {
+      "id": "empty-object-no-text",
+      "input": {},
+      "expect": { "ok": false, "code": "WECHAT_INVALID_REPLY" }
+    },
+    {
+      "id": "invalid-reply-type",
+      "input": 42,
+      "expect": { "ok": false, "code": "WECHAT_INVALID_REPLY" }
+    },
+    {
+      "id": "non-string-bubble",
+      "input": { "bubbles": ["ok", 3] },
+      "expect": { "ok": false, "code": "WECHAT_INVALID_BUBBLES" }
+    },
+    {
+      "id": "invalid-split-options",
+      "input": "你好。",
+      "options": { "maxCharsPerBubble": 0, "maxBubbles": 4 },
+      "expect": { "ok": false, "code": "WECHAT_INVALID_SPLIT_OPTIONS" }
+    },
+    {
+      "id": "short-default-single-bubble",
+      "input": "你好。",
+      "expect": { "ok": true, "source": "auto", "bubbles": ["你好。"] },
+      "checkJoin": true
+    },
+    {
+      "id": "sentence-pack",
+      "input": "你好。今天天气不错！我们出去玩吧？",
+      "options": { "maxCharsPerBubble": 8, "maxBubbles": 4 },
+      "expect": { "ok": true, "source": "auto", "bubbles": ["你好。", "今天天气不错！", "我们出去玩吧？"] },
+      "checkJoin": true
+    },
+    {
+      "id": "newline-split",
+      "input": "第一行\n第二行\n第三行",
+      "options": { "maxCharsPerBubble": 6, "maxBubbles": 4 },
+      "expect": { "ok": true, "source": "auto", "bubbles": ["第一行", "第二行", "第三行"] },
+      "checkJoin": true
+    },
+    {
+      "id": "hard-split-no-punctuation",
+      "input": "一二三四五六七八九十",
+      "options": { "maxCharsPerBubble": 4, "maxBubbles": 3 },
+      "expect": { "ok": true, "source": "auto", "bubbles": ["一二三四", "五六七八", "九十"] },
+      "checkJoin": true
+    },
+    {
+      "id": "auto-too-many",
+      "input": "一。二。三。四。五。",
+      "options": { "maxCharsPerBubble": 2, "maxBubbles": 4 },
+      "expect": { "ok": false, "code": "WECHAT_TOO_MANY_BUBBLES" }
+    },
+    {
+      "id": "url-not-broken",
+      "input": "今天天气真不错呀，我们一起出去走走吧。顺便看看这个链接 https://example.com/abc 里说了什么，然后再决定去不去。",
+      "options": { "maxCharsPerBubble": 30, "maxBubbles": 10 },
+      "expect": {
+        "ok": true, "source": "auto",
+        "bubbles": [
+          "今天天气真不错呀，我们一起出去走走吧。顺便看看这个链接",
+          "https://example.com/abc",
+          "里说了什么，然后再决定去不去。"
+        ]
+      },
+      "preserveUrls": ["https://example.com/abc"],
+      "checkJoin": true
+    },
+    {
+      "id": "emoji-codepoints-not-split",
+      "input": "😀😀😀😀😀",
+      "options": { "maxCharsPerBubble": 2, "maxBubbles": 5 },
+      "expect": { "ok": true, "source": "auto", "bubbles": ["😀😀", "😀😀", "😀"] },
+      "checkJoin": true
+    },
+    {
+      "id": "closing-quote-stays-with-sentence",
+      "input": "他说：“你好。”然后走了。",
+      "options": { "maxCharsPerBubble": 10, "maxBubbles": 4 },
+      "expect": { "ok": true, "source": "auto", "bubbles": ["他说：“你好。”", "然后走了。"] },
+      "checkJoin": true
+    }
+  ]
+}

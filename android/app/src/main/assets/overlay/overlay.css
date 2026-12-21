@@ -1,0 +1,243 @@
+/* P72-S8 悬浮页样式：整页透明（透明 WebView 里只画宠物本体；不设背景色/阴影/边框）。
+   P72-S8-fix2：去掉底部「手机本地」胶囊（真机压脚）；占位「她」泡只在真无素材时作为小提示显示，
+   一旦有媒体（image/video/whale）就由 overlay.js 物理移出 DOM + has-media/is-loading CSS 双重隐藏。 */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent !important;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+#stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.overlay-host {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: transparent;
+}
+
+/* P72-S8-fix4：双层舞台。base 常驻待机/当前动作永不在点击时清空；react 只做上层一次性 pat 淡入淡出；fx 是台词/爱心气泡。 */
+.overlay-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  pointer-events: none;
+}
+
+.overlay-base {
+  z-index: 1;
+  transform-origin: 50% 82%;
+}
+
+/* fix5：react 层默认整层隐藏（opacity/visibility + 元素 hidden 属性/DOM 同步切换），
+   与 base 层同一帧互换：任意时刻只有一个人物层可见，不做双人叠影的交叉淡入。 */
+.overlay-react {
+  z-index: 2;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.overlay-react.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+
+.overlay-base.is-swapped {
+  visibility: hidden;
+}
+
+/* react 层永远不显示占位（没有 pat 素材就不叠层，只保留即时反馈）。 */
+.overlay-react .pet-player-placeholder {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* 点击的即时反馈：只给当前唯一可见的那一层加轻弹（只做 transform，不清空/不透明），任何素材情况下都立即有反应。 */
+.overlay-base.is-poked,
+.overlay-react.is-poked {
+  animation: overlay-poke 360ms ease-out 1;
+}
+
+@keyframes overlay-poke {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.045) translateY(-1.5%); }
+  62% { transform: scale(0.985); }
+  100% { transform: scale(1); }
+}
+
+/* 台词/爱心气泡：小、顶部居中、短暂出现后淡出；不再有压在脚上的常驻胶囊，也不挡人物脸。 */
+.overlay-fx {
+  position: absolute;
+  left: 50%;
+  top: 3%;
+  z-index: 6;
+  transform: translate(-50%, 6px) scale(0.92);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 247, 250, 0.86);
+  color: #b4285c;
+  font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.7;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.overlay-fx.is-on {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+  animation: overlay-fx-float 1.05s ease-out 1;
+}
+
+@keyframes overlay-fx-float {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.9); }
+  18% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -18px) scale(1); }
+}
+
+/* 有媒体时（或正在加载媒体时）：占位绝不允许出现/残留在合成层上。 */
+.overlay-host.has-media .pet-player-placeholder,
+.overlay-host.is-loading .pet-player-placeholder,
+.overlay-host.has-media > .pet-player-placeholder,
+.overlay-host.is-loading > .pet-player-placeholder {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 轻点但没有本地「被摸」素材时的轻晃（减少动态时禁用）。 */
+.overlay-host.is-tap {
+  animation: overlay-nudge 420ms ease-out 1;
+}
+
+@keyframes overlay-nudge {
+  0%,
+  100% { transform: translateY(0); }
+  35% { transform: translateY(-4%) scale(1.02); }
+  70% { transform: translateY(1%); }
+}
+
+/* 与 mobile.css 里 S7 pet-player 同口径的最小样式（不打包整份手机 CSS，避免不透明背景）。 */
+.pet-player-media,
+.pet-player-whale {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  background: transparent;
+}
+
+.pet-player-video {
+  background: transparent;
+}
+
+.pet-player-img {
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pet-player-whale {
+  position: relative;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 384 / 256;
+  animation: overlay-breathe var(--m-pet-breath-ms, 3200ms) ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+.pet-player-whale-sway {
+  position: absolute;
+  inset: 0;
+  display: block;
+  animation: overlay-sway var(--m-pet-tail-ms, 2600ms) ease-in-out infinite;
+  transform-origin: var(--m-pet-tail-root, 72%) 82%;
+}
+
+.pet-player-whale-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 占位只在真无素材（原生缓存为空）时出现：比 S7 主页面小得多、更淡，不抢主体；不再用大圆泡盖住人物。 */
+.pet-player-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22%;
+  aspect-ratio: 1 / 1;
+  max-height: 32%;
+  border-radius: 50%;
+  background: rgba(244, 246, 248, 0.42);
+  color: rgba(47, 111, 235, 0.82);
+  font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  font-size: clamp(12px, 9vw, 22px);
+  font-weight: 600;
+}
+
+body.is-reduced .pet-player-whale,
+body.is-reduced .pet-player-whale-sway,
+body.is-reduced .overlay-host.is-tap,
+body.is-reduced .overlay-base.is-poked,
+body.is-reduced .overlay-react.is-poked,
+body.is-reduced .overlay-fx.is-on {
+  animation: none;
+}
+
+@keyframes overlay-breathe {
+  0%,
+  100% { transform: scale(1, 1); }
+  50% { transform: scale(var(--m-pet-breath-sx, 1.004), var(--m-pet-breath-sy, 1.018)); }
+}
+
+@keyframes overlay-sway {
+  0%,
+  100% { transform: translateX(0); }
+  50% { transform: translateX(var(--m-pet-tail-amp, 3px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-player-whale,
+  .pet-player-whale-sway,
+  .overlay-host.is-tap {
+    animation: none;
+  }
+}

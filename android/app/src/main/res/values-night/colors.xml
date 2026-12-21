@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0F1114</color>
+    <color name="bg_alt">#171A1E</color>
+    <color name="ink">#E8EAED</color>
+    <color name="ink_muted">#A0A8B0</color>
+    <color name="accent">#6D9BFF</color>
+    <color name="line">#2A2F36</color>
+    <color name="danger">#FF8A80</color>
+    <!-- P79-S10：自适应图标底已换成 drawable/ic_launcher_background.png（浅蓝渐变位图）；
+         这里的浅蓝只作退路色 / 工具取色，不再作为自适应图标背景（浅深主题一致）。 -->
+    <color name="icon_bg">#DCEBFF</color>
+</resources>

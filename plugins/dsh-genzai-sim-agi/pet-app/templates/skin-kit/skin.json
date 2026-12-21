@@ -1,0 +1,23 @@
+{
+  "schema": 2,
+  "id": "skin-template",
+  "name": "新皮肤模板（视频动作包）",
+  "version": "0.1.0",
+  "license": {
+    "name": "模板占位（待填）",
+    "commercialUse": false,
+    "attribution": "TODO：署名/来源说明",
+    "sources": []
+  },
+  "form": "flash",
+  "backends": {
+    "frame": { "pack": "skin-template" }
+  },
+  "actions": {
+    "idle": { "frame": "idle" },
+    "sit": { "frame": "sit" },
+    "wave": { "frame": "wave" }
+  },
+  "expressions": {},
+  "transition": { "ms": 120, "style": "fade" }
+}

@@ -1,0 +1,5 @@
+{
+  "$comment": "P79-S7 未用导入门禁的符号级豁免：只允许「文件 + 符号」（不给整文件白名单）。适用情形：只被测试/契约测试读源码字符串断言、被 obj['name'] 动态访问。每条必须仍命中，否则过期报红。门禁 scripts/test-no-unused-imports.mjs。",
+  "version": 1,
+  "entries": []
+}

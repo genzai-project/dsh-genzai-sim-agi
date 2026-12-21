@@ -1,0 +1,405 @@
+/* P68-S1 白底奶蓝气泡（input / reply / status 三种模式同一套 token）。
+ *
+ * 设计 token **不在这里**：P68-S3 R6 起唯一来源是 theme-tokens.css（bubble.html 先
+ * <link> 它）；颜色/圆角/语义色只许 var(--gz-*)，本文件只管卡片形状与布局。
+ *   --gz-surface 奶白 / --gz-surface-2 次级面 / --gz-ink 主文字 / --gz-ink-muted 次要
+ *   --gz-line 细描边 / --gz-accent 鲸蓝 / --gz-accent-soft 强调底 / --gz-radius 圆角
+ *   --gz-shadow 柔和投影 / --gz-ok 成功 / --gz-bad 错误
+ *
+ * P68-R2c（主人拍板「漫画感」）：
+ *   - 轮廓不再是矩形卡片：四角不对称的大圆角（上圆下略收）+ 一条独立绝对定位的
+ *     小尾巴（内联 SVG，固定 34×22，不用 preserveAspectRatio=none 拉伸）。
+ *   - 投影改成 #bubble-skin 上的 filter: drop-shadow —— 它跟着「卡片形 + 尾巴」的
+ *     整体剪影走，不会像 box-shadow 那样只沿矩形四边描一圈。
+ * P68-B1（主人实测「气泡不随字多少变化、位置不自然」）：
+ *   - 卡片尺寸跟内容走（宽度按视图上下限、高度 auto），renderer 量真实 DOM → main 落窗。
+ *   - 尾巴朝向读 data-tail：'bottom'（卡片在她头顶上方，尾巴朝下指她的头）/
+ *     'left'（卡片在她右侧，尾巴在卡片左边朝左）/ 'right'（卡片在她左侧，尾巴朝右）；
+ *     沿边的偏移由 --bb-tail-offset 决定（main 按她的头中心算并 clamp）。
+ *   - 透明窗硬约束（R1）：投影超出窗口会被系统裁成方形灰边。窗口四周永远留
+ *     BUBBLE_PAD=32px（main.js：窗口 = 卡片 + 四边 32），投影完整落在余量内，四边 alpha=0。
+ *     见 scripts/test-pet-edge-alpha.mjs、scripts/test-pet-bubble.mjs、_work/P68/R1.md。
+ * P68-B3（主人拍板「气泡大小还行，但字太小了，和漫画不一样」）：
+ *   - 正文 12.5→15px/1.5、头顶状态 12.5→14px/1.45、输入 15px/1.5、标题 13.5px、
+ *     计数/提示 11.5px、历史 11px、底栏按钮 13.5px；回复卡上限 368→380px。
+ *   - 尺寸仍走 B1 链路（renderer 量 DOM → IPC → main clamp 落窗），几何一行没改。
+ *   - 15px/1.5 的一行写进 38px 胶囊：上下内边距 7→6px（38-3 边框-12 内边距=23 ≥ 22.5）。
+ *   - 状态胶囊改成单行 + ellipsis（nowrap），14px 下也绝不折第二行。
+ *   - 正文仍是 --gz-ink / --gz-surface（#2C4A63 on #FBFDFF = 9.09:1），只放大不改色。
+ */
+:root {
+  /* 窗口内边距（与 main.js 的 BUBBLE_PAD 对齐）：窗口 = 卡片 + 四边 --bb-pad。 */
+  --bb-pad: 32px;
+  /* P68-B1：卡片尺寸跟内容走。宽度按视图给上下限，高度一律 auto（main 量完再落窗）。 */
+  --bb-min-width: 220px;
+  --bb-input-width: 340px;
+  --bb-reply-max-width: 380px;
+  --bb-status-min-width: 120px;
+  --bb-status-max-width: 340px;
+  /* 长回复到 300px 后内部滚动（卡片总高 ≤420，main 再按工作区 clamp）。 */
+  --bb-reply-max-height: 300px;
+  /* 尾巴沿卡片边的偏移：主进程按**她的头中心**算好并经 --bb-tail-offset 下发。 */
+  --bb-tail-offset: 24px;
+  /* 漫画轮廓：四角不对称（横向 30/24/20/26、纵向 26/30/22/24），
+   * 上排更圆、下排略收，看起来是手画的，而不是四个一样的圆角。 */
+  --bb-radius: 30px 24px 20px 26px / 26px 30px 22px 24px;
+  /* 投影跟「卡片 + 尾巴」的整块剪影走。尾巴伸到卡片下方 16px、离窗口底只剩 16px，
+   * 所以模糊收到 5px（含 3px 下移）——否则尾巴底下那点 alpha 会落到窗口边（实测 1–9），
+   * 四边就不是全透明了。 */
+  --bb-shadow-filter: drop-shadow(0 3px 5px rgba(var(--gz-ink-rgb), .16)) drop-shadow(0 1px 2px rgba(var(--gz-ink-rgb), .10));
+  /* 状态云朵的投影再轻一档，且云朵离窗口顶只有 10px，模糊 4px 才不碰顶边。 */
+  --bb-shadow-soft-filter: drop-shadow(0 2px 4px rgba(var(--gz-ink-rgb), .13)) drop-shadow(0 1px 2px rgba(var(--gz-ink-rgb), .08));
+}
+
+@media (prefers-color-scheme: dark) {
+  /* 系统深色下仍然白底：投影加深一档在 theme-tokens.css（--gz-shadow），
+   * 这里只叠加气泡自己的剪影投影。 */
+  :root {
+    --bb-shadow-filter: drop-shadow(0 3px 5px rgba(var(--gz-ink-rgb-dark), .32)) drop-shadow(0 1px 2px rgba(var(--gz-ink-rgb-dark), .20));
+    --bb-shadow-soft-filter: drop-shadow(0 2px 4px rgba(var(--gz-ink-rgb-dark), .28)) drop-shadow(0 1px 2px rgba(var(--gz-ink-rgb-dark), .18));
+  }
+}
+
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+body {
+  font: 12px/1.5 "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+  color: var(--gz-ink);
+}
+
+/* ── 卡片本体：#bubble = 窗口内缩 --bb-pad 的可见卡片 ─────────────────────
+ * 透明背景；形状/尾巴/投影都交给下面的 #bubble-skin，文字在 #bubble-content。
+ * 这样 drop-shadow 只跟剪影（skin 里没有文字），正文不会被一起投影糊掉。
+ * P68-B1：卡片**不再铺满窗口**——宽高由内容决定（视图给宽度上下限，高度 auto），
+ * renderer 量完经 pet:bubble-size 上报，main 把窗口收到 卡片+四边 32px。
+ */
+#bubble {
+  position: absolute;
+  left: var(--bb-pad);
+  top: var(--bb-pad);
+  right: auto;
+  bottom: auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+  color: var(--gz-ink);
+}
+/* 输入卡：宽度固定（输入框要够打字），高度跟内容（38→120 的胶囊 + 标题/底栏）。 */
+#bubble[data-view="input"] { width: var(--bb-input-width); }
+/* 回复卡：短句窄、长句到上限换行；高度随内容，超过 --bb-reply-max-height 内部滚动。 */
+#bubble[data-view="reply"] {
+  width: max-content;
+  min-width: var(--bb-min-width);
+  max-width: var(--bb-reply-max-width);
+}
+#bubble-skin {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  filter: var(--bb-shadow-filter);
+}
+#bubble-shape {
+  position: absolute;
+  inset: 0;
+  background: var(--gz-surface);
+  border: 1.5px solid var(--gz-line);
+  border-radius: var(--bb-radius);
+}
+/* 尾巴 = 独立绝对定位的内联 SVG（34×22，固定尺寸、默认 preserveAspectRatio，不拉伸）。
+ * 尾巴顶部 6px 压在卡片上：fill 是不透明奶白，正好盖住那一小段底边描边，
+ * 所以卡片与尾巴之间没有接缝；描边只画外侧两条曲线（tail-line 是开放路径，
+ * 起点/终点正好在卡片底边上，不会在卡片内部留下线头）。
+ * P68-B1：尾巴位置不再固定 left:24 —— 主进程按她的头中心算 --bb-tail-offset；
+ * 三种朝向由 data-tail 决定（bottom=卡片在她头顶上方 / left=卡片在她右侧 / right=在她左侧）。 */
+#bubble-tail {
+  position: absolute;
+  left: var(--bb-tail-offset, 24px);
+  right: auto;
+  top: auto;
+  bottom: -16px;
+  width: 34px;
+  height: 22px;
+  display: block;
+  overflow: visible;
+  transform: none;
+}
+#bubble-tail .tail-fill { fill: var(--gz-surface); }
+#bubble-tail .tail-line {
+  fill: none;
+  stroke: var(--gz-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 卡片在她头顶上方 → 尾巴在卡片下边、朝下，指向她的头。 */
+#bubble[data-tail="bottom"] #bubble-tail {
+  left: var(--bb-tail-offset, 24px); right: auto; top: auto; bottom: -16px;
+  transform: none;
+}
+/* 卡片在她右侧 → 尾巴贴卡片左沿、朝左（rotate(90deg)：原顶部描边贴左沿、tip 指左，
+ * 旋转后 34×22 的盒子中心落在卡片左沿外侧 5px，填充仍压进卡片 6px 盖住描边）。 */
+#bubble[data-tail="left"] #bubble-tail {
+  left: -22px; right: auto; bottom: auto;
+  top: calc(var(--bb-tail-offset, 24px) - 11px);
+  transform: rotate(90deg);
+}
+/* 卡片在她左侧 → 尾巴贴卡片右沿、朝右（先 rotate 再 scaleX(-1) 镜像）。 */
+#bubble[data-tail="right"] #bubble-tail {
+  left: auto; right: -22px; bottom: auto;
+  top: calc(var(--bb-tail-offset, 24px) - 11px);
+  transform: scaleX(-1) rotate(90deg);
+}
+
+#bubble-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: var(--bb-radius);
+  overflow: hidden;
+}
+
+#bubble-head { display: flex; align-items: center; gap: 8px; padding: 9px 14px 2px; }
+/* P68-B2 去壳：回复/状态不显示「她说」标题、× 和『继续说』（输入窗保留，要能中途取消）。
+ * hidden 属性必须显式压掉上面的 display:flex —— 作者样式表优先于 UA 的 [hidden]。 */
+#bubble-head[hidden] { display: none; }
+#bubble[data-view="reply"] #bubble-head,
+#bubble[data-view="status"] #bubble-head,
+#bubble[data-view="reply"] #bubble-foot,
+#bubble[data-view="status"] #bubble-foot { display: none; }
+#bubble-title { flex: 1; font-size: 13.5px; font-weight: 600; letter-spacing: .2px; color: var(--gz-ink); }
+#bubble-close {
+  width: 22px; height: 22px;
+  border: 0; border-radius: 8px;
+  background: transparent;
+  color: var(--gz-ink-muted);
+  font-size: 16px; line-height: 1;
+  cursor: pointer; padding: 0;
+}
+#bubble-close:hover { background: var(--gz-accent-soft); color: var(--gz-ink); }
+
+#bubble-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  /* 12px 的标题→胶囊间距：输入态上半部分紧凑，空白落在提示行与 footer 之间。 */
+  padding: 10px 12px 2px;
+  min-height: 0;
+}
+
+/* 输入框 = 胶囊：常态 38px 高、全圆角；长高后保持 22px 大圆角（JS 按 scrollHeight 调，
+ * 上限 120px，超出内部滚动）。聚焦淡蓝辉光用 --gz-accent-soft。
+ * P68-B3：15px/1.5 = 22.5px 行高；38px 高减 3px 边框再减 12px 内边距（7→6）余 23px，
+ * 正好装下一行且不滚动；再多就由 autoGrow 长高（上限 120 不变）。 */
+#chat-input {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 38px;
+  min-height: 38px;
+  max-height: 120px;
+  box-sizing: border-box;
+  resize: none;
+  padding: 6px 16px;
+  border-radius: 19px;
+  border: 1.5px solid var(--gz-line);
+  background: var(--gz-surface-2);
+  color: var(--gz-ink);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  outline: none;
+  overflow-y: auto;
+  transition: border-radius 80ms ease-out, border-color 120ms ease-out, box-shadow 120ms ease-out;
+}
+#chat-input.multiline { border-radius: 22px; }
+/* 到上限（120px）后底部再留一行余量，最后一行不会压在描边上。 */
+#chat-input.capped { padding-bottom: 27px; }
+#chat-input::placeholder { color: var(--gz-ink-muted); }
+#chat-input:focus { border-color: var(--gz-accent); box-shadow: 0 0 0 3px var(--gz-accent-soft); }
+#chat-input:disabled { opacity: .72; }
+#chat-input[hidden] { display: none; }
+/* 自绘细滚动条：透明轨道 + --gz-line 圆头 thumb（hover 变鲸蓝），不抢白底奶蓝的调子。 */
+#chat-input::-webkit-scrollbar,
+#chat-reply::-webkit-scrollbar { width: 7px; height: 7px; }
+#chat-input::-webkit-scrollbar-track,
+#chat-reply::-webkit-scrollbar-track { background: transparent; }
+#chat-input::-webkit-scrollbar-thumb,
+#chat-reply::-webkit-scrollbar-thumb { background: var(--gz-line); border-radius: 4px; }
+#chat-input::-webkit-scrollbar-thumb:hover,
+#chat-reply::-webkit-scrollbar-thumb:hover { background: var(--gz-accent); }
+#chat-input::-webkit-scrollbar-corner,
+#chat-reply::-webkit-scrollbar-corner { background: transparent; }
+
+/* 她说的话直接写在气泡上（不再套一层深色块），长文本自己滚动。
+ * 短句用 safe center 竖向居中；内容超出时 safe 关键字回落到 start，不会被裁头。 */
+#chat-reply {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  justify-content: safe center;
+  overflow-y: auto;
+  /* P68-B1：长回复到上限后**内部滚动**，卡片不再继续变高（卡总高 ≈ 108 + 这段）。 */
+  max-height: var(--bb-reply-max-height);
+  padding: 2px 2px 4px;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--gz-ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#chat-reply[hidden] { display: none; }
+
+#chat-notice { min-height: 15px; color: var(--gz-ink-muted); font-size: 11.5px; line-height: 1.4; }
+#chat-notice.bad { color: var(--gz-bad); }
+#chat-notice.ok { color: var(--gz-ok); }
+
+#bubble-foot { display: flex; align-items: center; gap: 8px; padding: 2px 14px 10px; }
+/* P68-B3：底栏按钮（继续说 / 发送）跟着正文放大到 13.5px，别让字比正文小一截。
+ * 注意 #chat-continue 里原来的 `font: inherit` 简写会把 12px 提回高优先级，
+ * 这里拆成 font-family/line-height，字号只由本规则给。 */
+#bubble-foot button { font-family: inherit; font-size: 13.5px; line-height: 1.35; }
+#chat-count { color: var(--gz-ink-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; min-width: 62px; }
+#chat-count.over { color: var(--gz-bad); }
+/* 「上次：…」是空白区里的轻提示，放在胶囊/提示下方，不再挤在计数旁边。 */
+#chat-history {
+  align-self: flex-start;
+  margin-top: 10px;
+  color: var(--gz-ink-muted);
+  font-size: 11px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 回复/状态不需要“上次说过什么”的提示。 */
+#bubble[data-view="reply"] #chat-history,
+#bubble[data-view="status"] #chat-history { display: none; }
+/* 胶囊长到多行时清掉提示行，把竖直空间让给输入内容（否则会挤进 footer）。 */
+#chat-input.multiline ~ #chat-history { display: none; }
+.spacer { flex: 1; }
+
+/* 「继续说」= 浅蓝胶囊；发送 = 右端 30px 圆形鲸蓝按钮（白箭头 SVG，禁用 30% 透明）。 */
+#chat-continue {
+  height: 27px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--gz-accent);
+  background: var(--gz-accent-soft);
+  color: var(--gz-ink);
+  cursor: pointer;
+}
+#chat-continue:hover:not(:disabled) { background: var(--gz-accent-soft-hover); }
+#chat-continue[hidden] { display: none; }
+
+#chat-send {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gz-accent);
+  color: var(--gz-on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(var(--gz-ink-rgb), .24);
+  transition: background 100ms ease-out, transform 100ms ease-out;
+}
+#chat-send:hover:not(:disabled) { background: var(--gz-accent-hover); }
+#chat-send:active:not(:disabled) { transform: scale(.94); }
+#chat-send:disabled { opacity: .3; cursor: default; }
+#chat-send:focus-visible { outline: 2px solid var(--gz-accent-soft); outline-offset: 2px; }
+#chat-send svg { width: 15px; height: 15px; display: block; }
+#chat-send[hidden] { display: none; }
+/* 发送中：箭头藏起来，换一个白色小转圈（不写文字，免得冲掉 SVG）。 */
+#chat-send.sending { opacity: .85; }
+#chat-send.sending svg { visibility: hidden; }
+#chat-send.sending::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(var(--gz-white-rgb), .45);
+  border-top-color: var(--gz-on-accent);
+  border-radius: 50%;
+  animation: bubble-spin 720ms linear infinite;
+}
+@keyframes bubble-spin { to { transform: rotate(360deg); } }
+
+/* ── 160ms 轻微弹出：scale .96 → 1 + 淡入；减少动态效果时完全不做（含 tail/skin） ── */
+@keyframes bubble-pop {
+  from { opacity: 0; transform: scale(.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+#bubble.pop #bubble-skin,
+#bubble.pop #bubble-content {
+  animation: bubble-pop 160ms cubic-bezier(.2, .8, .3, 1.15) both;
+  transform-origin: 50% 62%;
+}
+
+/* ── status：头顶那句 = 小云朵（更圆、略扁的胶囊）+ 朝下的小尾巴 ─────────
+ * 无标题栏、常穿透；卡片就是胶囊本身，宽度 max-content、单行高度（main 会按工作区收）。
+ * 尾巴朝向/偏移同 input/reply：由 data-tail + --bb-tail-offset 决定。
+ */
+#bubble[data-view="status"] {
+  --bb-radius: 999px;
+  width: max-content;
+  min-width: var(--bb-status-min-width);
+  max-width: var(--bb-status-max-width);
+  height: auto;
+  padding: 6px 18px 7px;
+  /* main 夹过高度（极小工作区）时内容居中，不贴顶。 */
+  justify-content: center;
+}
+#bubble[data-view="status"] #bubble-skin { filter: var(--bb-shadow-soft-filter); }
+/* 云朵感：白底上一点点顶部高光，看起来更软（底仍是 --gz-surface，整体不透明）。 */
+#bubble[data-view="status"] #bubble-shape {
+  background:
+    radial-gradient(120% 160% at 32% 24%, var(--gz-on-accent) 0%, rgba(var(--gz-white-rgb), 0) 62%),
+    var(--gz-surface);
+}
+#bubble[data-view="status"] #bubble-content { flex: none; overflow: visible; }
+#bubble[data-view="status"] #bubble-head,
+#bubble[data-view="status"] #bubble-foot,
+#bubble[data-view="status"] #chat-input,
+#bubble[data-view="status"] #chat-notice { display: none; }
+#bubble[data-view="status"] #bubble-body { display: block; padding: 0; }
+#bubble[data-view="status"] #chat-reply {
+  flex: none;
+  /* P68-B3：14px 也只占一行——nowrap + ellipsis 在 max-width（340）内省略；
+   * 不设 display:block 时它是 flex 容器，text-overflow 不生效（会折成两行）。 */
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--gz-ink);
+  font-size: 14px;
+  line-height: 1.45;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bubble.pop #bubble-skin,
+  #bubble.pop #bubble-content { animation: none; }
+  #chat-send.sending::after { animation: none; }
+  #chat-input,
+  #chat-send,
+  #chat-continue { transition: none; }
+}

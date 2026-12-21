@@ -1,0 +1,62 @@
+{
+  "$comment": "P79-S7 内联 px 门禁正/负用例：正例证明 token/0/百分比/em/宽度常量/单位无关数字不误报；负例证明 R1（间距字号圆角）、R2（边框）、R3（其它 <20px）该红就红。由 scripts/test-p79-inline-style.mjs 直接喂给 lintText()。",
+  "positive": [
+    {
+      "name": "全 token + 宽度常量",
+      "text": "h(\"div\", { style: { gap: \"var(--qbw-space-2)\", padding: \"var(--qbw-space-3)\", border: \"var(--qbw-border) solid var(--qbw-line)\", width: \"260px\", maxHeight: \"34px\" } });\n"
+    },
+    {
+      "name": "0 / 百分比 / em / auto 允许",
+      "text": "h(\"div\", { style: { margin: 0, paddingTop: 0, width: \"100%\", minWidth: 0, fontSize: \"1.2em\", height: \"auto\", flex: \"1 1 180px\" } });\n"
+    },
+    {
+      "name": "单位无关的裸数字（zIndex/opacity/lineHeight/flexGrow）不是 px",
+      "text": "h(\"div\", { style: { zIndex: 10, opacity: 0.5, lineHeight: 1.4, flexGrow: 1, order: 2 } });\n"
+    },
+    {
+      "name": "非样式上下文不看（getComputedStyle / 读 style 属性 / 注释）",
+      "text": "const s = getComputedStyle(root).getPropertyValue(\"padding\");\n// 注释里写 padding: 6px 不算\nconst w = node.style.width;\n"
+    },
+    {
+      "name": "calc 里只用 token 时没有裸 px",
+      "text": "h(\"div\", { style: { marginTop: \"calc(-1 * var(--qbw-space-1))\" } });\n"
+    }
+  ],
+  "negative": [
+    {
+      "name": "6px 间距（R1 应走 --qbw-space-*）",
+      "text": "h(\"div\", { style: { gap: \"6px\" } });\n",
+      "expect": ["raw-px-token-required"]
+    },
+    {
+      "name": "12px 字号（R1 应走 --qbw-font-*）",
+      "text": "h(\"div\", { style: { fontSize: \"12px\" } });\n",
+      "expect": ["raw-px-token-required"]
+    },
+    {
+      "name": "10px 圆角（R1 应走 --qbw-radius-*）",
+      "text": "h(\"div\", { style: { borderRadius: \"10px\" } });\n",
+      "expect": ["raw-px-token-required"]
+    },
+    {
+      "name": "1px 边框（R2 应走 --qbw-border）",
+      "text": "h(\"div\", { style: { border: \"1px solid var(--qbw-line)\" } });\n",
+      "expect": ["raw-px-border"]
+    },
+    {
+      "name": "裸数字 padding=3（React 语义就是 px）",
+      "text": "h(\"div\", { style: { padding: 3 } });\n",
+      "expect": ["raw-px-token-required"]
+    },
+    {
+      "name": "2px 位移（R3 其它 <20px 也要走 token）",
+      "text": "h(\"div\", { style: { transform: \"translateY(2px)\" } });\n",
+      "expect": ["raw-px-small"]
+    },
+    {
+      "name": "cssText 字符串里的 6px 也抓",
+      "text": "el.style.cssText = \"padding: 6px 0\";\n",
+      "expect": ["raw-px-token-required"]
+    }
+  ]
+}

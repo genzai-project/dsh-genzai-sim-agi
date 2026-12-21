@@ -1,0 +1,867 @@
+{
+  "dsh": {
+    "baseUrl": "http://127.0.0.1:3080",
+    "provider": "deepseek-official",
+    "model": "deepseek-flash",
+    "reasoningEffort": "max",
+    "followDefaultModel": true,
+    "authToken": "",
+    "authHeader": "authorization",
+    "authPrefix": "Bearer",
+    "allowRemote": false
+  },
+  "role": {
+    "maxInjectChars": 6000
+  },
+  "context": {
+    "toolResultDetail": "compact"
+  },
+  "health": {
+    "enabled": true,
+    "probeMs": 60000,
+    "repeatMs": 600000,
+    "escalateMs": 3600000,
+    "quietMs": 600000
+  },
+  "mobile": {
+    "enabled": false,
+    "port": 3199,
+    "bindHost": "0.0.0.0",
+    "pairingWindowSec": 300,
+    "maxDevices": 8,
+    "messagePerMin": 30,
+    "imageMaxBytes": 20971520,
+    "replyWindowMs": 3000,
+    "uploadRetentionDays": 30,
+    "outboxRetentionDays": 7,
+    "auditRetentionDays": 90,
+    "requireConfirmForDanger": true,
+    "publicUrl": "",
+    "remote": {
+      "enabled": false,
+      "allowTailnet": true
+    }
+  },
+  "characterHome": {
+    "enabled": true,
+    "memoryEnabled": true,
+    "legacyMemoryCard": false,
+    "shortTermHours": 48,
+    "shortTermMaxEvents": 200,
+    "emotionBaseline": 300,
+    "autoRefreshDays": 30,
+    "planCaps": {
+      "short": 100,
+      "medium": 80,
+      "long": 60
+    },
+    "planAlarms": {
+      "enabled": true,
+      "quietStart": "23:30",
+      "quietEnd": "08:30",
+      "dailyMax": 8
+    },
+    "thoughts": {
+      "pinSlots": 3,
+      "maxTokens": 2000
+    },
+    "skills": {
+      "programsEnabled": false
+    },
+    "memoryUi": {
+      "consoleMessages": 80,
+      "consoleStream": false,
+      "consoleReplay": true,
+      "transientLines": 40,
+      "transientSpeed": 2,
+      "shortGapMinutes": 30,
+      "shortMaxRounds": 40,
+      "shortCompact": true,
+      "longMaxEntries": 80,
+      "criticalMaxEntries": 120
+    },
+    "inject": {
+      "shortTermChars": 1500,
+      "longTermChars": 1200,
+      "criticalChars": 600,
+      "skillsIndexChars": 900,
+      "innerChars": 800
+    },
+    "memory": {
+      "digestEnabled": true,
+      "shortDecayDays": 1,
+      "longDecayDays": 7,
+      "shortSessionCapChars": 200000,
+      "longCharacterCapChars": 200000,
+      "shortInjectChars": 30000,
+      "longInjectChars": 10000,
+      "longCatalogChars": 7000,
+      "longRecallChars": 3000,
+      "longRecallEntryChars": 800,
+      "criticalInjectChars": 10000,
+      "previewChars": 300,
+      "autoRecall": true,
+      "maxRecallEntries": 3,
+      "recall": {
+        "enabled": true,
+        "maxItems": 3,
+        "minScore": 4,
+        "budgetChars": 300,
+        "vector": {
+          "enabled": false,
+          "timeoutMs": 800
+        }
+      },
+      "forgetClarity": 3,
+      "restoreClarity": 8,
+      "digestMaxChars": 50000
+    },
+    "memoryConsolidation": {
+      "enabled": true,
+      "everyDays": 7,
+      "hour": 3,
+      "maxExperiences": 8,
+      "maxChars": 4800,
+      "timeoutMs": 120000,
+      "keepDays": 30
+    }
+  },
+  "promptGate": {
+    "enabled": false
+  },
+  "subsystems": {
+    "version": 1,
+    "main": {
+      "enabled": false,
+      "mode": "off",
+      "model": "",
+      "effort": "",
+      "tickMs": 60000,
+      "thinkIntervalMs": 1800000,
+      "idleThinkIntervalMs": 10800000,
+      "dailyMax": 24,
+      "quietStart": "23:30",
+      "quietEnd": "08:30",
+      "maxWakeChars": 8000,
+      "contextBudgetTokens": 300000,
+      "forceAtTokens": 350000,
+      "singleSession": true,
+      "wakeCoalesceMs": 60000,
+      "turnHardLimitMs": 3600000,
+      "innerStaleHours": 6,
+      "selfWork": {
+        "enabled": false,
+        "maxTasksPerWindow": 3,
+        "maxMinutesPerWindow": 30,
+        "gpuMinutesPerWindow": 20,
+        "reportHour": 8,
+        "allowedKinds": [
+          "memory",
+          "diary",
+          "topic",
+          "paint",
+          "video",
+          "music"
+        ],
+        "windowMinutes": 180
+      },
+      "intent": {
+        "enabled": false,
+        "triggerHour": 10,
+        "retryUntilHour": 22,
+        "maxPerDay": 1,
+        "textMaxChars": 80,
+        "minIdleMinutes": 30,
+        "retryCooldownMs": 7200000,
+        "maxAttempts": 2
+      },
+      "heartbeatBackoff": {
+        "enabled": true,
+        "maxMs": 7200000
+      },
+      "rhythm": {
+        "enabled": true,
+        "selfMinutes": 30,
+        "activeMinutes": 7.5,
+        "stateIntervalSeconds": 45,
+        "quietHours": [],
+        "minBudgetRemaining": 0,
+        "realEventCooldownMs": 300000
+      }
+    },
+    "qq": {
+      "enabled": false,
+      "mode": "off",
+      "model": "",
+      "effort": "",
+      "preset": "qq-chat-v2",
+      "maxWakeChars": 60000,
+      "contextBudgetTokens": 300000,
+      "forceAtTokens": 350000,
+      "singleSession": true,
+      "handoffEnabled": true
+    },
+    "wechat": {
+      "enabled": false,
+      "mode": "off",
+      "model": "",
+      "effort": "",
+      "preset": "genzai-wechat",
+      "maxWakeChars": 60000,
+      "contextBudgetTokens": 300000,
+      "forceAtTokens": 350000,
+      "singleSession": true,
+      "handoffEnabled": true
+    },
+    "bili": {
+      "enabled": false,
+      "mode": "off",
+      "model": "",
+      "effort": "",
+      "preset": "genzai-bili",
+      "workspaceTitle": "GENZAI-B站",
+      "share": {
+        "viaMain": true,
+        "autoApprove": true
+      },
+      "contextBudgetTokens": 300000,
+      "forceAtTokens": 350000,
+      "singleSession": true,
+      "handoffEnabled": true
+    },
+    "work": {
+      "enabled": false,
+      "mode": "off",
+      "model": "",
+      "effort": "",
+      "preset": "genzai-work",
+      "maxConcurrent": 1,
+      "allowedRoots": [
+        "_work"
+      ],
+      "includeSecretCard": false,
+      "codeTtlMs": 300000,
+      "maxFiles": 20,
+      "maxCommands": 10,
+      "commandTimeoutMs": 120000,
+      "taskTimeoutMs": 1800000
+    },
+    "paint": {
+      "enabled": false,
+      "mode": "off",
+      "model": "",
+      "effort": "",
+      "preset": "genzai-paint",
+      "workspaceTitle": "GENZAI-画画",
+      "gatewayUrl": "http://127.0.0.1:8190",
+      "comfyUrl": "http://127.0.0.1:8188",
+      "launcherDir": "<本机路径>",
+      "outputDir": "<本机路径>",
+      "inboxDir": "<本机路径>",
+      "autoStart": true,
+      "timeoutMs": 600000,
+      "queueWaitMs": 120000,
+      "maxQueue": 3,
+      "maxReferenceImages": 4,
+      "maxImageSide": 1024,
+      "autoRetry": true,
+      "retryMaxSide": 768,
+      "qqAutoSave": true,
+      "videoEnabled": true,
+      "videoMaxSeconds": 3,
+      "videoMaxSide": 480,
+      "videoTimeoutMs": 900000,
+      "musicEnabled": true,
+      "musicMaxSeconds": 120,
+      "musicDefaultInstrumental": true,
+      "musicTimeoutMs": 900000,
+      "autoUpscaleDefault": false,
+      "libraryPageSize": 40,
+      "storageWarnBytes": 21474836480,
+      "contextBudgetTokens": 300000,
+      "forceAtTokens": 350000,
+      "singleSession": true,
+      "handoffEnabled": true,
+      "defaultModels": {
+        "image": "image-moss-image",
+        "edit": "image-qwen21",
+        "upscale": "image-esrgan-upscale"
+      }
+    },
+    "commands": {
+      "reclaim": {
+        "enabled": true,
+        "qqMs": 1800000,
+        "wechatMs": 1800000,
+        "biliMs": 1800000,
+        "mainMs": 3600000,
+        "paintMs": 5400000,
+        "workMs": 0,
+        "intervalMs": 60000,
+        "by": "auto"
+      }
+    }
+  },
+  "kernel": {
+    "residentMain": true,
+    "steerQq": true,
+    "spinePrompt": true,
+    "spinePlatforms": [
+      "main",
+      "qq",
+      "wechat",
+      "bili",
+      "paint",
+      "work"
+    ],
+    "ondemand": true,
+    "turnStopping": false,
+    "heartbeatMs": 300000,
+    "turnStoppingMaxSteers": 3,
+    "softTurnLimitMs": 7200000,
+    "spinHeartbeats": 6,
+    "stuckTurnMs": 720000,
+    "stuckRecoverMs": 300000,
+    "autoSteerStuck": false,
+    "autoRestartStuck": false
+  },
+  "music": {
+    "enabled": true,
+    "dataRoot": "",
+    "preferLegacy": false,
+    "tags": {
+      "enabled": true,
+      "emotion": true,
+      "instruments": true,
+      "genre": true,
+      "scene": true
+    },
+    "clap": {
+      "enabled": false
+    },
+    "identify": {
+      "enabled": false,
+      "acoustidKeyRef": "GENZAI_ACOUSTID_KEY"
+    },
+    "demucs": "on-demand",
+    "speakers": {
+      "enabled": false,
+      "maxSpeakers": 0
+    },
+    "stream": {
+      "enabled": false
+    },
+    "language": "auto",
+    "deepListen": {
+      "enabled": true,
+      "port": 8767,
+      "idleMs": 600000,
+      "maxMemoryGiB": 7
+    },
+    "tts": {
+      "enabled": true,
+      "maxChars": 500
+    }
+  },
+  "biliBridge": {
+    "enabled": true,
+    "memory": {
+      "enabled": true,
+      "refreshIntervalMs": 600000
+    },
+    "dynamics": {
+      "enabled": true,
+      "pollIntervalMs": 180000,
+      "groups": []
+    },
+    "share": {
+      "enabled": true,
+      "times": [
+        "07:00",
+        "11:00",
+        "13:00",
+        "15:00",
+        "17:00",
+        "19:00",
+        "21:00",
+        "23:00"
+      ],
+      "groups": [],
+      "gapMs": 4000,
+      "card": true,
+      "cardMode": "text"
+    }
+  },
+  "snowluma": {
+    "wsUrl": "ws://127.0.0.1:3001",
+    "httpUrl": "http://127.0.0.1:3000",
+    "accessToken": "",
+    "followDiscoveredEndpoint": true,
+    "silenceWarnMs": 600000,
+    "launcherPath": "",
+    "launchScript": "",
+    "allowLaunch": false,
+    "homeDir": "",
+    "downloadUrl": "https://github.com/SnowLuma/SnowLuma/releases/latest"
+  },
+  "ownerQQ": null,
+  "admin": {
+    "qq": "",
+    "biliMid": "",
+    "biliName": "",
+    "displayName": "",
+    "gentle": false
+  },
+  "sessionCwd": "",
+  "agentPreset": "qq-chat-v2",
+  "workspaceTitle": "GENZAI-QQ",
+  "allow": {
+    "private": [],
+    "groups": []
+  },
+  "deny": {
+    "users": [],
+    "private": [],
+    "groups": []
+  },
+  "allowAllWhenEmpty": false,
+  "ackMessage": "",
+  "sendDelayMs": 300,
+  "questionTimeoutMs": 300000,
+  "consolePort": 3100,
+  "consoleToken": "",
+  "pricing": {
+    "models": {
+      "my-relay-model": {
+        "label": "我的中转模型",
+        "off": {
+          "cacheHit": 0.5,
+          "cacheMiss": 3,
+          "output": 9
+        }
+      }
+    },
+    "peak": {
+      "provider": "deepseek",
+      "override": "",
+      "peakWindows": [],
+      "holidays": []
+    }
+  },
+  "security": {
+    "interceptNotify": true
+  },
+  "fishGuard": {
+    "enabled": true,
+    "windowMs": 600000,
+    "cooldownMs": 600000,
+    "maxFish": 5,
+    "maxConsecutiveFish": 5,
+    "singleFishMaxConsecutive": 5,
+    "maxFishMessages": 8,
+    "maxFishRatio": 0.6,
+    "minSample": 8,
+    "minFishSendersForRatio": 2,
+    "groupNestMaxFish": 3,
+    "groupNestIds": [],
+    "namePrefixes": [],
+    "nameSuffixes": [
+      "肥鱼",
+      "fish",
+      "鱼"
+    ],
+    "nameContains": [
+      "肥鱼"
+    ],
+    "groupNameSuffixes": [
+      "肥鱼",
+      "fish"
+    ],
+    "exemptNames": [],
+    "exemptIds": [],
+    "fishIds": [],
+    "bypassDirectAddress": true,
+    "blockSends": true
+  },
+  "socialV2": {
+    "enabled": true,
+    "ignoreSpamCommands": true,
+    "continuationPrompt": true,
+    "promiseGuard": true,
+    "autoReplyCheckMs": 30000,
+    "agentPreset": "qq-chat-v2",
+    "provideRecommendations": true,
+    "tools": {
+      "getPrompt": true,
+      "getSnapshot": true,
+      "getUnread": true,
+      "getRecent": true,
+      "socialState": true,
+      "sendGroup": true,
+      "sendPrivate": true,
+      "reply": true,
+      "sendBurst": true,
+      "sendMessage": true,
+      "waitMessages": true,
+      "feedback": true,
+      "getMyRecent": true,
+      "getMessageDetail": true,
+      "getActiveMembers": true,
+      "setWakeConfig": true,
+      "markRead": true,
+      "closeConversation": true,
+      "memory": true,
+      "characterCard": true,
+      "innerState": true,
+      "skills": true,
+      "deepMemory": true,
+      "getImages": true,
+      "getForwardMsg": true,
+      "sendPoke": true,
+      "listStickers": true,
+      "getStickerImage": true,
+      "sendSticker": true,
+      "setStickerRemark": false,
+      "stickerNote": true,
+      "collectSticker": true,
+      "getSelfImage": true,
+      "sendVoice": false,
+      "sendFile": true,
+      "localText": true
+    },
+    "localText": {
+      "roles": {
+        "main": true,
+        "work": true,
+        "qq": true,
+        "bili": true
+      }
+    },
+    "wake": {
+      "defaultMode": "diving",
+      "preSleepWaitEnabled": true,
+      "preSleepWaitMs": 300000,
+      "ownerHotWindowMs": 180000,
+      "recommendedDefaultInfinite": true,
+      "sleepMinMs": 60000,
+      "sleepMaxMs": 0,
+      "recommendedSleepMinMs": 300000,
+      "recommendedSleepMaxMs": 7200000,
+      "recommendedProbability": 0.05,
+      "recommendedKeywords": [
+        "小鲸鱼",
+        "DeepSeek",
+        "deepseek",
+        "DS",
+        "D老师",
+        "d老师",
+        "D指导",
+        "d指导",
+        "D师傅",
+        "d师傅",
+        "深度求索",
+        "大肥鱼",
+        "鲸鱼",
+        "DeepSeek V3",
+        "DeepSeek R1",
+        "R1"
+      ],
+      "recommendedAtMention": true,
+      "recommendedNameMention": true,
+      "recommendedQuestion": true,
+      "recommendedPoke": true,
+      "recommendedHint": "如果你要潜水，推荐先调用 qq_wait_for_messages(timeoutMs=300000) 完成一次沉睡前观察：5 分钟内没人说话就可以设置下一次唤醒并沉睡；若期间有人发新消息，先查看 newMessages，判断不需要你参与可直接沉睡，若参与了则下次想睡需再等观察窗口。潜水时长推荐 5~120 分钟，普通消息概率 0.05；@/名字/关键词/提问唤醒建议保持开启。需要等特定某人/某几人时，可额外设置 triggers.speakerIds。",
+      "batchWindowMs": 8000,
+      "maxWakePerMinute": 1,
+      "maxWakePerHour": 12,
+      "noActionLimit": 3,
+      "backlogMaxSessions": 3,
+      "maxWakeConfigReminders": 2
+    },
+    "closure": {
+      "enabled": true,
+      "cooldownMs": 1200000,
+      "requireNoOpenQuestion": true,
+      "privateCloseMinIdleMs": 120000,
+      "promptInWake": true,
+      "maxSummaryChars": 160,
+      "maxNextOpeningChars": 120
+    },
+    "send": {
+      "burstEnabled": true,
+      "burstMaxMessages": 8,
+      "burstIntervalMinMs": 1000,
+      "burstIntervalMaxMs": 3000,
+      "longGapProbability": 0.2,
+      "longGapMinMs": 5000,
+      "longGapMaxMs": 10000,
+      "maxSendPerMinute": 8,
+      "maxSendPerHour": 60,
+      "maxMessageChars": 500,
+      "maxGapMs": 10000,
+      "gapBaseMs": 800,
+      "gapPerCharMs": 20,
+      "pacing": {
+        "enabled": true,
+        "firstDelayMs": 800,
+        "gapBaseMs": 800,
+        "perCharMinMs": 80,
+        "perCharMaxMs": 150,
+        "jitterMinMs": 0,
+        "jitterMaxMs": 0,
+        "gapMinMs": 1200,
+        "gapMaxMs": 15000,
+        "mediaDelayMs": 600
+      },
+      "recommendedHint": "普通闲聊建议一次 1~3 条，条间 1~3 秒；讲故事/回忆可以 5~10 秒间隔；不要连续刷屏。"
+    },
+    "tokenGuard": {
+      "enabled": true,
+      "maxWakesPerDay": 20,
+      "privateMaxWakesPerDay": 10,
+      "minWakeGapMs": 120000,
+      "directBypassGap": true,
+      "directBypassDay": true,
+      "replyCheckFree": true,
+      "maxOutboundPerTurn": 8,
+      "maxDailyCostCNY": 8
+    },
+    "turnGuard": {
+      "maxSteps": 40,
+      "maxRepeatedErrors": 3
+    },
+    "wait": {
+      "defaultMs": 300000,
+      "minMs": 1000,
+      "maxMs": 300000,
+      "defaultQuietMs": 8000,
+      "minQuietAfterNewMs": 10000,
+      "maxBatchMessages": 20,
+      "maxBatchChars": 4000
+    },
+    "sticker": {
+      "enabled": true,
+      "syncTtlMs": 60000,
+      "maxListCount": 100,
+      "includeInPrompt": true,
+      "promptMaxStickers": 8,
+      "match": {
+        "topK": 2,
+        "minScore": 0.34
+      },
+      "collect": {
+        "enabled": true,
+        "maxPerMinute": 2,
+        "maxPerHour": 10,
+        "maxRemarkChars": 20
+      }
+    },
+    "vision": {
+      "imageInput": "auto"
+    },
+    "voice": {
+      "enabled": false,
+      "dir": "audio",
+      "maxSeconds": 300,
+      "maxBytes": 20971520,
+      "maxPerMinute": 2,
+      "maxPerHour": 10,
+      "allowAbsolutePath": false,
+      "defaultVolume": 1,
+      "loudness": "normal",
+      "ffmpegPath": "",
+      "autoReadback": true,
+      "tts": {
+        "enabled": false,
+        "baseUrl": "http://127.0.0.1:8765",
+        "timeoutMs": 60000,
+        "maxChars": 120,
+        "character": "",
+        "route": "local",
+        "endpoints": {
+          "local": "http://127.0.0.1:8765",
+          "cloud": "http://127.0.0.1:8767"
+        }
+      },
+      "trigger": {
+        "who": "owner",
+        "groups": [],
+        "members": []
+      }
+    },
+    "delivery": {
+      "enabled": true,
+      "maxImageBytes": 10485760,
+      "maxVideoBytes": 104857600,
+      "maxFileBytes": 52428800,
+      "maxPer10Min": 3,
+      "maxPerHour": 10,
+      "keepRecent": 20,
+      "pendingTtlDays": 7,
+      "webImageEnabled": true
+    },
+    "feedback": {
+      "maxLength": 500,
+      "notifyOwnerOnError": false
+    },
+    "context": {
+      "recentLimit": 100,
+      "unreadLimit": 30,
+      "contextWindow": 20,
+      "inlineWakeMessages": true,
+      "wakeMessageLimit": 12,
+      "wakeRecentLimit": 4,
+      "wakeMaxChars": 6000,
+      "wakeFoldOld": true
+    },
+    "history": {
+      "enabled": true,
+      "limit": 30,
+      "maxAgeMinutes": 720,
+      "wake": true,
+      "includePrivate": true
+    },
+    "initialPromptMaxChars": 2000,
+    "media": {
+      "maxBytes": 8388608,
+      "maxPixels": 64000000,
+      "maxCount": 5
+    }
+  },
+  "webSearch": {
+    "provider": "auto",
+    "apiKey": "",
+    "apiKeyEnv": "DEEPSEEK_API_KEY",
+    "baseURL": "",
+    "apiSearchURL": "",
+    "model": "deepseek-v4-flash",
+    "maxUses": 5,
+    "maxTokens": 4096,
+    "maxResults": 8,
+    "timeoutMs": 35000
+  },
+  "voicePacks": {
+    "dir": ""
+  },
+  "wechat": {
+    "admin": [],
+    "ownerId": "",
+    "allow": {
+      "private": [],
+      "groups": []
+    },
+    "deny": {
+      "users": []
+    },
+    "group": {
+      "requireAt": true,
+      "names": [],
+      "aliases": [],
+      "freeChat": {
+        "enabled": false,
+        "chance": 0.06,
+        "cooldownSec": 30,
+        "maxRepliesPerMinute": 10
+      }
+    },
+    "send": {
+      "backgroundFirst": true,
+      "splitReplies": true,
+      "maxBubbles": 4,
+      "maxCharsPerBubble": 180,
+      "minIntervalMs": 800,
+      "maxIntervalMs": 2200,
+      "typingDraft": {
+        "enabled": false,
+        "minHoldMs": 800,
+        "maxHoldMs": 15000
+      },
+      "perChatPerMinute": 6,
+      "globalPerMinute": 20,
+      "outbox": {
+        "maxAttempts": 3,
+        "retryBaseMs": 2000,
+        "maxAgeMs": 600000
+      }
+    },
+    "helper": {
+      "autoStart": true,
+      "pythonPath": "python",
+      "startTimeoutMs": 15000,
+      "healthIntervalMs": 10000,
+      "healthTimeoutMs": 1500,
+      "restartBackoffMs": 3000,
+      "maxRestarts": 3
+    },
+    "moments": {
+      "read": true,
+      "manualLike": true,
+      "manualComment": true,
+      "manualPublish": false,
+      "publish": {
+        "enabled": false
+      },
+      "autoLike": {
+        "enabled": false,
+        "maxPerDay": 3
+      },
+      "autoComment": {
+        "enabled": false,
+        "maxPerDay": 2
+      },
+      "autoPublish": {
+        "enabled": false,
+        "maxPerDay": 1
+      }
+    },
+    "voice": {
+      "asr": {
+        "enabled": false,
+        "provider": "",
+        "model": "",
+        "keyRef": ""
+      },
+      "tts": {
+        "enabled": false,
+        "provider": "",
+        "model": "",
+        "voice": "",
+        "keyRef": ""
+      }
+    },
+    "stickers": {
+      "semantic": true,
+      "autoCollect": false
+    },
+    "fishGuard": {
+      "enabled": false,
+      "windowMs": 600000,
+      "cooldownMs": 600000,
+      "maxSameSenders": 3,
+      "maxSameMessages": 8,
+      "maxSameRatio": 0.6,
+      "minSample": 8,
+      "singleSameMaxConsecutive": 5,
+      "maxConsecutiveSame": 5,
+      "namePrefixes": [],
+      "nameContains": [
+        "肥鱼"
+      ],
+      "nameSuffixes": [
+        "肥鱼",
+        "fish",
+        "鱼"
+      ],
+      "groupNameContains": [
+        "肥鱼",
+        "fish"
+      ],
+      "groupNestMaxSameSenders": 2,
+      "sameIds": [],
+      "exemptIds": [],
+      "exemptNames": [],
+      "bypassDirectAddress": true,
+      "blockWakes": true
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "service": {
+    "running": true,
+    "installed": true,
+    "version": "0.5.7",
+    "modelsDir": "C:\\Users\\demo\\.ollama\\models",
+    "models": [
+      {
+        "id": "qwen2.5:7b-instruct",
+        "sizeLabel": "4.7 GB",
+        "params": "7.6B",
+        "quantization": "Q4_K_M",
+        "family": "qwen2",
+        "loaded": true
+      },
+      {
+        "id": "qwen2.5:3b-instruct",
+        "sizeLabel": "1.9 GB",
+        "params": "3.1B",
+        "quantization": "Q4_K_M",
+        "family": "qwen2",
+        "loaded": false
+      }
+    ],
+    "loaded": [
+      {
+        "id": "qwen2.5:7b-instruct",
+        "sizeLabel": "4.7 GB"
+      }
+    ]
+  },
+  "provider": {
+    "ok": true,
+    "needsRestart": false,
+    "local": [
+      {
+        "id": "qwen2.5:7b-instruct"
+      }
+    ]
+  },
+  "usage": {
+    "total": {
+      "calls": 42,
+      "failures": 2,
+      "ms": 91000
+    },
+    "bySource": {}
+  },
+  "config": {
+    "toolEnabled": true,
+    "autoStartService": true,
+    "baseUrl": "http://127.0.0.1:11434",
+    "ollamaExe": "C:\\Users\\demo\\AppData\\Local\\Programs\\Ollama\\ollama.exe",
+    "modelsDir": "",
+    "timeoutMs": 120000,
+    "lowTimeoutMs": 45000,
+    "queueWaitMs": 60000,
+    "fallbackToCloud": true,
+    "defaultModel": "qwen2.5:7b-instruct",
+    "tasks": {
+      "memoryTitle": "local",
+      "characterCard": "",
+      "cardExtract": "local",
+      "personaSplit": "",
+      "petChat": ""
+    },
+    "roles": {
+      "main": true,
+      "work": true,
+      "qq": false,
+      "bili": true
+    },
+    "limits": {
+      "main": 0,
+      "work": 10,
+      "qq": 0,
+      "bili": 5
+    }
+  },
+  "stamps": {
+    "config": "2026-12-09T13:00:00.000Z"
+  }
+}

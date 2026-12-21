@@ -1,0 +1,72 @@
+{
+  "name": "dsh-genzai-sim-agi",
+  "version": "2.0.1",
+  "description": "GENZAI · 模拟 AGI 一体化插件：角色卡六维 + 内心活动 + 技巧 + 四层记忆 + QQ/B站 + 语音 + 桌宠，一个侧栏控制台管全部。",
+  "icon": "icon.svg",
+  "private": true,
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./qq-mode": "./lib/qq-mode.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./qq-tool-restrict.mjs": "./qq-tool-restrict.mjs",
+    "./wechat-tool-restrict.mjs": "./wechat-tool-restrict.mjs",
+    "./genzai-tool-restrict.mjs": "./genzai-tool-restrict.mjs"
+  },
+  "scripts": {
+    "test": "node scripts/test-snowluma-install.mjs && node scripts/test-ui-contrast.mjs && node scripts/test-voice-health.mjs && node scripts/test-voice-progress-instance.mjs && node scripts/test-doctor.mjs && node scripts/test-http-guard.mjs && node scripts/test-pet-api.mjs && node scripts/test-updates.mjs && node scripts/test-updates-version.mjs && node scripts/test-updates-pending.mjs && node scripts/test-update-safety.mjs && node scripts/test-updates-voice.mjs && node scripts/test-update-helper-env.mjs && node scripts/test-bridge-status.mjs && node scripts/test-privacy.mjs && node scripts/test-align.mjs && node scripts/test-align-label-api.mjs && node scripts/test-store.mjs && node scripts/test-persona.mjs && node scripts/test-character-api.mjs && node scripts/test-admin-config-api.mjs && node scripts/test-admin-bili-prompt.mjs && node scripts/test-memory-card-api.mjs && node scripts/test-msgfeed-oid.mjs && node scripts/test-bili-automation.mjs && node scripts/test-automation-config-api.mjs && node scripts/test-kind-signals.mjs && node scripts/test-client-contract.mjs && node scripts/test-host-smoke.mjs && node scripts/test-platform-start-host.mjs && node scripts/test-pet-chat.mjs && node ../../scripts/test-platform-start.mjs && node ../../scripts/test-token-budget-service.mjs && node scripts/test-ui-build.mjs && node scripts/test-security.mjs && node scripts/test-settings-catalog.mjs && node scripts/test-client-scope.mjs && node scripts/test-ui-render.mjs && node scripts/test-persona-layers.mjs && node scripts/test-character-card.mjs && node scripts/test-inner-state.mjs && node scripts/test-skills.mjs && node scripts/test-memory-v2.mjs && node scripts/test-model-tool-privacy.mjs && node scripts/test-model-complete-budget.mjs && node scripts/test-home-orchestrator.mjs && node scripts/test-orchestrator-host.mjs && node scripts/test-identity-anchor.mjs && node scripts/test-config-defaults.mjs && node scripts/test-telemetry-report.mjs && node scripts/test-error-contracts.mjs && node scripts/test-paths.mjs && node scripts/test-ui-css.mjs && node scripts/test-route-table.mjs && node scripts/test-route-modules.mjs && node scripts/test-characters-route.mjs && node scripts/test-persona-routes.mjs && node scripts/test-voice-pet-routes.mjs && node ../../scripts/test-bridge-http-security.mjs && node ../../scripts/test-bridge-http-kit.mjs && node ../../scripts/test-bridge-route-table.mjs && node ../../scripts/test-bridge-admin-routes.mjs && node ../../scripts/test-bridge-preset-routes.mjs && node scripts/test-config-save-no-start.mjs && node scripts/test-subsystem-supervisor.mjs && node scripts/test-subsystem-main-tick.mjs && node scripts/test-subsystem-bili.mjs && node scripts/test-subsystem-work.mjs && node scripts/test-subsystem-paint-runtime.mjs && node scripts/test-paint-api.mjs && node scripts/test-paint-route.mjs && node scripts/test-paint-tool.mjs && node scripts/test-prompt-modules-route.mjs && node scripts/test-local-text-pure.mjs && node scripts/test-local-text-service.mjs && node scripts/test-local-text-api.mjs && node scripts/test-local-text-route.mjs && node scripts/test-local-text-tasks.mjs",
+    "ui:shot": "node scripts/ui-shot.mjs",
+    "ui:tabs": "node scripts/ui-tabs.mjs",
+    "ui:themes": "node scripts/ui-themes.mjs",
+    "ui:audit": "node scripts/ui-settings-editable.mjs",
+    "build:client": "node scripts/build-client.mjs",
+    "test:ui-build": "node scripts/test-ui-build.mjs",
+    "test:security": "node scripts/test-security.mjs",
+    "test:catalog": "node scripts/test-settings-catalog.mjs",
+    "test:client-scope": "node scripts/test-client-scope.mjs",
+    "test:ui-render": "node scripts/test-ui-render.mjs",
+    "test:persona-layers": "node scripts/test-persona-layers.mjs"
+  },
+  "files": [
+    "lib",
+    "qq-mode",
+    "tools",
+    "platforms",
+    "persona",
+    "docs",
+    "locale",
+    "cordis.patch.yml",
+    "icon.svg",
+    "brand",
+    "README.md",
+    "presets",
+    "pet-app",
+    "qq-tool-restrict.mjs",
+    "wechat-tool-restrict.mjs",
+    "genzai-tool-restrict.mjs",
+    "tool-surface.mjs"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": [
+        "./cordis.patch.yml",
+        "./presets/qq-chat-v2.patch.yml",
+        "./presets/genzai-wechat.patch.yml",
+        "./presets/genzai-main.patch.yml",
+        "./presets/genzai-bili.patch.yml",
+        "./presets/genzai-work.patch.yml",
+        "./presets/genzai-work-safe.patch.yml",
+        "./presets/genzai-work-danger.patch.yml",
+        "./presets/genzai-paint.patch.yml"
+      ]
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "license": "Apache-2.0"
+}

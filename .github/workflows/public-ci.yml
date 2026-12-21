@@ -1,0 +1,59 @@
+name: public-ci
+
+# 这是**公开快照**的 CI（P78-S1）：只跑公开树里能跑、且不依赖本机数据/内部台账的门禁。
+#
+# 完整开发门禁（`node scripts/test-audit.mjs` 全量、release-manifest / release-build、
+# 内部台账（DECISIONS/ROUNDS/SESSION-BRIEF/PROJECT-STATE/cases/archive）、真机/桥接/桌宠验证）
+# 依赖本机私有数据与开发仓库，**不在公开仓库运行**；发版前在本机/私有开发仓库跑完整门禁。
+#
+# 公开仓库是导出快照，不要直接手改：改本机 main → 跑门禁 → `node scripts/public-tree.mjs` 重新导出。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-gate:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # P78-S7：GitHub Windows runner 默认 autocrlf 会把 LF 变 CRLF，
+      # 导致 PUBLIC-TREE.json 的逐文件字节/SHA 全部对不上。这里强制按 LF 重新检出。
+      - name: Normalize line endings (LF)
+        shell: pwsh
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+          git rm --cached -r . | Out-Null
+          git reset --hard HEAD
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # 公开树边界 + 隐私（路径/QQ/邮箱/密钥/内部台账）+ 公开文档相对链接 + PUBLIC-TREE.json 一致性
+      - name: Public tree boundary, privacy and docs links
+        run: node scripts/test-public-tree.mjs .
+
+      - name: Build client
+        run: node plugins/dsh-genzai-sim-agi/scripts/build-client.mjs
+
+      - name: UI build gate
+        run: node plugins/dsh-genzai-sim-agi/scripts/test-ui-build.mjs
+
+      - name: Client scope gate
+        run: node plugins/dsh-genzai-sim-agi/scripts/test-client-scope.mjs
+
+      - name: Installer environment check
+        run: node dist/installer/install.mjs --check

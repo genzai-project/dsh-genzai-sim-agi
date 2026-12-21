@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "local.audiocpp.tts",
+  "displayName": "本地说话 · VoxCPM2（audio.cpp）",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": {
+    "name": "audio.cpp",
+    "vendor": "local",
+    "implementation": "audiocpp_cli --task tts --family voxcpm2（本机 Vulkan，默认音色，非流式）"
+  },
+  "description": "本机免费说话/配音：VoxCPM2 把一段文字合成 48kHz 单声道 WAV，产物只作为能力结果（MediaRef），不自动发送。只做说话（speak），不提供唱歌/歌曲（sing/song）。",
+  "capabilities": [
+    {
+      "id": "speak",
+      "modes": ["default"],
+      "models": [
+        {
+          "id": "audiocpp-voxcpm2",
+          "label": "VoxCPM2（本地说话 · 默认音色）",
+          "input": ["text"],
+          "output": ["audio"],
+          "limits": { "maxInputChars": 300 },
+          "params": {
+            "voice": { "type": "string", "enum": ["default"], "default": "default" },
+            "language": { "type": "string", "enum": ["zh", "en", "auto"], "default": "auto" },
+            "format": { "type": "string", "enum": ["wav"], "default": "wav" }
+          }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": { "schema": { "type": "object", "properties": {}, "additionalProperties": false } },
+  "secrets": [],
+  "access": {
+    "callers": ["main"],
+    "network": "none",
+    "readsLocalFiles": false,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": ["life", "profile", "selfWork", "intent"]
+  },
+  "health": {
+    "checks": [
+      { "id": "audiocpp-cli", "kind": "file", "target": "<本机路径>", "hint": "需要本机 audio.cpp 运行时 audiocpp_cli.exe（不自动启动/下载）" },
+      { "id": "voxcpm2-weights", "kind": "file", "target": "<本机路径>", "hint": "需要本机已安装 VoxCPM2 q8_0 GGUF 权重（不自动下载）" }
+    ],
+    "timeoutMs": 1500,
+    "cacheTtlMs": 3000,
+    "fixHint": "需要 audiocpp_cli 与 VoxCPM2 权重；缺任一项健康=unconfigured，不访问外网、不下载权重"
+  },
+  "cost": { "billable": false, "unit": "request", "estimate": "exact_or_upper_bound", "unknownPrice": "deny" },
+  "tests": {
+    "offline": ["scripts/test-voice-local-adapter.mjs"],
+    "liveChecklist": [
+      "S10：在主人面前用统一入口跑一句本地说话，确认可播放 WAV 与人声质量",
+      "S10：确认本地显存不足/超时/取消时如实失败且不假成功"
+    ]
+  },
+  "source": {
+    "license": "项目自写调用代码；VoxCPM2 权重为 Apache License 2.0（本机已有，不随包分发）；audio.cpp 运行时为本机工作台既有",
+    "licenseNote": "不下载/不打包模型权重；Qwen3-TTS 三模型已知加载崩溃不列入；CosyVoice3 需参考音频+转写（声音克隆）不默认启用；不能用来唱歌或生成歌曲",
+    "verifiedAt": "2026-12-20",
+    "evidence": ["_work/P76/s5/R13.md", "_work/P76/s5/logs/smoke-voxcpm2-cli.log"]
+  },
+  "notes": "真实本地冒烟（2026-12-20）：audiocpp_cli 0.9.8-mr3 + Vulkan + RTX 5060 8GB，短句 exit 0、耗时约 9.5s（含首次加载；推理 1.5s、RTF 0.35），输出 WAV pcm_s16le 48000Hz 单声道 4.32s/414,764 字节、非静音（mean -15.4dB），未做人工听感验收。限制：单次 ≤300 字；只支持 wav、默认音色；不支持 speed（传 speed 会以 CAPABILITY_INVALID_ARGS 拒绝）、不支持流式与声音克隆；取消会中止本地子进程；串行/并发由任务表隔离，每个任务独立临时目录，产物落 <DATA_HOME>/capabilities/media/。"
+}

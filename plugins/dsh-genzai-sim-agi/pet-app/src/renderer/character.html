@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <!-- 'unsafe-eval' 只在显式 opt-in Live2D（pixi.js 7 的着色器/镜面用 new Function）时才需要；
+       默认逐帧后端只加载本地 frame-engine.js + pet-pack: 视频，不加载 vendor/Core。
+       页面只加载本地文件与自定义协议（主进程限目录/限文件），无远程内容、无 nodeIntegration。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval' pet-core: pet-asset:; style-src 'self' 'unsafe-inline'; img-src 'self' data: pet-asset: pet-motion:; media-src pet-pack: pet-motion: blob:; connect-src pet-asset: pet-pack: pet-motion:; base-uri 'none'; form-action 'none'" />
+  <title>GENZAI 桌宠</title>
+  <link rel="stylesheet" href="character.css" />
+</head>
+<body>
+  <main id="stage" aria-label="GENZAI 桌宠（Q 版大肥鱼）">
+    <canvas id="fish" width="300" height="340"></canvas>
+    <canvas id="live2d" width="300" height="340" aria-hidden="true"></canvas>
+    <canvas id="emote" width="300" height="340" aria-hidden="true"></canvas>
+  </main>
+  <script src="hitbox.js"></script>
+  <script src="frame-engine.js"></script>
+  <script src="menu-core.js"></script>
+  <script src="gesture.js"></script>
+  <script src="engine/mesh-engine.js"></script>
+  <script src="engine/live2d-engine.js"></script>
+  <script src="engine/hybrid-engine.js"></script>
+  <script src="expression-fx.js"></script>
+  <script src="runtime-fallback.js"></script>
+  <script src="engine/whale-renderer.js"></script>
+  <script src="driver/motion-director.js"></script>
+  <script src="driver/pet-driver.js"></script>
+  <script src="driver/phase-map.js"></script>
+  <script src="motion-player.js"></script>
+  <script src="character.js"></script>
+</body>
+</html>

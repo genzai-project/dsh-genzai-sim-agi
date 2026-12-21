@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "generatedBy": "scripts/build-client.mjs",
+  "css": {
+    "name": "console.css",
+    "sha256": "9cab8d1009c748f0179505f86c4772d4a9e2bd1eb29e92734f7800260c759fe9",
+    "bytes": 403428
+  },
+  "files": [
+    {
+      "name": "01-core.js",
+      "sha256": "beeb026fa0b0474cae7fb0f67ef2918fcd2f595f0bef7b9eb4e797c997ddf7bf",
+      "bytes": 411109
+    },
+    {
+      "name": "02-runtime.js",
+      "sha256": "f218a644de101e69203be75319abc620354d462b03c9c096bb2d02826b3aa677",
+      "bytes": 6542
+    },
+    {
+      "name": "03-primitives.js",
+      "sha256": "f55ad7d62a63f2328f48d6941ebf37959c97c4f0bcc81b32f4b31c9af3bb34ec",
+      "bytes": 48837
+    },
+    {
+      "name": "03b-status.js",
+      "sha256": "dfd098e7c4757d3f85baeb366ed708ba4c7d3a30bdd207634780b98c261a2ae9",
+      "bytes": 9530
+    },
+    {
+      "name": "03c-platform.js",
+      "sha256": "22d96f5c40b39577764a625c7f54493ba6a8b4af827224469fedde0ce9bfdfc9",
+      "bytes": 15706
+    },
+    {
+      "name": "04-admin.js",
+      "sha256": "8502551e12ad59b871b3ced4ae059dda29e3db5e9b539178abd5461912b9e3f6",
+      "bytes": 25745
+    },
+    {
+      "name": "05-schema.js",
+      "sha256": "8bf9dad7f78739a46a7cbed6ffeff142b2e5f58aadc7a41efda134fd1a39caab",
+      "bytes": 94836
+    },
+    {
+      "name": "05b-capabilities.js",
+      "sha256": "39aa9d30a87e1d41f4a1eadcc40a6b8807059daa8733e85a3b030606568c65f0",
+      "bytes": 52247
+    },
+    {
+      "name": "05c-capability-helpers.js",
+      "sha256": "e388296f9c925b909844594a1fe2d03b6c343ae992c7cbef8c2590ef1c0b8a44",
+      "bytes": 1467
+    },
+    {
+      "name": "06-modals.js",
+      "sha256": "aac9dfb14e67666b7768c047834ec4a2a042b3ce7bba234b43fcc9386019d5cd",
+      "bytes": 9005
+    },
+    {
+      "name": "07-overview.js",
+      "sha256": "4f05bfd4da3c053297348b0cd73d1b28b83e1cdbffdcb01ff2f34fab5c51414e",
+      "bytes": 68966
+    },
+    {
+      "name": "07a-health-banner.js",
+      "sha256": "c2f9eef5a7b1e799b0ab7da77f24ebf66e22fe986347cd5370238c6bc8a5e521",
+      "bytes": 6384
+    },
+    {
+      "name": "07b-processes.js",
+      "sha256": "9956a4f774469577d5803806c1d5c80ec08fd9aa8a8d1aa49747e11af9150a3b",
+      "bytes": 18175
+    },
+    {
+      "name": "07c-life-status.js",
+      "sha256": "3e3e16c073f005368fbbcf5539f1b9e980ff19a24aa87622ca86460d9c1c7934",
+      "bytes": 16996
+    },
+    {
+      "name": "08-inner.js",
+      "sha256": "cd02c0d63861df317fa71f6c2944b5e34d085974ff52818fada5c96da41d3e6f",
+      "bytes": 51449
+    },
+    {
+      "name": "08c-prompt-inject.js",
+      "sha256": "a5bcb401f3c69fcf38eb133fb031e51b3e0528da9866e87ae2bf5be9975547f5",
+      "bytes": 96385
+    },
+    {
+      "name": "09-qq.js",
+      "sha256": "ee2508c00058903943ad75064fd6ad26dcb06e390d7825433d30234dd5e6123b",
+      "bytes": 53693
+    },
+    {
+      "name": "09a-chat-policy.js",
+      "sha256": "a23f3c85f5ca31061126a2c1e056b670fd8b2b24b210dd9716132423974bc0f7",
+      "bytes": 22952
+    },
+    {
+      "name": "09b-wechat.js",
+      "sha256": "647a9be80233ddf58604fad0b52544a3f47964cee16108264a66610fa4264618",
+      "bytes": 64069
+    },
+    {
+      "name": "10-bili.js",
+      "sha256": "dcab90349e7b796473cbf2d56ada4e449c4a7f9e31dea54c37c61725d062f0aa",
+      "bytes": 124436
+    },
+    {
+      "name": "11-persona-memory.js",
+      "sha256": "fe9fd6e03f5c6e5f12534aab247d00c8d9968eb044b24a06c7b05921422d8719",
+      "bytes": 30206
+    },
+    {
+      "name": "11b-memory-v2.js",
+      "sha256": "09b40aeb50f03ba41ea1b630cf631b9c1257634f99864f56f055fcea9cbea859",
+      "bytes": 75515
+    },
+    {
+      "name": "11c-console-chat.js",
+      "sha256": "c35f9be2f7d99b5d140a347881a8a30e446275b9fa909071f36c14bf07e78ae3",
+      "bytes": 52238
+    },
+    {
+      "name": "11d-memory-access.js",
+      "sha256": "371229b52215be9b77983383a7c386719645a44e39f687022fd5f439c93455d7",
+      "bytes": 16967
+    },
+    {
+      "name": "12-tabs-memory.js",
+      "sha256": "d9db2a9894935d7e71b0e4a403480de5cf185566f6751bcf8e679d8bda767c82",
+      "bytes": 41455
+    },
+    {
+      "name": "12c-character-profile.js",
+      "sha256": "d1b2841e114de7a36de378793bc37e64bb5b8baeb7f2af12aa2db5604f2c98d9",
+      "bytes": 13819
+    },
+    {
+      "name": "13-characters.js",
+      "sha256": "f5d5ac228f0af8e5ee6703f7e58a64803904eab3bac4c90feeeee3cc080202f3",
+      "bytes": 51128
+    },
+    {
+      "name": "13b-skills.js",
+      "sha256": "dadb509751b09ecf9277f4feeb9ad6d5a24ddba96d7902b3339e2a1f3d8059c5",
+      "bytes": 44437
+    },
+    {
+      "name": "14-token.js",
+      "sha256": "5129af4180c87a3d49b5e661adfddc9912eea23373055070ed60c4b12f0a8c1a",
+      "bytes": 39858
+    },
+    {
+      "name": "16-security.js",
+      "sha256": "5494471e10a4af1568099d7a4b2a76765cfa7037acf5620241c270b0c26683a7",
+      "bytes": 51998
+    },
+    {
+      "name": "16b-snowluma.js",
+      "sha256": "18ac9b2c70b9fe145cfc217e367aaf2ed94bc4f184bb0b74e9c28a1f1d971e64",
+      "bytes": 9878
+    },
+    {
+      "name": "16c-about.js",
+      "sha256": "3cf16cd1f80f3f00ec353fa457ba186cdcee6027c94c4bfe6e892e12ba0e5b25",
+      "bytes": 58818
+    },
+    {
+      "name": "16d-work.js",
+      "sha256": "fba65428e2d4906155338a680677c2677d67674ea75e28e25d9d355f4e617b3a",
+      "bytes": 29306
+    },
+    {
+      "name": "16e-params.js",
+      "sha256": "222574db4d2ff26d78a31c54e30c6c3eef5f0abc5b38239219cb1d490f1f1f50",
+      "bytes": 15299
+    },
+    {
+      "name": "16g-paint.js",
+      "sha256": "475ecab8c4fa5637fbae81943b16de51f9344520097cd9bd8723be1eefb6bb84",
+      "bytes": 66027
+    },
+    {
+      "name": "16h-tools.js",
+      "sha256": "f987b60a74dfb79f459c360c6ca873a6f6268127112c0d9f4abadb76861240be",
+      "bytes": 20498
+    },
+    {
+      "name": "16k-same-account.js",
+      "sha256": "f2f625cd71912c76250b7a5323d10d601fc4cf78d32fb848392a4f87a63e9aa2",
+      "bytes": 30733
+    },
+    {
+      "name": "16l-mobile.js",
+      "sha256": "c208b8b2ac873568037aa0cb858153e1531c6f7ca1b8350da5320eb621cd015e",
+      "bytes": 48487
+    },
+    {
+      "name": "16m-identity-pill.js",
+      "sha256": "1da946db01e3ed9671d081bb59c7a8a402bf5c9e6bbc2676ac5824d97f3ea445",
+      "bytes": 8876
+    },
+    {
+      "name": "16p-pet.js",
+      "sha256": "e1a8931f0ece640ed9f021aa764db6d06a5e347d0d6677abd506b67332f7e721",
+      "bytes": 122157
+    },
+    {
+      "name": "16y-msgdesk.js",
+      "sha256": "a265b0e46d41768f9945bdfcaf647752247f1697f8eeb3160a45598c95b1f535",
+      "bytes": 14983
+    },
+    {
+      "name": "16z-budget-card.js",
+      "sha256": "2bc14598a4fcd486bc361b22d11ccf06ce55b782e2c902d8ac819ea7c4da350c",
+      "bytes": 20373
+    },
+    {
+      "name": "16z-capabilities.js",
+      "sha256": "2adf5005c0f45ac844f56819f08430ebf083f6bfd4fc682640e2b1f8a2ab013b",
+      "bytes": 106037
+    },
+    {
+      "name": "16z-capability-music.js",
+      "sha256": "195308ff5110ce599d1c3f5c2e1a975794d1387f4e46c86764a8cad7df71ab3a",
+      "bytes": 60152
+    },
+    {
+      "name": "16z-capability-text.js",
+      "sha256": "7fbc76a274949fa030d03e8a7fdeff2d1ff5ad88e5596e55990847a73aefc74b",
+      "bytes": 27906
+    },
+    {
+      "name": "16z-capability-video.js",
+      "sha256": "b9738840fda9993d384f812e783f94e3c54eb4b6e27a1396140484c955f8a5d7",
+      "bytes": 51175
+    },
+    {
+      "name": "17-app.js",
+      "sha256": "a48dd1f6aa3b8e7d05f77a419894a5a239c35ae1ddc215834e76208cfe2b7d4d",
+      "bytes": 86298
+    }
+  ],
+  "output": {
+    "file": "lib/client.js",
+    "sha256": "cdfb2f24ef693c9dd15c8949285e146460b457078c8a6b90e1b84da391d207d9",
+    "bytes": 2393612
+  }
+}

@@ -1,0 +1,138 @@
+name: Bug 报告
+description: 安装后出现异常、报错、界面不对，或行为和预期不一致
+title: "[Bug] "
+labels: ["bug", "needs-repro"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请尽量填全，方便复现。
+
+        **先做三件事：**
+        1. 搜一下已有 issue，避免重复。
+        2. 确认用的是最新 Release，或写清开发工作区。
+        3. 日志/截图先脱敏：删掉 token、QQ 号、本机路径、聊天记录、他人隐私。
+        安全漏洞不要在这里发，走仓库 **Security → Private vulnerability reporting**。
+
+  - type: input
+    id: genzai-version
+    attributes:
+      label: GENZAI 版本
+      description: Release 标签，或 package.json 里的 version
+      placeholder: "2.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: windows-version
+    attributes:
+      label: Windows 版本
+      description: 例如 Windows 11 23H2 / Windows 10 22H2
+      placeholder: "Windows 11 23H2"
+    validations:
+      required: true
+
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH 版本
+      description: DSH Desktop 关于页，或 resources/runtime/primary-runtime/runtime.json 的 desktopVersion
+      placeholder: "0.3.0-rc.4"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: install-type
+    attributes:
+      label: 安装方式
+      description: 你从哪里装的
+      options:
+        - GitHub Release 安装包
+        - 开发工作区（git clone）
+        - 旧版升级
+        - 不确定 / 其他
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 出问题的区域
+      multiple: true
+      options:
+        - 安装 / 启动
+        - 控制台 / 页面
+        - QQ / SnowLuma
+        - 微信
+        - B站
+        - 桌宠
+        - 手机端
+        - 更新 / 回滚
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从打开程序开始，一步一步写；能稳定复现最好
+      placeholder: |
+        1. 解压到 <目录>，运行 install.bat
+        2. 重启 DSH，点左侧栏 GENZAI
+        3. 打开 QQ 子系统，点启动
+        4. 出现……
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+      placeholder: "应该显示…… / 应该能发送……"
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 写清报错原文、界面表现、是否每次都能复现
+      placeholder: "实际显示…… / 报错：…… / 3 次里 2 次出现"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 截图（已脱敏）
+      description: 只贴相关片段（报错前后 20 行即可）；删掉 token、QQ 号、本机路径、聊天记录
+      render: shell
+      placeholder: |
+        [粘贴脱敏后的日志]
+    validations:
+      required: false
+
+  - type: dropdown
+    id: sensitive
+    attributes:
+      label: 是否已移除敏感信息
+      description: 这一步很重要；带密钥/隐私的 issue 会被直接隐藏
+      options:
+        - 已移除 token、QQ 号、路径、聊天记录
+        - 只移除了部分，不确定是否还有
+        - 没有敏感信息
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我搜过已有 issue，没有重复
+          required: true
+        - label: 我用的不是已被明确标注“未验/不支持”的组合
+          required: false
+        - label: 我同意维护者按需把这条 issue 转成 Discussion 或合并到重复 issue
+          required: false

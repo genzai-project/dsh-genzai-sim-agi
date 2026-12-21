@@ -1,0 +1,875 @@
+{
+  "_comment": "说明模板（不是配置本体）：config.example.json 由 scripts/gen-config-example.mjs 从 src/config-defaults.js 生成。本文件只放「键顺序 + 分段说明」，值一律取自默认值树；`_comment*` 不会写进产物（避免被 readQqConfig/saveQqConfig 当用户配置写回）。改默认值去 src/config-defaults.js。",
+  "dsh": {
+    "_comment": "DSH 连接与鉴权。authToken 留空 = 不带鉴权（默认只连本机回环）。",
+    "baseUrl": "",
+    "provider": "",
+    "model": "",
+    "reasoningEffort": "",
+    "followDefaultModel": false,
+    "authToken": "",
+    "authHeader": "",
+    "authPrefix": "",
+    "allowRemote": false
+  },
+  "role": {
+    "_comment": "人格注入上限：1000~20000 字符，超出部分会被截掉（启动日志会提示）。",
+    "maxInjectChars": 0
+  },
+  "context": {
+    "_comment": "工具结果详细度：`compact`（默认，省 token）/ `full`（排障用）。",
+    "toolResultDetail": ""
+  },
+  "health": {
+    "_comment": "看护探针：只看不拉起；默认 60s 探测 / 10min 重复 / 1h 升级 / 10min 静默。",
+    "enabled": false,
+    "probeMs": 0,
+    "repeatMs": 0,
+    "escalateMs": 0,
+    "quietMs": 0
+  },
+  "mobile": {
+    "_comment": "手机网关（第二窗口「她的房间」）：默认关；port 3199；公网对端固定 403。",
+    "enabled": false,
+    "port": 0,
+    "bindHost": "",
+    "pairingWindowSec": 0,
+    "maxDevices": 0,
+    "messagePerMin": 0,
+    "imageMaxBytes": 0,
+    "replyWindowMs": 0,
+    "uploadRetentionDays": 0,
+    "outboxRetentionDays": 0,
+    "auditRetentionDays": 0,
+    "requireConfirmForDanger": false,
+    "publicUrl": "",
+    "remote": {
+      "enabled": false,
+      "allowTailnet": false
+    }
+  },
+  "characterHome": {
+    "_comment": "角色之家：记忆、内心、计划、整理层。多数值在 bridge.js 归一函数里兜底。",
+    "enabled": false,
+    "memoryEnabled": false,
+    "legacyMemoryCard": false,
+    "shortTermHours": 0,
+    "shortTermMaxEvents": 0,
+    "emotionBaseline": 0,
+    "autoRefreshDays": 0,
+    "planCaps": {
+      "_comment": "三档规划上限（short/medium/long）。",
+      "short": 0,
+      "medium": 0,
+      "long": 0
+    },
+    "planAlarms": {
+      "_comment": "规划闹钟：到点只提醒，不发消息。",
+      "enabled": false,
+      "quietStart": "",
+      "quietEnd": "",
+      "dailyMax": 0
+    },
+    "thoughts": {
+      "_comment": "心念置顶槽位与 token 上限。",
+      "pinSlots": 0,
+      "maxTokens": 0
+    },
+    "skills": {
+      "programsEnabled": false
+    },
+    "memoryUi": {
+      "_comment": "记忆页显示/合并参数（只影响界面与短时流水）。",
+      "consoleMessages": 0,
+      "consoleStream": false,
+      "consoleReplay": false,
+      "transientLines": 0,
+      "transientSpeed": 0,
+      "shortGapMinutes": 0,
+      "shortMaxRounds": 0,
+      "shortCompact": false,
+      "longMaxEntries": 0,
+      "criticalMaxEntries": 0
+    },
+    "inject": {
+      "_comment": "各段记忆注入上限（字）。",
+      "shortTermChars": 0,
+      "longTermChars": 0,
+      "criticalChars": 0,
+      "skillsIndexChars": 0,
+      "innerChars": 0
+    },
+    "memory": {
+      "_comment": "记忆清晰度/容量/摘要预算。",
+      "digestEnabled": false,
+      "shortDecayDays": 0,
+      "longDecayDays": 0,
+      "shortSessionCapChars": 0,
+      "longCharacterCapChars": 0,
+      "shortInjectChars": 0,
+      "longInjectChars": 0,
+      "longCatalogChars": 0,
+      "longRecallChars": 0,
+      "longRecallEntryChars": 0,
+      "criticalInjectChars": 0,
+      "previewChars": 0,
+      "autoRecall": false,
+      "maxRecallEntries": 0,
+      "recall": {
+        "_comment": "主动回忆（P62）：只在相关时给 1–3 行指针；向量默认关，失败/超时退词法。",
+        "enabled": false,
+        "maxItems": 0,
+        "minScore": 0,
+        "budgetChars": 0,
+        "vector": {
+          "_comment": "向量精排只重排词法前 20 条；没有 embedding provider 就退词法。",
+          "enabled": false,
+          "timeoutMs": 0
+        }
+      },
+      "forgetClarity": 0,
+      "restoreClarity": 0,
+      "digestMaxChars": 0
+    },
+    "memoryConsolidation": {
+      "_comment": "整理层草稿管道（每周一次，本地模型出草稿、主循环审）。",
+      "enabled": false,
+      "everyDays": 0,
+      "hour": 0,
+      "maxExperiences": 0,
+      "maxChars": 0,
+      "timeoutMs": 0,
+      "keepDays": 0
+    }
+  },
+  "promptGate": {
+    "_comment": "提示词门禁总闸：默认关（P5 先靠提示词工程验证）。",
+    "enabled": false
+  },
+  "subsystems": {
+    "_comment": "五子系统开关与运行参数：默认全关，升级不自动打开（`enabled`/`mode` 两套口径见 docs/SUBSYSTEMS.md）。",
+    "version": 0,
+    "main": {
+      "_comment": "主循环；tickMs 60s；quiet 23:30–08:30。",
+      "enabled": false,
+      "mode": "",
+      "model": "",
+      "effort": "",
+      "tickMs": 0,
+      "thinkIntervalMs": 0,
+      "idleThinkIntervalMs": 0,
+      "dailyMax": 0,
+      "quietStart": "",
+      "quietEnd": "",
+      "maxWakeChars": 0,
+      "contextBudgetTokens": 0,
+      "forceAtTokens": 0,
+      "singleSession": true,
+      "wakeCoalesceMs": 0,
+      "turnHardLimitMs": 0,
+      "innerStaleHours": 0,
+      "selfWork": {
+        "_comment": "自选任务（她自己排的活）；默认关。打开后到点用 self 理由唤醒，只做白名单，早上 reportHour 汇报。",
+        "enabled": false,
+        "maxTasksPerWindow": 0,
+        "maxMinutesPerWindow": 0,
+        "gpuMinutesPerWindow": 0,
+        "reportHour": 0,
+        "allowedKinds": [],
+        "windowMinutes": 0
+      },
+      "intent": {
+        "_comment": "自主意图（每天最多 1 件今天想做的小事）；默认关。只写计划和提议、不直接做；控制台一条消息 + 开关页小卡可见。",
+        "enabled": false,
+        "triggerHour": 0,
+        "retryUntilHour": 0,
+        "maxPerDay": 0,
+        "textMaxChars": 0,
+        "minIdleMinutes": 0,
+        "retryCooldownMs": 0,
+        "maxAttempts": 0
+      },
+      "heartbeatBackoff": {
+        "_comment": "旧定时心跳的闲置退避（P63-R9）：R11 起只保留展示/兼容，不再驱动任何唤醒。",
+        "enabled": true,
+        "maxMs": 0
+      },
+      "rhythm": {
+        "_comment": "主循环节律（P74-R11）：enabled 总开关（主人配置；默认开）；selfMinutes 自驱心跳=30（5–720）；activeMinutes 有活心跳=7.5（仅真实激活的自选任务/doing 计划，5–10）；stateIntervalSeconds 状态心跳=45 秒（30–60，零模型）；realEventCooldownMs 真实事件冷却/合并窗=300000（0–86400000）；quietHours 安静时段数组 [{start:'HH:MM',end:'HH:MM'}]，空数组=沿用主循环 quietStart/quietEnd；minBudgetRemaining 预算剩余阈值（默认 0，要求剩余额度严格大于；同一额度口径）。",
+        "enabled": true,
+        "selfMinutes": 0,
+        "activeMinutes": 0,
+        "stateIntervalSeconds": 0,
+        "quietHours": [],
+        "minBudgetRemaining": 0,
+        "realEventCooldownMs": 0
+      }
+    },
+    "qq": {
+      "_comment": "QQ 通道；maxWakeChars 是单次唤醒注入上限。",
+      "enabled": false,
+      "mode": "",
+      "model": "",
+      "effort": "",
+      "preset": "",
+      "maxWakeChars": 0,
+      "contextBudgetTokens": 0,
+      "forceAtTokens": 0,
+      "singleSession": true,
+      "handoffEnabled": false
+    },
+    "wechat": {
+      "_comment": "微信通道（P73 第六面）；maxWakeChars 是单次唤醒注入上限；默认关。",
+      "enabled": false,
+      "mode": "",
+      "model": "",
+      "effort": "",
+      "preset": "",
+      "maxWakeChars": 0,
+      "contextBudgetTokens": 0,
+      "forceAtTokens": 0,
+      "singleSession": true,
+      "handoffEnabled": false
+    },
+    "bili": {
+      "_comment": "B站；share.viaMain = 经主循环转发。",
+      "enabled": false,
+      "mode": "",
+      "model": "",
+      "effort": "",
+      "preset": "",
+      "workspaceTitle": "",
+      "share": {
+        "viaMain": false,
+        "autoApprove": false
+      },
+      "contextBudgetTokens": 0,
+      "forceAtTokens": 0,
+      "singleSession": true,
+      "handoffEnabled": false
+    },
+    "work": {
+      "_comment": "工作；allowedRoots 默认只允许项目内 _work/。",
+      "enabled": false,
+      "mode": "",
+      "model": "",
+      "effort": "",
+      "preset": "",
+      "maxConcurrent": 0,
+      "allowedRoots": [],
+      "includeSecretCard": false,
+      "codeTtlMs": 0,
+      "maxFiles": 0,
+      "maxCommands": 0,
+      "commandTimeoutMs": 0,
+      "taskTimeoutMs": 0
+    },
+    "paint": {
+      "_comment": "画画；网关/ComfyUI 地址与目录可改。",
+      "enabled": false,
+      "mode": "",
+      "model": "",
+      "effort": "",
+      "preset": "",
+      "workspaceTitle": "",
+      "gatewayUrl": "",
+      "comfyUrl": "",
+      "launcherDir": "",
+      "outputDir": "",
+      "inboxDir": "",
+      "autoStart": false,
+      "timeoutMs": 0,
+      "queueWaitMs": 0,
+      "maxQueue": 0,
+      "maxReferenceImages": 0,
+      "maxImageSide": 0,
+      "autoRetry": false,
+      "retryMaxSide": 0,
+      "qqAutoSave": false,
+      "videoEnabled": false,
+      "videoMaxSeconds": 0,
+      "videoMaxSide": 0,
+      "videoTimeoutMs": 0,
+      "musicEnabled": false,
+      "musicMaxSeconds": 0,
+      "musicDefaultInstrumental": false,
+      "musicTimeoutMs": 0,
+      "autoUpscaleDefault": false,
+      "libraryPageSize": 0,
+      "storageWarnBytes": 0,
+      "contextBudgetTokens": 0,
+      "forceAtTokens": 0,
+      "singleSession": true,
+      "handoffEnabled": false,
+      "defaultModels": {
+        "image": "",
+        "edit": "",
+        "upscale": ""
+      }
+    },
+    "commands": {
+      "_comment": "有结果僵尸单回收阈值；workMs=0 = 不自动收。",
+      "reclaim": {
+        "enabled": false,
+        "qqMs": 0,
+        "wechatMs": 0,
+        "biliMs": 0,
+        "mainMs": 0,
+        "paintMs": 0,
+        "workMs": 0,
+        "intervalMs": 0,
+        "by": ""
+      }
+    }
+  },
+  "kernel": {
+    "_comment": "内核开关：常驻主循环 / QQ steer / 脊梁 / 按需启停；默认按 P45-R3~R5 打开。",
+    "residentMain": false,
+    "steerQq": false,
+    "spinePrompt": false,
+    "spinePlatforms": [],
+    "ondemand": false,
+    "turnStopping": false,
+    "heartbeatMs": 0,
+    "turnStoppingMaxSteers": 0,
+    "softTurnLimitMs": 0,
+    "spinHeartbeats": 0,
+    "stuckTurnMs": 0,
+    "stuckRecoverMs": 0,
+    "autoSteerStuck": false,
+    "autoRestartStuck": false
+  },
+  "music": {
+    "_comment": "音乐页：默认开；dataRoot 空 = <数据根>/music；识曲 key 只存环境变量引用名。",
+    "enabled": false,
+    "dataRoot": "",
+    "preferLegacy": false,
+    "tags": {
+      "enabled": false,
+      "emotion": false,
+      "instruments": false,
+      "genre": false,
+      "scene": false
+    },
+    "clap": {
+      "enabled": false
+    },
+    "identify": {
+      "enabled": false,
+      "acoustidKeyRef": ""
+    },
+    "demucs": "",
+    "speakers": {
+      "enabled": false,
+      "maxSpeakers": 0
+    },
+    "stream": {
+      "enabled": false
+    },
+    "language": "",
+    "deepListen": {
+      "enabled": false,
+      "port": 0,
+      "idleMs": 0,
+      "maxMemoryGiB": 0
+    },
+    "tts": {
+      "enabled": false,
+      "maxChars": 0
+    }
+  },
+  "biliBridge": {
+    "_comment": "B站 桥接：记忆同步 / 动态轮询 / 定时分享；空 groups = 不额外筛选。",
+    "enabled": false,
+    "memory": {
+      "enabled": false,
+      "refreshIntervalMs": 0
+    },
+    "dynamics": {
+      "enabled": false,
+      "pollIntervalMs": 0,
+      "groups": []
+    },
+    "share": {
+      "enabled": false,
+      "times": [],
+      "groups": [],
+      "gapMs": 0,
+      "card": false,
+      "cardMode": ""
+    }
+  },
+  "snowluma": {
+    "_comment": "SnowLuma QQ 通道地址与启动方式；accessToken 留空 = 通道不鉴权。",
+    "wsUrl": "",
+    "httpUrl": "",
+    "accessToken": "",
+    "followDiscoveredEndpoint": false,
+    "silenceWarnMs": 0,
+    "launcherPath": "",
+    "launchScript": "",
+    "allowLaunch": false,
+    "homeDir": "",
+    "downloadUrl": ""
+  },
+  "ownerQQ": null,
+  "admin": {
+    "_comment": "管理员身份（QQ ⇄ B站 同一个人）；全空时从 ownerQQ 推导。",
+    "qq": "",
+    "biliMid": "",
+    "biliName": "",
+    "displayName": "",
+    "gentle": false
+  },
+  "sessionCwd": "",
+  "agentPreset": "",
+  "workspaceTitle": "",
+  "allow": {
+    "_comment": "白名单（QQ 号字符串数组）；空 + allowAllWhenEmpty=false = 谁都不放行。",
+    "private": [],
+    "groups": []
+  },
+  "deny": {
+    "_comment": "黑名单：用户 / 私聊会话 / 群会话三层。",
+    "users": [],
+    "private": [],
+    "groups": []
+  },
+  "allowAllWhenEmpty": false,
+  "ackMessage": "",
+  "sendDelayMs": 0,
+  "questionTimeoutMs": 0,
+  "consolePort": 0,
+  "consoleToken": "",
+  "pricing": {
+    "_comment": "价目表覆盖样例；删掉或留空 = 用 src/model-prices.js 的官方默认价。",
+    "models": {
+      "my-relay-model": {
+        "label": "",
+        "off": {
+          "cacheHit": 0,
+          "cacheMiss": 0,
+          "output": 0
+        }
+      }
+    },
+    "peak": {
+      "_comment": "峰谷（错峰计价）：默认 DeepSeek 官方口径（北京时间工作日 09:00–12:00、14:00–18:00 高峰，其余空闲半价）。provider 目前只有 deepseek 有内置规则；override 填 peak/offpeak 可手动覆盖，留空 = 自动；peakWindows 给其他 provider 配窗口；holidays 填 YYYY-MM-DD，列出的日期整天算空闲。判定在 src/pricing-window.js。",
+      "provider": "",
+      "override": "",
+      "peakWindows": [],
+      "holidays": []
+    }
+  },
+  "security": {
+    "_comment": "安全相关开关。",
+    "interceptNotify": false
+  },
+  "fishGuard": {
+    "_comment": "鱼群保护：多个同类 bot 同群时防集体刷屏（管「鱼多不多」）。",
+    "enabled": false,
+    "windowMs": 0,
+    "cooldownMs": 0,
+    "maxFish": 0,
+    "maxConsecutiveFish": 0,
+    "singleFishMaxConsecutive": 0,
+    "maxFishMessages": 0,
+    "maxFishRatio": 0,
+    "minSample": 0,
+    "minFishSendersForRatio": 0,
+    "groupNestMaxFish": 0,
+    "groupNestIds": [],
+    "namePrefixes": [],
+    "nameSuffixes": [],
+    "nameContains": [],
+    "groupNameSuffixes": [],
+    "exemptNames": [],
+    "exemptIds": [],
+    "fishIds": [],
+    "bypassDirectAddress": false,
+    "blockSends": false
+  },
+  "socialV2": {
+    "_comment": "二代仿真：唤醒 / 发送 / 防爆破 / 表情 / 语音 / 交付 / 上下文 / 历史。",
+    "enabled": false,
+    "ignoreSpamCommands": false,
+    "continuationPrompt": false,
+    "promiseGuard": false,
+    "autoReplyCheckMs": 0,
+    "agentPreset": "",
+    "provideRecommendations": false,
+    "tools": {
+      "_comment": "工具开关；缺省由 config-io 按默认值树（单一真源）补齐。",
+      "getPrompt": false,
+      "getSnapshot": false,
+      "getUnread": false,
+      "getRecent": false,
+      "socialState": false,
+      "sendGroup": false,
+      "sendPrivate": false,
+      "reply": false,
+      "sendBurst": false,
+      "sendMessage": false,
+      "waitMessages": false,
+      "feedback": false,
+      "getMyRecent": false,
+      "getMessageDetail": false,
+      "getActiveMembers": false,
+      "setWakeConfig": false,
+      "markRead": false,
+      "closeConversation": false,
+      "memory": false,
+      "characterCard": false,
+      "innerState": false,
+      "skills": false,
+      "deepMemory": false,
+      "getImages": false,
+      "getForwardMsg": false,
+      "sendPoke": false,
+      "listStickers": false,
+      "getStickerImage": false,
+      "sendSticker": false,
+      "setStickerRemark": false,
+      "stickerNote": false,
+      "collectSticker": false,
+      "getSelfImage": false,
+      "sendVoice": false,
+      "sendFile": false,
+      "localText": false
+    },
+    "localText": {
+      "roles": {
+        "main": false,
+        "work": false,
+        "qq": false,
+        "bili": false
+      }
+    },
+    "wake": {
+      "_comment": "潜水/唤醒推荐参数（概率、关键词、静默窗）。",
+      "defaultMode": "",
+      "preSleepWaitEnabled": false,
+      "preSleepWaitMs": 0,
+      "ownerHotWindowMs": 0,
+      "recommendedDefaultInfinite": false,
+      "sleepMinMs": 0,
+      "sleepMaxMs": 0,
+      "recommendedSleepMinMs": 0,
+      "recommendedSleepMaxMs": 0,
+      "recommendedProbability": 0,
+      "recommendedKeywords": [],
+      "recommendedAtMention": false,
+      "recommendedNameMention": false,
+      "recommendedQuestion": false,
+      "recommendedPoke": false,
+      "recommendedHint": "",
+      "batchWindowMs": 0,
+      "maxWakePerMinute": 0,
+      "maxWakePerHour": 0,
+      "noActionLimit": 0,
+      "backlogMaxSessions": 0,
+      "maxWakeConfigReminders": 0
+    },
+    "closure": {
+      "_comment": "对话收尾判断参数；收不收仍由模型调工具决定。",
+      "enabled": false,
+      "cooldownMs": 0,
+      "requireNoOpenQuestion": false,
+      "privateCloseMinIdleMs": 0,
+      "promptInWake": false,
+      "maxSummaryChars": 0,
+      "maxNextOpeningChars": 0
+    },
+    "send": {
+      "_comment": "发送节奏与单条上限。",
+      "burstEnabled": false,
+      "burstMaxMessages": 0,
+      "burstIntervalMinMs": 0,
+      "burstIntervalMaxMs": 0,
+      "longGapProbability": 0,
+      "longGapMinMs": 0,
+      "longGapMaxMs": 0,
+      "maxSendPerMinute": 0,
+      "maxSendPerHour": 0,
+      "maxMessageChars": 0,
+      "maxGapMs": 0,
+      "gapBaseMs": 0,
+      "gapPerCharMs": 0,
+      "pacing": {
+        "enabled": true,
+        "firstDelayMs": 0,
+        "gapBaseMs": 0,
+        "perCharMinMs": 0,
+        "perCharMaxMs": 0,
+        "jitterMinMs": 0,
+        "jitterMaxMs": 0,
+        "gapMinMs": 0,
+        "gapMaxMs": 0,
+        "mediaDelayMs": 0
+      },
+      "recommendedHint": ""
+    },
+    "tokenGuard": {
+      "_comment": "Token 防爆破：唤醒次数 / 间隔 / 花费上限。",
+      "enabled": false,
+      "maxWakesPerDay": 0,
+      "privateMaxWakesPerDay": 0,
+      "minWakeGapMs": 0,
+      "directBypassGap": false,
+      "directBypassDay": false,
+      "replyCheckFree": false,
+      "maxOutboundPerTurn": 0,
+      "maxDailyCostCNY": 0
+    },
+    "turnGuard": {
+      "maxSteps": 0,
+      "maxRepeatedErrors": 0
+    },
+    "wait": {
+      "_comment": "wait 等待默认值与上下限。",
+      "defaultMs": 0,
+      "minMs": 0,
+      "maxMs": 0,
+      "defaultQuietMs": 0,
+      "minQuietAfterNewMs": 0,
+      "maxBatchMessages": 0,
+      "maxBatchChars": 0
+    },
+    "sticker": {
+      "_comment": "表情包体系：同步/列表/提示/匹配/收藏。",
+      "enabled": false,
+      "syncTtlMs": 0,
+      "maxListCount": 0,
+      "includeInPrompt": false,
+      "promptMaxStickers": 0,
+      "match": {
+        "topK": 0,
+        "minScore": 0
+      },
+      "collect": {
+        "enabled": false,
+        "maxPerMinute": 0,
+        "maxPerHour": 0,
+        "maxRemarkChars": 0
+      }
+    },
+    "vision": {
+      "imageInput": ""
+    },
+    "voice": {
+      "_comment": "语音发送与 TTS；默认关（需要先准备语音库）。",
+      "enabled": false,
+      "dir": "",
+      "maxSeconds": 0,
+      "maxBytes": 0,
+      "maxPerMinute": 0,
+      "maxPerHour": 0,
+      "allowAbsolutePath": false,
+      "defaultVolume": 0,
+      "loudness": "",
+      "ffmpegPath": "",
+      "autoReadback": false,
+      "tts": {
+        "enabled": false,
+        "baseUrl": "",
+        "timeoutMs": 0,
+        "maxChars": 0,
+        "character": "",
+        "route": "",
+        "endpoints": {
+          "local": "",
+          "cloud": ""
+        }
+      },
+      "trigger": {
+        "who": "",
+        "groups": [],
+        "members": []
+      }
+    },
+    "delivery": {
+      "_comment": "成品交付：图片/视频/文件大小与频率、留存。",
+      "enabled": false,
+      "maxImageBytes": 0,
+      "maxVideoBytes": 0,
+      "maxFileBytes": 0,
+      "maxPer10Min": 0,
+      "maxPerHour": 0,
+      "keepRecent": 0,
+      "pendingTtlDays": 0,
+      "webImageEnabled": false
+    },
+    "feedback": {
+      "_comment": "反馈工具长度与 owner 通知。",
+      "maxLength": 0,
+      "notifyOwnerOnError": false
+    },
+    "context": {
+      "_comment": "唤醒快照条数/窗口/字符上限。",
+      "recentLimit": 0,
+      "unreadLimit": 0,
+      "contextWindow": 0,
+      "inlineWakeMessages": false,
+      "wakeMessageLimit": 0,
+      "wakeRecentLimit": 0,
+      "wakeMaxChars": 0,
+      "wakeFoldOld": false
+    },
+    "history": {
+      "_comment": "上线补历史消息（掉线期间错过的白名单会话）。",
+      "enabled": false,
+      "limit": 0,
+      "maxAgeMinutes": 0,
+      "wake": false,
+      "includePrivate": false
+    },
+    "initialPromptMaxChars": 0,
+    "media": {
+      "_comment": "图片/表情数量与体积上限。",
+      "maxBytes": 0,
+      "maxPixels": 0,
+      "maxCount": 0
+    }
+  },
+  "webSearch": {
+    "_comment": "联网搜索；apiKey 留空 = 读 apiKeyEnv 指定的环境变量；baseURL 空 = 用内置地址。",
+    "provider": "",
+    "apiKey": "",
+    "apiKeyEnv": "",
+    "baseURL": "",
+    "apiSearchURL": "",
+    "model": "",
+    "maxUses": 0,
+    "maxTokens": 0,
+    "maxResults": 0,
+    "timeoutMs": 0
+  },
+  "voicePacks": {
+    "_comment": "语音包目录；空 = <repo>/state/voice-packs。",
+    "dir": ""
+  },
+  "wechat": {
+    "_comment": "微信桥接策略块（P73-S1 草案）：三名单、群聊触发、分条/限频、小助手、朋友圈、语音、表情。默认值真源 src/wechat/config.js；子系统开关 subsystems.wechat 由 S2 接入。",
+    "admin": [],
+    "ownerId": "",
+    "allow": {
+      "_comment": "白名单：私聊好友 id（private）与群 id（groups）。管理员不受私聊白名单限制；群聊仍须群在白名单里。",
+      "private": [],
+      "groups": []
+    },
+    "deny": {
+      "_comment": "黑名单用户 id：入站与发送最先生效，管理员被列进来也照样拦。",
+      "users": []
+    },
+    "group": {
+      "_comment": "群聊策略：默认只被 @ / 叫名字或别名 / 引用她的消息才醒；requireAt=false 时白名单群消息都醒。",
+      "requireAt": true,
+      "names": [],
+      "aliases": [],
+      "freeChat": {
+        "_comment": "自由插话默认关；开时每条群消息按 chance（0–1）掷骰，并受 cooldownSec（0–3600）与 maxRepliesPerMinute（1–600）约束。",
+        "enabled": false,
+        "chance": 0,
+        "cooldownSec": 0,
+        "maxRepliesPerMinute": 0
+      }
+    },
+    "send": {
+      "_comment": "发送：后台优先、分条上限与节奏、每会话/全局每分钟限频、outbox 重试上限。",
+      "backgroundFirst": true,
+      "splitReplies": true,
+      "maxBubbles": 0,
+      "maxCharsPerBubble": 0,
+      "minIntervalMs": 0,
+      "maxIntervalMs": 0,
+      "typingDraft": {
+        "_comment": "P74-S9 R29 实验：微信草稿占位（正在输入）。默认关；仅主人显式设为 true 才在首条纯文字气泡上尝试，R30 真机验证通过前保持关闭。holdMs 夹在 minHoldMs..maxHoldMs（200–15000ms），开启时替代原本的等待、不叠加。",
+        "enabled": false,
+        "minHoldMs": 0,
+        "maxHoldMs": 0
+      },
+      "perChatPerMinute": 0,
+      "globalPerMinute": 0,
+      "outbox": {
+        "maxAttempts": 0,
+        "retryBaseMs": 0,
+        "maxAgeMs": 0
+      }
+    },
+    "helper": {
+      "_comment": "桥接托管 Python 小助手：默认自动拉起；pythonPath 可由用户改成绝对路径；超时/间隔单位毫秒。",
+      "autoStart": true,
+      "pythonPath": "",
+      "startTimeoutMs": 0,
+      "healthIntervalMs": 0,
+      "healthTimeoutMs": 0,
+      "restartBackoffMs": 0,
+      "maxRestarts": 0
+    },
+    "moments": {
+      "_comment": "朋友圈：读取与手动点赞/评论默认开；手动发布默认关且还需 publish.enabled=true；自动点赞/评论/发布默认全关，每日上限 3/2/1 可调。",
+      "read": true,
+      "manualLike": true,
+      "manualComment": true,
+      "manualPublish": false,
+      "publish": {
+        "enabled": false
+      },
+      "autoLike": {
+        "enabled": false,
+        "maxPerDay": 0
+      },
+      "autoComment": {
+        "enabled": false,
+        "maxPerDay": 0
+      },
+      "autoPublish": {
+        "enabled": false,
+        "maxPerDay": 0
+      }
+    },
+    "voice": {
+      "_comment": "语音识别与语音回复默认都关；provider/model/keyRef 留空表示未配置（key 本体不进配置、不进日志）。",
+      "asr": {
+        "enabled": false,
+        "provider": "",
+        "model": "",
+        "keyRef": ""
+      },
+      "tts": {
+        "enabled": false,
+        "provider": "",
+        "model": "",
+        "voice": "",
+        "keyRef": ""
+      }
+    },
+    "stickers": {
+      "_comment": "表情包：按意思选图默认开；自动收藏收到的表情默认关（工具手动收藏仍可用）。",
+      "semantic": true,
+      "autoCollect": false
+    },
+    "fishGuard": {
+      "_comment": "P77-S5 微信群同类保护：默认关闭（关闭=零行为变化）。开启后只在白名单群、名单通过、自动参与/自由插话路径上生效；@/叫名/别名/引用/暗号/管理员主人私聊照常且不延长冷却。窗口/冷却单位毫秒。",
+      "enabled": false,
+      "windowMs": 0,
+      "cooldownMs": 0,
+      "maxSameSenders": 0,
+      "maxSameMessages": 0,
+      "maxSameRatio": 0,
+      "minSample": 0,
+      "singleSameMaxConsecutive": 0,
+      "maxConsecutiveSame": 0,
+      "namePrefixes": [],
+      "nameContains": [],
+      "nameSuffixes": [],
+      "groupNameContains": [],
+      "groupNestMaxSameSenders": 0,
+      "sameIds": [],
+      "exemptIds": [],
+      "exemptNames": [],
+      "bypassDirectAddress": true,
+      "blockWakes": true
+    }
+  }
+}

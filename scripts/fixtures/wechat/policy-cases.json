@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "note": "P73-S1 共用策略夹具：config 是 wechat 块（喂给 normalizeWechatConfig）；message 是入站消息（喂给 evaluateWechatInbound）；options.rngValue 被包成 () => rngValue，options.state 深拷贝后传给 policy。expectState 若存在，检查 state 被更新成该形状。",
+  "configs": {
+    "base": {
+      "admin": ["wxid_owner"],
+      "allow": { "private": ["wxid_friend"], "groups": ["10001@chatroom"] },
+      "deny": { "users": [] },
+      "group": { "requireAt": true, "names": ["小助手"], "aliases": ["阿助"] }
+    },
+    "adminDenied": {
+      "admin": ["wxid_owner"],
+      "allow": { "private": ["wxid_owner", "wxid_friend"], "groups": ["10001@chatroom"] },
+      "deny": { "users": ["wxid_owner"] },
+      "group": { "requireAt": true, "names": ["小助手"], "aliases": ["阿助"] }
+    },
+    "badUserDenied": {
+      "admin": ["wxid_owner"],
+      "allow": { "private": ["wxid_friend"], "groups": ["10001@chatroom"] },
+      "deny": { "users": ["wxid_bad"] },
+      "group": { "requireAt": true, "names": ["小助手"], "aliases": ["阿助"] }
+    },
+    "freeChatOn": {
+      "admin": ["wxid_owner"],
+      "allow": { "private": ["wxid_friend"], "groups": ["10001@chatroom"] },
+      "deny": { "users": [] },
+      "group": {
+        "requireAt": true,
+        "names": ["小助手"],
+        "aliases": ["阿助"],
+        "freeChat": { "enabled": true, "chance": 0.06, "cooldownSec": 30, "maxRepliesPerMinute": 10 }
+      }
+    },
+    "freeChatOnNoCooldownRate2": {
+      "admin": ["wxid_owner"],
+      "allow": { "private": ["wxid_friend"], "groups": ["10001@chatroom"] },
+      "deny": { "users": [] },
+      "group": {
+        "requireAt": true,
+        "names": ["小助手"],
+        "aliases": ["阿助"],
+        "freeChat": { "enabled": true, "chance": 0.06, "cooldownSec": 0, "maxRepliesPerMinute": 2 }
+      }
+    },
+    "openGroup": {
+      "admin": ["wxid_owner"],
+      "allow": { "private": ["wxid_friend"], "groups": ["10001@chatroom"] },
+      "deny": { "users": [] },
+      "group": { "requireAt": false, "names": ["小助手"], "aliases": ["阿助"] }
+    }
+  },
+  "cases": [
+    {
+      "id": "admin-private-allowed",
+      "config": "base",
+      "message": { "chatType": "private", "chatId": "wxid_owner", "senderId": "wxid_owner", "text": "在吗", "mentionedMe": false },
+      "options": { "now": 1800000000000, "rngValue": 0.01 },
+      "expect": { "wake": true, "reason": "admin", "code": "" }
+    },
+    {
+      "id": "blacklist-beats-admin-private",
+      "config": "adminDenied",
+      "message": { "chatType": "private", "chatId": "wxid_owner", "senderId": "wxid_owner", "text": "在吗", "mentionedMe": false },
+      "options": { "now": 1800000000000, "rngValue": 0.01 },
+      "expect": { "wake": false, "reason": "denied", "code": "WECHAT_BLACKLISTED" }
+    },
+    {
+      "id": "blacklist-beats-whitelist-group",
+      "config": "badUserDenied",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_bad", "text": "@小助手 你好", "mentionedMe": true },
+      "options": { "now": 1800000000000, "rngValue": 0.01 },
+      "expect": { "wake": false, "reason": "denied", "code": "WECHAT_BLACKLISTED" }
+    },
+    {
+      "id": "whitelist-private",
+      "config": "base",
+      "message": { "chatType": "private", "chatId": "wxid_friend", "senderId": "wxid_friend", "text": "在吗", "mentionedMe": false },
+      "options": { "now": 1800000000000, "rngValue": 0.01 },
+      "expect": { "wake": true, "reason": "private_whitelisted", "code": "" }
+    },
+    {
+      "id": "private-stranger-blocked-even-with-mention",
+      "config": "base",
+      "message": { "chatType": "private", "chatId": "wxid_stranger", "senderId": "wxid_stranger", "text": "小助手在吗", "mentionedMe": true },
+      "options": { "now": 1800000000000, "rngValue": 0.01 },
+      "expect": { "wake": false, "reason": "not_whitelisted", "code": "WECHAT_NOT_WHITELISTED" }
+    },
+    {
+      "id": "private-whitelisted-mention-still-private-reason",
+      "config": "base",
+      "message": { "chatType": "private", "chatId": "wxid_friend", "senderId": "wxid_friend", "text": "小助手在吗", "mentionedMe": true },
+      "options": { "now": 1800000000000, "rngValue": 0.01 },
+      "expect": { "wake": true, "reason": "private_whitelisted", "code": "" }
+    },
+    {
+      "id": "group-admin-cannot-bypass-group-whitelist",
+      "config": "base",
+      "message": { "chatType": "group", "chatId": "99999@chatroom", "senderId": "wxid_owner", "text": "小助手在吗", "mentionedMe": true },
+      "options": { "now": 1800000000000, "rngValue": 0.01 },
+      "expect": { "wake": false, "reason": "not_whitelisted", "code": "WECHAT_NOT_WHITELISTED" }
+    },
+    {
+      "id": "group-plain-default-off",
+      "config": "base",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "今天中午吃什么", "mentionedMe": false, "quotedMe": false },
+      "options": { "now": 1800000000000, "rngValue": 0.01 },
+      "expect": { "wake": false, "reason": "free_chat_disabled", "code": "WECHAT_NOT_ADDRESSED" }
+    },
+    {
+      "id": "group-at-wakes",
+      "config": "base",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "帮我看看这个", "mentionedMe": true },
+      "options": { "now": 1800000000000, "rngValue": 0.5 },
+      "expect": { "wake": true, "reason": "mention_at", "code": "" }
+    },
+    {
+      "id": "group-name-wakes",
+      "config": "base",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "小助手在吗，出来玩", "mentionedMe": false },
+      "options": { "now": 1800000000000, "rngValue": 0.5 },
+      "expect": { "wake": true, "reason": "mention_name", "code": "" }
+    },
+    {
+      "id": "group-alias-with-spaces-wakes",
+      "config": "base",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "阿 助 出来玩", "mentionedMe": false },
+      "options": { "now": 1800000000000, "rngValue": 0.5 },
+      "expect": { "wake": true, "reason": "mention_name", "code": "" }
+    },
+    {
+      "id": "group-quote-flag-wakes",
+      "config": "base",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "这个说得对", "mentionedMe": false, "quotedMe": true },
+      "options": { "now": 1800000000000, "rngValue": 0.5 },
+      "expect": { "wake": true, "reason": "mention_quote", "code": "" }
+    },
+    {
+      "id": "group-quote-object-only-wakes",
+      "config": "base",
+      "message": {
+        "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "这个说得对",
+        "mentionedMe": false, "quote": { "msgId": "wxmsg-fixture-0002", "quotedMe": true }
+      },
+      "options": { "now": 1800000000000, "rngValue": 0.5 },
+      "expect": { "wake": true, "reason": "mention_quote", "code": "" }
+    },
+    {
+      "id": "group-quote-other-does-not-wake",
+      "config": "base",
+      "message": {
+        "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "你说得对",
+        "mentionedMe": false, "quotedMe": false, "quote": { "msgId": "wxmsg-fixture-0005", "quotedMe": false }
+      },
+      "options": { "now": 1800000000000, "rngValue": 0.01 },
+      "expect": { "wake": false, "reason": "free_chat_disabled", "code": "WECHAT_NOT_ADDRESSED" }
+    },
+    {
+      "id": "group-member-not-in-private-allowlist-at-wakes",
+      "config": "base",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_group_member", "text": "你好", "mentionedMe": true },
+      "options": { "now": 1800000000000, "rngValue": 0.5 },
+      "expect": { "wake": true, "reason": "mention_at", "code": "" }
+    },
+    {
+      "id": "group-not-whitelisted-never-wakes",
+      "config": "base",
+      "message": { "chatType": "group", "chatId": "99999@chatroom", "senderId": "wxid_friend", "text": "小助手在吗", "mentionedMe": false },
+      "options": { "now": 1800000000000, "rngValue": 0.01 },
+      "expect": { "wake": false, "reason": "not_whitelisted", "code": "WECHAT_NOT_WHITELISTED" }
+    },
+    {
+      "id": "free-chat-hit",
+      "config": "freeChatOn",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "有人吗", "mentionedMe": false },
+      "options": { "now": 1800000000000, "rngValue": 0.01, "state": {} },
+      "expect": { "wake": true, "reason": "free_chat", "code": "" },
+      "expectState": { "lastFreeChatAt": 1800000000000, "freeChatTimes": [1800000000000] }
+    },
+    {
+      "id": "free-chat-missed",
+      "config": "freeChatOn",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "今天中午吃什么", "mentionedMe": false },
+      "options": { "now": 1800000000000, "rngValue": 0.5, "state": {} },
+      "expect": { "wake": false, "reason": "free_chat_missed", "code": "WECHAT_NOT_ADDRESSED" }
+    },
+    {
+      "id": "free-chat-roll-equal-chance-misses",
+      "config": "freeChatOn",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "今天中午吃什么", "mentionedMe": false },
+      "options": { "now": 1800000000000, "rngValue": 0.06, "state": {} },
+      "expect": { "wake": false, "reason": "free_chat_missed", "code": "WECHAT_NOT_ADDRESSED" }
+    },
+    {
+      "id": "free-chat-cooldown",
+      "config": "freeChatOn",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "今天中午吃什么", "mentionedMe": false },
+      "options": { "now": 1800000000000, "rngValue": 0.01, "state": { "lastFreeChatAt": 1799999990000, "freeChatTimes": [] } },
+      "expect": { "wake": false, "reason": "free_chat_cooldown", "code": "WECHAT_FREE_CHAT_COOLDOWN", "retryAfterMs": 20000 }
+    },
+    {
+      "id": "free-chat-rate-limited",
+      "config": "freeChatOnNoCooldownRate2",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "今天中午吃什么", "mentionedMe": false },
+      "options": {
+        "now": 1800000000000, "rngValue": 0.01,
+        "state": { "lastFreeChatAt": 1799999960000, "freeChatTimes": [1799999950000, 1799999960000] }
+      },
+      "expect": { "wake": false, "reason": "free_chat_rate_limited", "code": "WECHAT_RATE_LIMITED", "retryAfterMs": 10000 }
+    },
+    {
+      "id": "group-open-when-requireAt-false",
+      "config": "openGroup",
+      "message": { "chatType": "group", "chatId": "10001@chatroom", "senderId": "wxid_friend", "text": "今天中午吃什么", "mentionedMe": false },
+      "options": { "now": 1800000000000, "rngValue": 0.99 },
+      "expect": { "wake": true, "reason": "group_open", "code": "" }
+    }
+  ]
+}

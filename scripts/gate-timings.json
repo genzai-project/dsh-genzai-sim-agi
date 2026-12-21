@@ -1,0 +1,10 @@
+{
+  "$comment": "门禁耗时实测（P61-R7）。换机器/大改门禁后跑 node scripts/measure-gate-timings.mjs --write；不要手改。",
+  "measuredAt": "2026-12-10",
+  "cores": 18,
+  "concurrency": 8,
+  "fullSeconds": 113.3,
+  "fastSeconds": 50.1,
+  "fullExit": 0,
+  "fastExit": 0
+}

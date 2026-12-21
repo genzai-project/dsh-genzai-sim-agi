@@ -1,0 +1,10 @@
+{
+  "msgId": "wxmsg-fixture-0003",
+  "chatId": "10001@chatroom",
+  "chatType": "group",
+  "senderId": "wxid_friend_fixture",
+  "senderName": "朋友",
+  "text": "小助手在吗，出来玩",
+  "timestamp": 1800000002000,
+  "mentionedMe": false
+}

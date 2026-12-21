@@ -1,0 +1,13 @@
+# GENZAI 安卓壳（P57-R6/R7/R8）——构建产物与签名材料绝不进 git
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/signing.properties
+
+# 签名与安装包（keystore 只放 <数据根>/mobile/app/，口令只在那台电脑上）
+*.apk
+*.aab
+*.jks
+*.keystore

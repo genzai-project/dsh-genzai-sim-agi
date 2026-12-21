@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "cloud.volcengine.tts",
+  "displayName": "火山引擎 声音复刻 2.0（云端备选 · 发声页配置）",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "cloud",
+  "provider": {
+    "name": "volcengine",
+    "vendor": "火山引擎（豆包语音）",
+    "implementation": "火山引擎声音复刻 2.0 HTTP 单向流式接口 POST https://openspeech.bytedance.com/api/v3/tts/unidirectional（资源 seed-icl-2.0）；复用项目既有 src/voice-volcengine.js 协议实现",
+    "docs": ["https://docs.volcengine.com/docs/doubao-voice/billing-instructions?lang=zh"]
+  },
+  "description": "云端说话备选（火山引擎「声音复刻 2.0」）：AppID / AccessKey / 音色 ID 由发声页「云端发声 · 火山引擎备选」的主人配置接口保存到本机 DPAPI 加密文件，按字符计费。未配置时不发任何请求；默认不会自动选用，须主人显式选择并设额度启用。未真实调用验证。",
+  "capabilities": [
+    {
+      "id": "speak",
+      "modes": ["default"],
+      "models": [
+        {
+          "id": "volc-seed-icl-2.0",
+          "label": "火山 seed-icl-2.0（发声页火山备选配置的复刻音色）",
+          "input": ["text"],
+          "output": ["audio"],
+          "limits": { "maxInputChars": 1000 },
+          "params": {
+            "voice": { "type": "string", "enum": ["default"] },
+            "format": { "type": "string", "enum": ["wav"], "default": "wav" }
+          }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": { "schema": { "type": "object", "properties": {}, "additionalProperties": false } },
+  "secrets": [],
+  "access": {
+    "callers": ["main"],
+    "network": "cloud",
+    "readsLocalFiles": false,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": ["life", "profile", "selfWork", "intent"]
+  },
+  "health": {
+    "checks": [
+      { "id": "volc-voice-cloud", "kind": "file", "target": "voice-cloud.json", "hint": "火山备选的正式本机加密配置（<DATA_HOME>/state/voice-cloud.json，DPAPI；由发声页主人接口 /api/voice/providers/cloud.volcengine.tts/config 管理，适配器与 QQ/微信旧发送链路读同一份）：需要 AppID / AccessKey / 音色 ID；不存在或字段不全 → 未配置" }
+    ],
+    "timeoutMs": 1500,
+    "cacheTtlMs": 5000,
+    "fixHint": "在发声页「云端发声 · 火山引擎备选」填 AppID / AccessKey / 音色 ID 并保存（只落盘、不联网）；未配置或字段不全时健康=unconfigured（零网络请求）；凭据存本机 DPAPI 加密文件，不进 DSH 凭据库、不进 manifest、不进日志；ready 只表示凭据齐全，不代表余额/音质已验证"
+  },
+  "cost": {
+    "billable": true,
+    "unit": "char",
+    "currency": "CNY",
+    "pricing": [
+      {
+        "model": "volc-seed-icl-2.0",
+        "unit": "char",
+        "unitPriceMicros": 300,
+        "minChargeMicros": 0,
+        "priceSource": "https://docs.volcengine.com/docs/doubao-voice/billing-instructions?lang=zh 模型价格·豆包声音复刻模型2.0：后付费 推理服务-API调用 3 元/万字符（资源包预付费 2.1–2.8 元/万字符另计；估算按后付单价保守计）",
+        "pricedAt": "2026-12-20"
+      }
+    ],
+    "estimate": "upper_bound",
+    "unknownPrice": "deny"
+  },
+  "tests": {
+    "offline": ["scripts/test-voice-cloud-adapters.mjs"],
+    "liveChecklist": [
+      "S10（需主人在场、在发声页「云端发声 · 火山引擎备选」配置 AppID / AccessKey / 音色 ID，设额度并显式启用后）：一句最短中文走 adapter=cloud.volcengine.tts，核对到账/音质",
+      "当前本机 voice-cloud.json 不存在 → 保持未配置；不真实调用"
+    ]
+  },
+  "source": {
+    "license": "火山引擎服务协议；适配器复用项目既有 src/voice-volcengine.js 的协议实现（本机生产使用过的旧通道），不新增第三方代码/权重",
+    "licenseNote": "官方价目页核实 2026-12-20：豆包声音复刻模型2.0 后付费 3 元/万字符；音色训练/槽位费不在单次调用估价内（音色由主人自备）；未真实调用验证本轮",
+    "verifiedAt": "2026-12-20",
+    "evidence": ["_work/P76/s5/R15.md"]
+  },
+  "notes": "凭据在 <DATA_HOME>/state/voice-cloud.json（DPAPI 加密；由宿主主人接口 /api/voice/providers/cloud.volcengine.tts/config 写入同一份文件，与 QQ/微信旧发送链路共用），不写进 DSH 凭据库；公开面只回已配置/未配置，不回显 AccessKey/密文。保存配置只落盘不联网、不试音。只做说话（speak），不提供 singing/song。请求体 {user:{uid:'genzai'},req_params:{text,speaker,audio_params:{format:'wav',sample_rate:24000}}}，头部 X-Api-App-Key/X-Api-Access-Key/X-Api-Resource-Id: seed-icl-2.0；返回多行 JSON 的 base64 PCM 分片，拼成 24kHz 单声道 16-bit WAV 落 <DATA_HOME>/capabilities/media。供应商不回传实际用量 → 成功时按输入字符数×300 微元结算并标 unverified:true；失败/超时不确定是否计费时按预估保守结算。不支持按次换音色/语速/语言选择（音色来自发声页火山备选配置）。结果只返回 MediaRef，不自动发送。"
+}

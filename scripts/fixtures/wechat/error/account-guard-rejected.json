@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "code": "WECHAT_ACCOUNT_GUARD_REJECTED",
+  "error": "当前登录账号与绑定的小号不一致，已拒绝发送",
+  "hint": "确认登录的是她自己的微信小号；账号守卫不通过时不会发送"
+}

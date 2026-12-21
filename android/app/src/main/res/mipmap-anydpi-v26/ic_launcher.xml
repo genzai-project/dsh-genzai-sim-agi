@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P79-S10 · GENZAI 品牌图标自适应层（方形/圆角）：浅蓝渐变底 + 水彩鲸前景 + Android 13+ 主题单色。
+     三层都是位图，源：plugins/dsh-genzai-sim-agi/brand/build-brand.mjs（母版 brand/source/whale-watercolor-alpha.png）。
+     前景/单色画布 108dp，鲸宽 62%（最远点约 34.9dp < 36dp 可视圆），圆/方由启动器蒙版决定。 -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>

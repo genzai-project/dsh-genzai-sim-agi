@@ -1,0 +1,108 @@
+name: 功能建议
+description: 想要一个现在没有的能力，或现有能力用起来不顺
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先说一下这个项目**不做什么**，能少走很多弯路：
+
+        - 不做多用户 SaaS、不做多人租户；
+        - 不做代登录/绕过平台风控；
+        - 不跟 AstrBot 做逐项对比；
+        - 不承诺版本日期。
+
+        如果建议在这个范围里，请把“解决什么问题”写在最前面，方案可以慢慢聊。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决什么问题
+      description: 先写场景和痛点，不要一上来写“加一个按钮”
+      placeholder: |
+        我在……的时候，需要……，现在只能……，很麻烦/容易错。
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 你希望怎么做
+      description: 描述你想要的最终效果；有界面/命令示例更好
+      placeholder: |
+        希望有一个……，点一下就能……；失败时提示……。
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 你试过的替代方案
+      description: 现在怎么绕过去的？为什么不够好？
+      placeholder: |
+        现在只能手动……，但每次都要……，而且……。
+    validations:
+      required: false
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及哪块
+      multiple: true
+      options:
+        - 安装 / 更新
+        - 控制台 / 页面
+        - QQ
+        - 微信
+        - B站
+        - 桌宠
+        - 手机端
+        - 记忆 / 角色 / 提示词
+        - 能力适配器 / 模型 / 语音
+        - 文档
+        - 其他
+    validations:
+      required: true
+
+  - type: dropdown
+    id: willingness
+    attributes:
+      label: 你愿意自己提 PR 吗
+      options:
+        - 愿意，已经想好怎么改
+        - 愿意，但需要指路
+        - 暂时不能，只提建议
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: fit
+    attributes:
+      label: 范围确认
+      options:
+        - label: 这个建议是给单主人使用的，不是多用户/多租户
+          required: false
+        - label: 这个建议不需要绕过平台风控/代登录
+          required: false
+        - label: 我理解维护者可以不采纳，且不承诺实现时间
+          required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充
+      description: 截图、参考链接、相关 issue；不要放 token/QQ/聊天记录
+    validations:
+      required: false
+
+  - type: dropdown
+    id: sensitive
+    attributes:
+      label: 是否已移除敏感信息
+      options:
+        - 已移除 token、QQ 号、路径、聊天记录
+        - 没有敏感信息
+        - 不确定
+    validations:
+      required: true

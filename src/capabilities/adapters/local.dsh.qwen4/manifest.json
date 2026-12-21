@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "local.dsh.qwen4",
+  "displayName": "Qwen4 本地文字（DSH）",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": {
+    "name": "qwen4-kvmem",
+    "vendor": "local",
+    "implementation": "dsh:qwen4-kvmem"
+  },
+  "description": "经 DSH llm 服务调用本机 Qwen4（127.0.0.1:18200）；本地免费，健康只读探测，不自动启动未知命令。",
+  "capabilities": [
+    {
+      "id": "text",
+      "modes": ["default"],
+      "models": [
+        {
+          "id": "kvmem-polystrata-qwen4",
+          "label": "Qwen4-35B-A3B（本地）",
+          "input": ["text", "image"],
+          "output": ["text"],
+          "limits": {
+            "maxInputChars": 100000,
+            "maxInputTokens": 65536,
+            "contextWindow": 65536,
+            "maxTokens": 8192
+          },
+          "params": {
+            "effort": {
+              "type": "string",
+              "enum": ["low", "medium", "high", "xhigh"],
+              "default": "low"
+            }
+          }
+        }
+      ],
+      "streaming": true,
+      "async": false,
+      "cancel": "none"
+    }
+  ],
+  "config": {
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "secrets": [],
+  "access": {
+    "callers": ["main"],
+    "network": "loopback",
+    "readsLocalFiles": false,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": ["life", "profile", "selfWork", "intent"]
+  },
+  "health": {
+    "checks": [
+      {
+        "id": "dsh-qwen4",
+        "kind": "dsh-service",
+        "target": "qwen4-kvmem",
+        "hint": "Qwen4 已配置但本地服务未连接；需要主人手动启动，或到文字页切回可用模型"
+      }
+    ],
+    "timeoutMs": 1000,
+    "cacheTtlMs": 1500,
+    "fixHint": "Qwen4 在 127.0.0.1:18200；请主人在维护窗口手动启动，或在文字页切回可用模型"
+  },
+  "cost": {
+    "billable": false,
+    "unit": "request",
+    "estimate": "exact_or_upper_bound",
+    "unknownPrice": "deny"
+  },
+  "tests": {
+    "offline": [
+      "scripts/test-text-dsh-core.mjs",
+      "scripts/test-text-dsh-service.mjs"
+    ],
+    "liveChecklist": [
+      "S10 维护窗口：主人手动启动 Qwen4 后，在真实 DSH 进程里从文字页重新检测并显式测试一次本地短提示（开发/测试期不执行真实启动器）"
+    ]
+  },
+  "source": {
+    "license": "本地部署（模型权重许可以主人本机为准）",
+    "licenseNote": "仅适配器清单与调用接线；不打包模型权重，不读取认证头",
+    "verifiedAt": "2026-12-19",
+    "evidence": [
+      "_work/P76/s1/R1.md",
+      "_work/P76/CONTRACT.md"
+    ]
+  }
+}

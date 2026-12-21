@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "protocolVersion": 1,
+  "helperVersion": "0.1.0-s1-contract",
+  "wechatVersion": "4.2.0.53",
+  "loggedIn": true,
+  "windowFound": true,
+  "account": {
+    "id": "wxid_bot_fixture",
+    "name": "小助手（夹具）"
+  }
+}

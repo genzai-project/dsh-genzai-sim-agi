@@ -1,0 +1,104 @@
+{
+  "$comment": "P79-S7 可见文案门禁的正/负用例：正例证明「注释/标识符/正则里的引号/嵌在模板字面量里的代码注释」不误报，负例证明 7 条规则「该红的会红」。由 scripts/test-p79-visible-copy.mjs 直接喂给同一个 scanSource()。",
+  "positive": [
+    {
+      "name": "注释里的工单号不报（注释合法）",
+      "text": "// S7 固定开：换装留 S7\nexport const a = 1;\n"
+    },
+    {
+      "name": "标识符不报（CSS 类名/文件名/工具标识/注入占位）",
+      "text": "const cls = \"qbw-inner-state\";\nconst file = \"inner-state.json\";\nconst tool = \"mcp__genzai__qq_status\";\nconst env = \"$GENZAI_PROGRAM\";\nconst home = \"home_pet\";\n"
+    },
+    {
+      "name": "正则字面量里的引号不会让词法跑飞（后续普通文案不误报）",
+      "text": "const quote = /['\"]/g;\nconst cleaned = String(x).replace(quote, \"\");\nconst tip = \"普通提示文案\";\n"
+    },
+    {
+      "name": "P2P/R2D2 这类字母数字混排不是工单号",
+      "text": "const a = \"P2P 直连模式\";\nconst b = \"R2D2 是机器人\";\n"
+    },
+    {
+      "name": "模板字面量里的 ${} 表达式是代码不是文案",
+      "text": "const label = `共 ${count} 张`;\n"
+    },
+    {
+      "name": "嵌在模板字面量里的内联脚本，整行 // 注释按代码注释处理（pet-app main.js 的 executeJavaScript 情形）",
+      "text": "const js = `(() => {\n  // P68-B3：字号/行高/溢出实测\n  const a = 1;\n  return a;\n})()`;\n"
+    },
+    {
+      "name": "page-copy 面只查工单号，不查技术词（lib 的提示词/菜单文案量大，避免误伤）",
+      "file": "plugins/dsh-genzai-sim-agi/lib/pet-menu.js",
+      "text": "const tip = \"动作映射/台词可以看、可以存；让 ta 用 home_pet 播一下\";\n"
+    }
+  ],
+  "negative": [
+    {
+      "name": "常显文案里的工单号（桌面 UI）",
+      "text": "const s = \"S4 固定开：手机号/身份证/银行卡\";\n",
+      "expect": ["ticket-number"],
+      "expectEach": ["ticket-number"]
+    },
+    {
+      "name": "桌宠文案里的工单号",
+      "file": "plugins/dsh-genzai-sim-agi/pet-app/src/renderer/__fixture__.js",
+      "text": "const s = \"换装留 S7；现在只有内置逐帧包\";\n",
+      "expect": ["ticket-number"],
+      "expectEach": ["ticket-number"]
+    },
+    {
+      "name": "模板字面量里的工单号（不是只有引号字符串才查）",
+      "text": "const s = `${name} 换装留 S7`;\n",
+      "expect": ["ticket-number"],
+      "expectEach": ["ticket-number"]
+    },
+    {
+      "name": "内联脚本里的真实文案仍要抓（只剥整行注释，不放宽内容）",
+      "text": "const js = `(() => {\n  // P68-B3 注释不算文案\n  return \"换装留 S7\";\n})()`;\n",
+      "expect": ["ticket-number"],
+      "expectEach": ["ticket-number"]
+    },
+    {
+      "name": "home_* 工具名进常显文案",
+      "text": "const s = \"让 ta 自己用 home_inner_state 更新心情\";\n",
+      "expect": ["home-tool-name"],
+      "expectEach": ["home-tool-name"]
+    },
+    {
+      "name": "mcp__ 工具全名进文案",
+      "text": "const s = \"工具 mcp__genzai__qq_status 已注册\";\n",
+      "expect": ["mcp-tool-full-name"],
+      "expectEach": ["mcp-tool-full-name"]
+    },
+    {
+      "name": "inner-state 键名进文案",
+      "text": "const s = \"看 inner-state 里的心情记录\";\n",
+      "expect": ["inner-state-key"],
+      "expectEach": ["inner-state-key"]
+    },
+    {
+      "name": "reserved2 旧值进文案",
+      "text": "const s = \"运行模式是 reserved2 预留位\";\n",
+      "expect": ["reserved2-key"],
+      "expectEach": ["reserved2-key"]
+    },
+    {
+      "name": "FEATURE_DISABLED 枚举进文案",
+      "text": "const s = \"功能未启用时会报 FEATURE_DISABLED\";\n",
+      "expect": ["feature-disabled-enum"],
+      "expectEach": ["feature-disabled-enum"]
+    },
+    {
+      "name": "环境变量名进常显路径",
+      "text": "const s = \"工作目录在 $GENZAI_PROGRAM 下面\";\n",
+      "expect": ["env-var-path"],
+      "expectEach": ["env-var-path"]
+    },
+    {
+      "name": "page-copy 面也要抓工单号（服务端返回给页面的错误文案）",
+      "file": "plugins/dsh-genzai-sim-agi/lib/index.js",
+      "text": "const s = \"B站命令通道还没接（R31）\";\n",
+      "expect": ["ticket-number"],
+      "expectEach": ["ticket-number"]
+    }
+  ]
+}

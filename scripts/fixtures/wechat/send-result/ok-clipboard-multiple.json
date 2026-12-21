@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "clientMsgId": "wcm-1800000000000-0002",
+  "messageIds": [
+    "wxmsg-out-fixture-0002",
+    "wxmsg-out-fixture-0003"
+  ],
+  "channel": "clipboard",
+  "foregroundTouched": true,
+  "deduplicated": false
+}

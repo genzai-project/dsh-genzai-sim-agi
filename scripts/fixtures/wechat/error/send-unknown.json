@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "code": "WECHAT_SEND_UNKNOWN",
+  "error": "发送动作已执行但无法确认结果",
+  "hint": "不要谎报成功，也不要立即重发；先只读查询最近消息确认"
+}

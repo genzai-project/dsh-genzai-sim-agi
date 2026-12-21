@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "local.hearttranscriptor.music",
+  "displayName": "本地听音·HeartTranscriptor 音乐转写（待验证）",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": {
+    "name": "HeartTranscriptor-oss",
+    "vendor": "HeartMuLa",
+    "implementation": "transformers Whisper 架构隔离 venv 侧车（本地权重）"
+  },
+  "description": "本机免费音乐歌词转写（HeartTranscriptor-oss Whisper 架构 safetensors，隔离 venv 侧车，不联网下载）。只有真机冒烟通过才报可用；未验证时健康=unconfigured，音乐理解回退旧 home_music。",
+  "capabilities": [
+    {
+      "id": "understand_audio",
+      "modes": [
+        "music"
+      ],
+      "models": [
+        {
+          "id": "hearttranscriptor",
+          "label": "HeartTranscriptor-oss（本地音乐歌词转写）",
+          "input": [
+            "audio",
+            "video"
+          ],
+          "output": [
+            "text"
+          ],
+          "limits": {
+            "maxDurationSec": 180
+          }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": {
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "secrets": [],
+  "access": {
+    "callers": [
+      "main"
+    ],
+    "network": "none",
+    "readsLocalFiles": true,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": [
+      "life",
+      "profile",
+      "selfWork",
+      "intent"
+    ]
+  },
+  "health": {
+    "checks": [
+      {
+        "id": "heart-model",
+        "kind": "file",
+        "target": "<本机路径>",
+        "hint": "HeartTranscriptor 权重目录未安装"
+      }
+    ],
+    "timeoutMs": 1500,
+    "cacheTtlMs": 3000,
+    "fixHint": "HeartTranscriptor 侧车需要工作区外 _work/P76/s4/venv 的 torch/transformers/soundfile 与本机权重；本轮未跑通前不报可用"
+  },
+  "cost": {
+    "billable": false,
+    "unit": "request",
+    "estimate": "exact_or_upper_bound",
+    "unknownPrice": "deny"
+  },
+  "tests": {
+    "offline": [
+      "scripts/test-audio-local-adapter.mjs"
+    ],
+    "liveChecklist": [
+      "S10：一段带人声歌曲 mode=music，确认返回真实歌词（模型不支持时间码时不伪造 segments）；未跑通前保持 unconfigured"
+    ]
+  },
+  "source": {
+    "license": "Apache-2.0（HeartTranscriptor-oss 权重，HF 模型卡声明）",
+    "licenseNote": "仅适配器清单与隔离侧车接线；模型配置为 Whisper notimestamps，不伪造时间码",
+    "verifiedAt": "2026-12-19",
+    "evidence": [
+      "_work/P76/s4/logs/smoke-sidecars.log",
+      "_work/P76/s4/R9.md"
+    ]
+  }
+}

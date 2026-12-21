@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "code": "WECHAT_RATE_LIMITED",
+  "error": "发送过于频繁，已限频",
+  "hint": "等待 retryAfterMs 后再发；不要绕过桥接限频",
+  "retryAfterMs": 12000
+}

@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "clientMsgId": "wcm-1800000000000-0006",
+  "code": "WECHAT_SEND_UNKNOWN",
+  "error": "点击发送后没有读到服务端消息 id，结果未知",
+  "hint": "先查最近消息确认是否已发出；不要用同一 clientMsgId 立即重发",
+  "channel": "bg-window",
+  "foregroundTouched": false
+}

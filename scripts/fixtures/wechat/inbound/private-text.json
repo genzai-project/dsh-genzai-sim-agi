@@ -1,0 +1,10 @@
+{
+  "msgId": "wxmsg-fixture-0001",
+  "chatId": "wxid_owner_fixture",
+  "chatType": "private",
+  "senderId": "wxid_owner_fixture",
+  "senderName": "主人",
+  "text": "在吗？今晚吃什么呀",
+  "timestamp": 1800000000000,
+  "mentionedMe": false
+}

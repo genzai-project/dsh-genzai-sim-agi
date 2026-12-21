@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>桌宠</title>
+  <link rel="stylesheet" href="./overlay.css">
+</head>
+<body>
+  <!-- P72-S8-fix 安卓系统级悬浮桌宠的本地页（APK assets，经 shouldInterceptRequest 返回）。
+       只读安卓原生共享缓存（filesDir/pet-overlay/assets；主页面经 GenzaiPetBridge 写入的已校验公开素材字节），
+       经 GenzaiOverlayHost.listAssets()/readAsset(id) 读取，离线本地动；不依赖 IndexedDB、不联网、不拿密钥/会话、不写记忆/情绪。 -->
+  <main id="stage">
+    <div id="stage-host" class="overlay-host"></div>
+  </main>
+  <!-- P72-S8-fix2：不渲染底部「手机本地」胶囊（真机上压脚）；也不在 DOM 里预放占位泡，占位由 player 按状态创建/移除。 -->
+  <script type="module" src="./overlay.js"></script>
+</body>
+</html>

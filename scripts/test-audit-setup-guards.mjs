@@ -1,0 +1,97 @@
+// Execute both real preset plugins against a captured tools service, without DSH/QQ.
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+let failures = 0;
+for (const preset of ['qq-chat-v2']) {
+  const { apply } = await import(pathToFileURL(path.join(root, 'dsh/agent-presets', preset, 'qq-tool-restrict.mjs')).href);
+  let guard;
+  const restricted = [];
+  apply({ tools: {
+    restrict: ({ deny }) => restricted.push(...deny),
+    guard: (callback) => { guard = callback; },
+  } });
+  assert.equal(typeof guard, 'function');
+  assert.ok(restricted.includes('dev_install_package'));
+  for (const name of ['mcp__genzai__qq_send_message', 'mcp__genzai__web_fetch']) {
+    assert.equal(guard({ name }), undefined, `${preset}: expected allowed ${name}`);
+  }
+  for (const name of ['ask_user_question', 'todo_write']) {
+    try { assert.equal(typeof guard({ name }), 'string', `${preset}: expected denied ${name}`); }
+    catch (error) { failures++; console.error(`FAIL ${error.message}`); }
+  }
+  for (const name of ['web_fetch', 'web_search', 'bash', 'read_file', 'dev_future_tool',
+    'mcp__untrusted__web_fetch', 'mcp__genzai__qq_gateway_status', '', null, undefined]) {
+    try { assert.equal(typeof guard({ name }), 'string', `${preset}: must reject ${String(name)}`); }
+    catch (error) { failures++; console.error(`FAIL ${error.message}`); }
+  }
+  console.log(`${preset}: checked allowed tools and denied inherited/local/invalid tools`);
+}
+// ── state/ 权限收紧（Windows 上 mode 0o600 是空操作，必须动 ACL）的离线守卫 ──────────
+// 这里只做"结构 + 编码"级断言：真正的 icacls/UAC 行为在这个环境里跑不了（沙箱禁止改 ACL），
+// 而**假装测过**比不测更危险，所以明确只钉住下面这些不会骗人的事实。
+import fs from 'node:fs';
+{
+  const helperPath = path.join(root, 'scripts/harden-state-acl.mjs');
+  assert.ok(fs.existsSync(helperPath), 'ACL 收紧助手必须存在（start.bat 依赖它）');
+  const helper = fs.readFileSync(helperPath, 'utf8');
+  for (const needle of ['icacls', '/inheritance:r', '--elevated', 'isHardened', 'process.exit(0)']) {
+    assert.ok(helper.includes(needle), `ACL 助手应包含 ${needle}`);
+  }
+  // 失败必须降级为非阻断：任何一条 sayAlways/console.log 之后都不得以非 0 退出。
+  assert.ok(!/process\.exit\([1-9]/.test(helper), 'ACL 助手不得以非 0 退出码结束（否则会阻断启动）');
+  // 提权递归防护：被自己拉起的那一次必须跳过提权重试。
+  assert.ok(/!isElevatedRun/.test(helper), '提权重试必须被 --elevated 标记短路，防止递归');
+
+  const bat = fs.readFileSync(path.join(root, 'start.bat'));
+  const batText = bat.toString('latin1');
+  const nonAscii = [...bat].filter((b) => b > 127).length;
+  assert.equal(nonAscii, 0, 'start.bat 必须保持纯 ASCII（否则非 UTF-8 控制台会乱码）');
+  assert.equal(batText.match(/(?<!\r)\n/g)?.length ?? 0, 0, 'start.bat 必须使用 CRLF');
+  assert.ok(batText.includes('harden-state-acl.mjs'), 'start.bat 必须在启动桥接前调用 ACL 助手');
+  // 桥接启动行可以是 `node src\bridge.js` 或 `"%NODE_EXE%" src\bridge.js`（后者见 scripts/resolve-node.cmd）。
+  // 断言的是**顺序**：ACL 助手必须先于桥接启动，而不是某种写法。
+  const bridgeLaunch = batText.search(/("[^"]*"?\s+)?src\\bridge\.js/);
+  assert.ok(bridgeLaunch > 0, 'start.bat 必须真的启动 src/bridge.js');
+  assert.ok(batText.indexOf('harden-state-acl.mjs') < bridgeLaunch, 'ACL 助手必须先于桥接启动');
+  assert.ok(/call\s+"%~dp0scripts\\resolve-node\.cmd"/.test(batText), 'start.bat 必须先解析 node.exe（本机可能没有 node）');
+  assert.ok(batText.includes('GEQ 5'), 'start.bat 必须有连续失败上限，不能无限重启');
+  console.log('state ACL hardening: helper is non-blocking, recursion-guarded, and wired into start.bat');
+}
+
+// ── 合规不变量 L6：本程序**只探测、不部署** SnowLuma ────────────────────────────────
+// 依据：SnowLuma EULA §5.4（中文为准）
+//   「除事先取得著作权人的书面授权外……不得复制、修改、单独再分发或再许可该组件。
+//     将其并入第三方安装包或 Docker 镜像、**通过自动化脚本部署**，或者将其用于任何商业用途，
+//     均须事先取得书面授权。」
+// 2026-09-20：`start_snowluma` / `stop_snowluma` 与 `snowluma.allowProcessControl` 已整体移除。
+// 这条测试**防止它们（或同类能力）被无意加回来**——本项目唯一一条"删掉的功能不许复活"的约束。
+{
+  // P40：原独立的网关探活服务已退役，只读探活并入主服务；L6 断言改盯主服务。
+  const host = fs.readFileSync(path.join(root, 'src/mcp-snowluma-safe.js'), 'utf8');
+  // ① 代码里不得再出现进程启停原语（注释中为记录原因可以提，故先剔掉纯注释行）
+  const code = host.split('\n')
+    .filter((l) => !l.trim().startsWith('//') && !l.trim().startsWith('*'))
+    .join('\n');
+  for (const bad of ['spawn(', 'taskkill', 'execFileSync', 'child_process']) {
+    assert.ok(!code.includes(bad), `主 MCP 服务不得再出现「${bad}」（违反 EULA §5.4 的 L6 不变量）`);
+  }
+  // ② 不得再注册这两个工具
+  for (const tool of ['start_snowluma', 'stop_snowluma']) {
+    assert.ok(!host.includes(`'${tool}'`), `不得再注册 ${tool}（EULA §5.4）`);
+  }
+  // ③ 配置项不得复活（代码与模板两侧都查）
+  assert.ok(!code.includes('allowProcessControl'), '主 MCP 服务不得再读取 allowProcessControl');
+  const example = fs.readFileSync(path.join(root, 'config.example.json'), 'utf8');
+  assert.ok(!example.includes('allowProcessControl'), 'config.example.json 不得再提供 allowProcessControl');
+  // ④ 只读探活必须还在（别把能力删空）
+  assert.ok(host.includes("'qq_gateway_status'"), 'qq_gateway_status（只读探活）必须保留');
+  // ⑤ 包元数据必须声明许可证（独立复核发现此前缺失）
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+assert.equal(pkg.license, 'Apache-2.0', 'package.json 必须声明 Apache-2.0 license 字段');
+  console.log('L6 compliance: no SnowLuma process control, no allowProcessControl, license declared');
+}
+
+process.exitCode = failures ? 1 : 0;

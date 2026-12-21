@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  明文 HTTP 只服务「主人在设置里填的那台电脑」：
+  - 手机网关是 http://<电脑地址>:3199（局域网 / Tailscale），Android 的网络安全配置
+    不支持按私网 CIDR 或任意 IP 开明文例外，所以 base-config 打开 cleartext；
+  - 真正的边界在代码里：GatewayPolicy.isGateway 只放行配置的 host:port，
+    页面导航、子资源请求、下载入口都先过它（见 MainActivity / test-android-shell.mjs）。
+  - 不信任用户安装的 CA；只信系统 CA。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
