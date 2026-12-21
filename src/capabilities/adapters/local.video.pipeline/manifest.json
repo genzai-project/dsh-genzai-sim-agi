@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "local.video.pipeline",
+  "displayName": "本地观影·管线摘要/问答/转写/关键帧",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": { "name": "local-video-pipeline", "vendor": "local", "implementation": "现有本地视频能力（字幕 sidecar/本地 Fun-ASR/ffmpeg 关键帧）+ 抽取式摘要/证据问答" },
+  "description": "本机免费看懂已有视频：summarize 用同名字幕或本地 Fun-ASR 转写材料生成可追溯抽取摘要；ask 按问题返回带时间码证据行并抽真实关键帧（image MediaRef）；transcript 返回字幕分段或本地转写文本（无时间码不伪造）；frames 抽真实关键帧。不访问 B站/外网、不调付费云、不生成视频、不写旧片库。",
+  "capabilities": [
+    {
+      "id": "understand_video",
+      "modes": ["summarize", "ask", "transcript", "frames"],
+      "models": [
+        {
+          "id": "local-video-pipeline",
+          "label": "本地观影管线（免费）",
+          "input": ["video"],
+          "output": ["text", "image"],
+          "limits": { "maxDurationSec": 7200, "maxFrames": 4 }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": { "schema": { "type": "object", "properties": {}, "additionalProperties": false } },
+  "secrets": [],
+  "access": {
+    "callers": ["main"],
+    "network": "none",
+    "readsLocalFiles": true,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": ["life", "profile", "selfWork", "intent"]
+  },
+  "health": {
+    "checks": [
+      { "id": "ffmpeg", "kind": "binary", "target": "ffmpeg.exe", "hint": "需要 ffmpeg/ffprobe（<本机路径>）读时长/抽关键帧/抽音轨" },
+      { "id": "local-asr", "kind": "file", "target": "<本机路径>", "hint": "无字幕视频的本地转写需要 Fun-ASR-Nano 权重；缺少时仅带同名 .srt/.vtt 的视频可用于转写/摘要" }
+    ],
+    "timeoutMs": 1500,
+    "cacheTtlMs": 3000,
+    "fixHint": "需要 ffmpeg/ffprobe 与本地 Fun-ASR-Nano（audiocpp_cli）；缺项时健康=unconfigured，不访问外网/云"
+  },
+  "cost": { "billable": false, "unit": "request", "estimate": "exact_or_upper_bound", "unknownPrice": "deny" },
+  "tests": {
+    "offline": ["scripts/test-audio-video-adapter.mjs"],
+    "liveChecklist": ["S10：用一段真实本地视频在统一入口跑 summarize/ask/transcript/frames；真实语音样本的转写内容/关键帧由主人核对"]
+  },
+  "source": {
+    "license": "本地现有代码/ffmpeg（不新增第三方依赖、不打包权重）",
+    "licenseNote": "摘要为抽取式（非生成式，不调用 LLM），问答为字幕/转写证据行检索，不编造答案或时间码；只写 <DATA_HOME>/capabilities/media 新产物",
+    "verifiedAt": "2026-12-19",
+    "evidence": ["_work/P76/s4/G4-FIX.md", "_work/P76/s4/logs/smoke-video-e2e.log"]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "config": {
+    "enabled": true,
+    "dataRoot": "<本机路径>",
+    "preferLegacy": false,
+    "tags": {
+      "enabled": true,
+      "emotion": true,
+      "instruments": false,
+      "genre": true,
+      "scene": false
+    },
+    "clap": {
+      "enabled": true
+    },
+    "identify": {
+      "enabled": true
+    },
+    "demucs": "on-demand",
+    "speakers": {
+      "enabled": true,
+      "maxSpeakers": 4
+    },
+    "stream": {
+      "enabled": true
+    },
+    "language": "auto",
+    "deepListen": {
+      "enabled": true,
+      "port": 3210,
+      "idleMs": 600000,
+      "maxMemoryGiB": 6
+    },
+    "tts": {
+      "enabled": false,
+      "maxChars": 280
+    }
+  },
+  "stamps": {
+    "config": "2026-12-09T13:00:00.000Z"
+  },
+  "library": {
+    "songs": 38,
+    "notes": 12,
+    "tagged": 21,
+    "rows": [
+      {
+        "kind": "bili",
+        "title": "夜の歌",
+        "sourceId": "BV1demo0001",
+        "note": "人声分离后 320kbps"
+      },
+      {
+        "kind": "local",
+        "title": "demo-take-02.wav",
+        "sourceId": "local:demo-take-02",
+        "note": "录了一遍副歌"
+      }
+    ],
+    "recent": [
+      {
+        "title": "夜の歌",
+        "sourceId": "BV1demo0001",
+        "note": "副歌降 B 大调，慢速三拍"
+      },
+      {
+        "title": "demo-take-02.wav",
+        "sourceId": "local:demo-take-02",
+        "note": "齿音偏多，下次离麦远一点"
+      }
+    ]
+  },
+  "identify": {
+    "configured": true,
+    "fpcalc": {
+      "ready": true
+    },
+    "lastAt": "12:30"
+  },
+  "tags": {
+    "clap": {
+      "ready": true
+    },
+    "librosa": true,
+    "enabledCount": 3
+  },
+  "deepListen": {
+    "status": "ready",
+    "running": false,
+    "loaded": false,
+    "installed": true,
+    "enabled": true,
+    "note": ""
+  },
+  "gpu": {
+    "ok": true,
+    "usedLabel": "3.2 GiB",
+    "totalLabel": "8.0 GiB",
+    "lease": {
+      "enabled": true,
+      "available": true,
+      "kind": "voice",
+      "untilMs": 1765300000000,
+      "waiting": 0
+    }
+  }
+}

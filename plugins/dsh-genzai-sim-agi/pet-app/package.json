@@ -1,0 +1,12 @@
+{
+  "name": "genzai-pet-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "GENZAI 桌面伙伴的 Electron 宿主（P66 S2：透明置顶角色窗 + whale-maid 24x44 网格渲染/待机动作 + alpha 命中 + 拖动 + 托盘）",
+  "main": "src/main.js",
+  "type": "commonjs",
+  "license": "Apache-2.0",
+  "engines": {
+    "electron": ">=45"
+  }
+}

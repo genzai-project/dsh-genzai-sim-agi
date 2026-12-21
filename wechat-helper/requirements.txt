@@ -1,0 +1,29 @@
+# GENZAI 微信小助手（vendor 适配层）的运行前置依赖
+# 来源：wechat-helper/vendor/wechatauto/dist-info/METADATA 的 Requires-Dist（wechatauto-replica 1.3.0.3）
+# 这些都【不随仓库附带】，也不在本机全局安装；请装进一个专用 Python 3.12 虚拟环境后，把小助手
+# 启动配置的 python 路径指向它（建议：python -m venv <仓库外目录>; 然后 <venv>\Scripts\python -m pip install -r requirements.txt）。
+# 缺任何一个必需依赖时：/health 返回 ok:false + code=WECHAT_HELPER_ERROR + missingDependencies（不会静默 ImportError）。
+#
+# 注意：仅 --adapter vendor（真实微信）需要；--adapter fake 与 Python 单测只用标准库。
+
+uiautomation>=2.0.18
+pywin32>=305
+pyperclip>=1.8.2
+Pillow>=9.0.0
+psutil>=5.9.0
+colorama>=0.4.6
+cryptography>=41.0.0
+imageio-ffmpeg>=0.4.9
+zstandard>=0.19.0
+pyautogui>=0.9.53
+opencv-python>=4.8.0
+numpy
+
+# Windows OCR 兜底（guia.py 里 try-import，缺失不阻塞导入，但 OCR 回退不可用）
+winrt-runtime>=3.1.0
+winrt-Windows.Media.Ocr>=3.1.0
+winrt-Windows.Graphics.Imaging>=3.1.0
+winrt-Windows.Storage>=3.1.0
+
+# 可选：拼音输入回退（guia._to_pinyin；缺失时该回退不可用）
+pypinyin>=0.48.0

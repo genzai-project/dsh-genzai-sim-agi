@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GENZAI · 控制台已移到 DSH 左侧栏</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      font: 14px/1.7 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background: #0f1218; color: #e8ecf3;
+    }
+    main { max-width: 560px; padding: 32px 28px; }
+    h1 { margin: 0 0 6px; font-size: 20px; }
+    p { margin: 10px 0; color: #aab3c2; }
+    ol { margin: 14px 0 0 18px; padding: 0; color: #d7dde7; }
+    li { margin: 6px 0; }
+    code { background: rgba(127,127,127,.18); padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
+    .badge { display: inline-block; font-size: 12px; color: #8fb4ff; border: 1px solid rgba(143,180,255,.4);
+      border-radius: 999px; padding: 1px 10px; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="badge">GENZAI</div>
+  <h1>控制台已经移到 DSH 左侧栏</h1>
+  <p>旧网页控制台已退役；现在只有一个入口，避免两份配置各说各话。</p>
+  <ol>
+    <li>打开 DSH，点左侧栏的 <strong>GENZAI</strong> 图标；</li>
+    <li>或在 设置 → <code>dsh-genzai-sim-agi</code> 里看提示；</li>
+    <li>数据在程序目录的 <code>data/</code>（<code>~/.dsh/surfcore</code> 只是传送门）。</li>
+  </ol>
+  <p>桥接健康检查：<code>GET /dsh-genzai-sim-agi/health</code>；桥接 API 在 <code>http://127.0.0.1:3100</code>。</p>
+</main>
+</body>
+</html>

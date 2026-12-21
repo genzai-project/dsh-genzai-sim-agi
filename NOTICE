@@ -1,0 +1,41 @@
+GENZAI — sim-agi 角色运行框架与外部能力适配层
+Copyright 2026 The GENZAI Project Authors
+
+This product is licensed under the Apache License, Version 2.0 (the "License");
+you may not use this product except in compliance with the License. A copy of
+the License is provided in the root LICENSE file.
+
+本产品含第三方组件，各按原许可（见 docs/THIRD-PARTY.md、docs/ACKNOWLEDGEMENTS.md
+及各组件随附的 LICENSE / NOTICE / 元数据）；Apache License 2.0 仅覆盖本项目有权
+许可的部分，不覆盖任何第三方组件，也不替第三方授予权利。
+
+GENZAI 的前身是 Mieksido/surfcore（MIT，0.8.8）；自 GENZAI 1.0 起独立演进，
+surfcore 不再作为产品名。继承内容、0.x 归档位置与可追溯指针见
+docs/ACKNOWLEDGEMENTS.md 的「前身与传承」小节。
+
+Third-party components are distributed under their own licenses and are not
+licensed under this project's Apache-2.0 license. See docs/THIRD-PARTY.md and
+docs/ACKNOWLEDGEMENTS.md for the traceable list and retained notices.
+
+- GENZAI's predecessor is Mieksido/surfcore (MIT, 0.8.8); GENZAI 1.0 evolves
+  independently from it and no longer uses surfcore as a product name. The
+  inherited pieces, 0.x archive location and traceability pointers are recorded
+  in the "predecessor and lineage" section of docs/ACKNOWLEDGEMENTS.md.
+- @snowluma/sdk and @snowluma/mcp are third-party dependencies; they are not
+  part of this project's Apache-2.0 grant. SnowLuma itself is a third-party QQ
+  runtime that is not bundled and must be obtained separately; its applicable
+  license terms are governed by its official upstream release (not verified
+  from upstream in this repository).
+- Live2D Cubism Core is not bundled; when enabled it is obtained at runtime
+  from Live2D's official channel under Live2D's own terms.
+- The original GENZAI brand mark "星汐鲸 / Star-spout Whale" and original
+  project documentation are by The GENZAI Project Authors and are licensed
+  under Apache-2.0 together with the project-owned code.
+- Rights in example/development artwork under assets/deepseek娘.png,
+  assets/pet-character/**, and pet-app/assets/ have not been confirmed for
+  redistribution; they are kept out of the public release archive, are not
+  listed as Apache-2.0 works, and remain subject to the owner's confirmation.
+- Vendored third-party license and attribution files are retained alongside
+  their components (src/vendor/tiny-pinyin/LICENSE, mobile/vendor/noble/*/LICENSE,
+  pet-app/vendor/NOTICE.md, wechat-helper/vendor/NOTICE.md and the upstream
+  license files under wechat-helper/vendor/wechatauto/).

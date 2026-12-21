@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "local.dsh.ollama",
+  "displayName": "本地 Ollama 小模型（DSH）",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": {
+    "name": "ollama",
+    "vendor": "local",
+    "implementation": "dsh:ollama"
+  },
+  "description": "经 DSH llm 服务调用本机 Ollama（127.0.0.1:11434）里配置的本地小模型（qwen2.5:7b-instruct、deepseek-r1:8b/1.5b 等）；本地免费、仅文本，健康只读探测，不自动拉起 Ollama、不转付费云；模型清单以 DSH 实时目录为准。",
+  "capabilities": [
+    {
+      "id": "text",
+      "modes": ["default"],
+      "dynamicModels": true,
+      "models": [
+        {
+          "id": "qwen2.5:7b-instruct",
+          "label": "Qwen2.5 7B Instruct（本地）",
+          "input": ["text"],
+          "output": ["text"],
+          "limits": {
+            "maxInputChars": 24000,
+            "maxInputTokens": 8192,
+            "contextWindow": 8192,
+            "maxTokens": 2048
+          }
+        },
+        {
+          "id": "deepseek-r1:8b",
+          "label": "DeepSeek R1 8B（本地）",
+          "input": ["text"],
+          "output": ["text"],
+          "limits": {
+            "maxInputChars": 24000,
+            "maxInputTokens": 8192,
+            "contextWindow": 8192,
+            "maxTokens": 2048
+          }
+        },
+        {
+          "id": "deepseek-r1:1.5b",
+          "label": "DeepSeek R1 1.5B（本地）",
+          "input": ["text"],
+          "output": ["text"],
+          "limits": {
+            "maxInputChars": 24000,
+            "maxInputTokens": 8192,
+            "contextWindow": 8192,
+            "maxTokens": 2048
+          }
+        }
+      ],
+      "streaming": true,
+      "async": false,
+      "cancel": "none"
+    }
+  ],
+  "config": {
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "secrets": [],
+  "access": {
+    "callers": ["main"],
+    "network": "loopback",
+    "readsLocalFiles": false,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": ["life", "profile", "selfWork", "intent"]
+  },
+  "health": {
+    "checks": [
+      {
+        "id": "dsh-ollama",
+        "kind": "dsh-service",
+        "target": "ollama",
+        "hint": "本机 Ollama 服务未连接（127.0.0.1:11434）；请主人启动 Ollama 后点“重新检测”，或切回其它可用模型；不会自动改用付费云"
+      }
+    ],
+    "timeoutMs": 1000,
+    "cacheTtlMs": 1500,
+    "fixHint": "先启动本机 Ollama 服务（127.0.0.1:11434），并确认 DSH 的 ollama provider 里有要用的模型；本插件不会自动拉起 Ollama，也不会改用付费云"
+  },
+  "cost": {
+    "billable": false,
+    "unit": "request",
+    "estimate": "exact_or_upper_bound",
+    "unknownPrice": "deny"
+  },
+  "tests": {
+    "offline": [
+      "scripts/test-text-dsh-ollama.mjs"
+    ],
+    "liveChecklist": [
+      "真机：DSH 加载后，在文字页确认 Ollama 三个模型按 DSH 实时目录显示；启动本机 Ollama 后刷新为就绪、停掉后如实显示未连接；把后台任务/角色分配到 ollama/<model> 后做一次短文本测试（不调用付费云）"
+    ]
+  },
+  "source": {
+    "license": "本地部署（各模型权重许可以主人本机与上游为准）",
+    "licenseNote": "仅适配器清单与调用接线；不打包模型权重、不下载模型、不读取凭据",
+    "verifiedAt": "2026-12-20",
+    "evidence": [
+      "_work/P76/fix/s1/R1.md"
+    ]
+  }
+}

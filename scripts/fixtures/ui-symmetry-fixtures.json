@@ -1,0 +1,79 @@
+{
+  "$comment": "P61-R18 test-ui-symmetry 正/负用例。measure 形状与脚本 renderMeasure() 一致；expect 为 checkSymmetry 的违规 code。",
+  "positive": {
+    "name": "四卡等宽等高 / 两栏等宽 / 页边距对称",
+    "measure": {
+      "page": "fixture",
+      "width": 1440,
+      "viewport": { "w": 1440, "h": 900 },
+      "overflowX": 0,
+      "topbar": { "firstChildHeight": 57 },
+      "gutter": { "left": 16, "right": 16 },
+      "insets": { "left": 0, "right": 0 },
+      "columns": { "status": 4, "lists": 2, "panels": 2 },
+      "expectColumns": { "status": 4, "lists": 2, "panels": 2 },
+      "rows": {
+        "status": [
+          { "left": 16, "top": 100, "width": 200, "height": 120 },
+          { "left": 228, "top": 100, "width": 200, "height": 120 },
+          { "left": 440, "top": 100, "width": 200, "height": 120 },
+          { "left": 652, "top": 100, "width": 200, "height": 120 }
+        ],
+        "lists": [
+          { "left": 16, "top": 240, "width": 424, "height": 80 },
+          { "left": 452, "top": 240, "width": 424, "height": 80 }
+        ],
+        "panels": []
+      },
+      "tabs": [
+        { "left": 16, "top": 60, "width": 205, "height": 31 },
+        { "left": 225, "top": 60, "width": 205, "height": 31 },
+        { "left": 434, "top": 60, "width": 205, "height": 31 },
+        { "left": 643, "top": 60, "width": 205, "height": 31 }
+      ]
+    },
+    "expect": []
+  },
+  "negative": [
+    {
+      "name": "同排卡片高度差 > 1px",
+      "patch": { "rows.status.0.height": 124 },
+      "expect": ["card-height"]
+    },
+    {
+      "name": "同排卡片宽度不等",
+      "patch": { "rows.status.1.width": 204 },
+      "expect": ["card-width"]
+    },
+    {
+      "name": "卡片间距不一致",
+      "patch": { "rows.status.2.left": 444 },
+      "expect": ["card-gap"]
+    },
+    {
+      "name": "左右页边距不相等",
+      "patch": { "gutter.right": 20 },
+      "expect": ["page-margin"]
+    },
+    {
+      "name": "1100 横向溢出",
+      "patch": { "overflowX": 7 },
+      "expect": ["overflow-x"]
+    },
+    {
+      "name": "1100 两栏没落单列",
+      "patch": {
+        "width": 1100,
+        "expectColumns": { "status": 2, "lists": 1, "panels": 1 },
+        "columns": { "status": 2, "lists": 2, "panels": 1 },
+        "rows.status": [
+          { "left": 16, "top": 100, "width": 300, "height": 120 },
+          { "left": 328, "top": 100, "width": 300, "height": 120 },
+          { "left": 16, "top": 232, "width": 300, "height": 120 },
+          { "left": 328, "top": 232, "width": 300, "height": 120 }
+        ]
+      },
+      "expect": ["grid-columns"]
+    }
+  ]
+}

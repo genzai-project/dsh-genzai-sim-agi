@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "local.moss.diarize",
+  "displayName": "本地听音·MOSS 分人转写（待验证）",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": {
+    "name": "MOSS-Transcribe-Diarize",
+    "vendor": "OpenMOSS",
+    "implementation": "transformers trust_remote_code 隔离 venv 侧车（本地权重）"
+  },
+  "description": "本机免费分说话人转写（MOSS-Transcribe-Diarize 0.9B safetensors，隔离 venv 侧车，不联网下载）。只有真机冒烟通过才报可用；未验证时健康=unconfigured，不冒充已支持。",
+  "capabilities": [
+    {
+      "id": "understand_audio",
+      "modes": [
+        "diarize"
+      ],
+      "models": [
+        {
+          "id": "moss-transcribe-diarize",
+          "label": "MOSS-Transcribe-Diarize 0.9B（本地）",
+          "input": [
+            "audio",
+            "video"
+          ],
+          "output": [
+            "text"
+          ],
+          "limits": {
+            "maxDurationSec": 120
+          }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": {
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "secrets": [],
+  "access": {
+    "callers": [
+      "main"
+    ],
+    "network": "none",
+    "readsLocalFiles": true,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": [
+      "life",
+      "profile",
+      "selfWork",
+      "intent"
+    ]
+  },
+  "health": {
+    "checks": [
+      {
+        "id": "moss-model",
+        "kind": "file",
+        "target": "<本机路径>",
+        "hint": "MOSS-Transcribe-Diarize 权重目录未安装"
+      }
+    ],
+    "timeoutMs": 1500,
+    "cacheTtlMs": 3000,
+    "fixHint": "MOSS 侧车需要工作区外 _work/P76/s4/venv 的 torch/transformers/soundfile 与本机权重；本轮未跑通前不报可用"
+  },
+  "cost": {
+    "billable": false,
+    "unit": "request",
+    "estimate": "exact_or_upper_bound",
+    "unknownPrice": "deny"
+  },
+  "tests": {
+    "offline": [
+      "scripts/test-audio-local-adapter.mjs"
+    ],
+    "liveChecklist": [
+      "S10：双人对话小样本 mode=diarize，确认返回带 speaker 的分段/时间码；未跑通前保持 unconfigured"
+    ]
+  },
+  "source": {
+    "license": "Apache-2.0（MOSS-Transcribe-Diarize 权重）",
+    "licenseNote": "仅适配器清单与隔离侧车接线；trust_remote_code 只加载本机已落盘模型目录、不联网下载",
+    "verifiedAt": "2026-12-19",
+    "evidence": [
+      "_work/P76/s4/logs/smoke-sidecars.log",
+      "_work/P76/s4/R9.md"
+    ]
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "id": "local.audiocpp.sep",
+  "displayName": "本地听音·Mel-Band RoFormer 分离",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": {
+    "name": "audio.cpp",
+    "vendor": "audiocpp",
+    "implementation": "audiocpp_cli.exe（Vulkan）+ Mel-Band RoFormer q8_0 GGUF"
+  },
+  "description": "本机免费人声/伴奏分离：输入先转 44.1kHz 立体声 WAV，输出 vocals/instrumental 两个受控音频产物（MediaRef）。",
+  "capabilities": [
+    {
+      "id": "understand_audio",
+      "modes": [
+        "separate"
+      ],
+      "models": [
+        {
+          "id": "mel-band-roformer",
+          "label": "Mel-Band RoFormer（本地分离）",
+          "input": [
+            "audio",
+            "video"
+          ],
+          "output": [
+            "audio"
+          ],
+          "limits": {
+            "maxDurationSec": 1800
+          }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": {
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "secrets": [],
+  "access": {
+    "callers": [
+      "main"
+    ],
+    "network": "none",
+    "readsLocalFiles": true,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": [
+      "life",
+      "profile",
+      "selfWork",
+      "intent"
+    ]
+  },
+  "health": {
+    "checks": [
+      {
+        "id": "audiocpp-cli",
+        "kind": "binary",
+        "target": "audiocpp_cli.exe",
+        "hint": "需要 audiocpp_cli.exe（<本机路径>）"
+      },
+      {
+        "id": "sep-model",
+        "kind": "file",
+        "target": "<本机路径>",
+        "hint": "Mel-Band RoFormer GGUF 权重未安装；不自动下载"
+      }
+    ],
+    "timeoutMs": 1500,
+    "cacheTtlMs": 3000,
+    "fixHint": "分离需要 audiocpp_cli.exe、ffmpeg 与 Mel-Band RoFormer GGUF；模型许可按 B 类登记，不自动下载"
+  },
+  "cost": {
+    "billable": false,
+    "unit": "request",
+    "estimate": "exact_or_upper_bound",
+    "unknownPrice": "deny"
+  },
+  "tests": {
+    "offline": [
+      "scripts/test-audio-local-adapter.mjs"
+    ],
+    "liveChecklist": [
+      "S10：一段 44.1kHz 音乐执行 mode=separate，返回可播放的 vocals/instrumental MediaRef"
+    ]
+  },
+  "source": {
+    "license": "MIT（HF 仓库元数据，仓库无 LICENSE 文件；B 类登记）",
+    "licenseNote": "仅调用本机已落盘权重；S4 不改许可、不下载新权重",
+    "verifiedAt": "2026-12-19",
+    "evidence": [
+      "_work/P76/s4/logs/smoke-local-models.log",
+      "_work/P76/s4/R9.md"
+    ]
+  }
+}

@@ -1,0 +1,181 @@
+%% P74 角色运行层架构（Mermaid 源；生成物，请勿手改）
+%% 生成：node scripts/gen-role-architecture.mjs；校验：node scripts/test-role-architecture-delivery.mjs
+%% 输入：src/role-runtime/* 注册表 + src/subsystems/catalog.js + src/capabilities/catalog.js
+%% 同一模型同时导出 docs/architecture/P74-role-runtime.{svg,png} 与 docs/ROLE-RUNTIME-RELATIONS.md
+%% 读法：-->|标签| 为强关系；控制面仅主人；事件组标签列出该组事件 id → 目标 [awake/sleeping]；merge/retire 不再唤醒。
+flowchart TB
+  subgraph L_control["① 控制面 · 仅主人（电脑四页 + 手机端 ta 的房间；受权 API；不受总闸拦）"]
+    direction TB
+    ctl_desktop["电脑控制台 · DSH 左侧栏（四页重做 + 开关/记忆/能力页）<br/>S8：桌宠 16p-pet.js · 安全与隐私 16-security.js · QQ 09-qq.js · 微信 09b-wechat.js<br/>开关页 07-overview.js：ta 的状态 / 剩余倒计时 / 闹铃 / 立刻唤醒 / 排队数<br/>记忆页：跨会话记忆审批（只元数据；点名条目或限定文本）；安全页：结论条 + 待处理 + 记录<br/>页面注册表 ROLE_SURFACES：子系统 6 + 能力页（text / video / music → 16z-capabilities 通用渲染）+ 手机电脑页 16l-mobile + 手机 PWA mobile/index.html"]
+    ctl_phone["手机端「ta 的房间」PWA · 内围特例（不是第七个子系统）<br/>mobile/index.html + 电脑页 16l-mobile.js；仅配对主人设备（加密信封）<br/>聊天首屏：生命条 / 倒计时 / 立刻唤醒 / 闹铃管理 / 对方正在输入…<br/>群设置：逐群 called／online、称呼/暗号、主动时段与次数；工具抽屉：记忆审批<br/>手机私聊 / 手机群 → 主循环 console（内围记忆 inner.mobile-room）"]
+    ctl_auth["主人权限边界 · 仅控制面（console-token）<br/>带 x-agent-token 的调用一律 403 CONSOLE_ONLY<br/>/api/life（state / wake-now / alarm-*）· /api/chat-policies · /api/memory-access<br/>立刻唤醒与闹铃管理 = 主人（电脑/手机）；角色只能睡/设闹铃、不能自己醒；没有强制入睡入口<br/>群策略仅主人可改（角色只读）；记忆批准仅主人本人；手机走配对设备加密信封"]
+  end
+  subgraph L_runtime["② 角色运行层 · 纯注册表 src/role-runtime/* + 宿主服务 lib/role-runtime/* + 桥接运行时"]
+    direction TB
+    rt_life["生命总闸 Life Gate · 唯一睡眠真源<br/>life.js 纯底座 + life-store.js 唯一写（备份 + 原子写）+ life-service.js 多角色 2s tick<br/>awake／sleeping · 多闹铃 once／daily · 睡眠仅两类唤醒：alarm.due / owner.wake-now<br/>错过补醒一次（catchUp）· 可无闹铃无限睡 · 主人没有强制入睡入口<br/>sleeping：六面新回合 / 对外发送 / 新动作 / 派单冻结；在途到安全点收住；只结束当前回合、同会话续接<br/>醒来：mainWakeQueue 重放 → 原会话；wait 返回 alarm／owner-wake"]
+    rt_rhythm["节律器 Rhythm · 仅主循环自驱<br/>rhythm.js 纯逻辑 + rhythm-service/store.js；由 life 同一个 2s tick 驱动<br/>state 状态心跳零模型 · self 默认 30min（5–720）· active 5–10min（有活时）<br/>睡眠 / 禁用 / 安静 / 预算 / 真实事件冷却 / 时钟回拨 → action none、不唤醒<br/>节律包 ≤600 字，固定“这是你留给自己的心跳…”；只 wakeMain(rhythm-self／rhythm-active)"]
+    rt_router["事件路由 / 唤醒 / 宿主调度（event-catalog.js 语义真源）<br/>event-catalog.js：48 项事件 · 目标/清醒/睡眠策略 · WAKE_REASON 与 WAIT_EVENT 映射<br/>宿主 supervisor：wakeMain / deliverPendingWake / mainWakeQueue / reconcile / scheduler<br/>R30 修复：主循环自动 safe steer 与 2h 软提醒退场；手动“收一下”/显式 autoRestart 保留<br/>主循环 wait 进入/返回、真实活动都刷新 kernel.lastProgressAt（3s 节流）"]
+    rt_chat["统一聊天引擎 + 群聊策略（QQ / 微信 / 手机群共用）<br/>engine.js 状态机 + store.js 原子持久化 + runtime.js：连续 5 分钟静默、零模型收尾<br/>状态 idle／active／waiting／followup_due／closed · 补发提醒 ≤2 次 · activeLease 5 分钟 · 新消息重置静默<br/>对方拒绝/结束/睡眠/取消撤销补发；到期 cancelTurn、不补“拜拜”；等待零 token<br/>chat-policy.js + runtime：逐群 called／online、主人称呼/暗号、online 批（45s/10 条）、主动候选默认关<br/>R30 修复：微信看门狗改为引擎保护 + 真实活动空闲兜底、不 retire；QQ 判忙租约按真实活动续期<br/>pacing.js：首条 800ms，之后按上一条字数 80–150ms/字 + 抖动，夹 1.2–15s；手机自家 PWA 显示正在输入"]
+    rt_mem["记忆围栏 Memory Policy（三层 + 13 行 + 批准矩阵）<br/>memory-policy.js 纯策略 + src/memory-policy.js 运行时门面；层：inner / outer / vacuum；读者类别 5 个<br/>分类 13 行：rule.identity / inner.inner-life / inner.owner-words / inner.mobile-room / inner.main-console-control / session.external-private / session.external-group / outer.other-external-chats / outer.public / outer.work-progress / vacuum.other-characters / vacuum.secrets / vacuum.system-internals<br/>读者 13 个：main / owner-console / owner-mobile-room / owner-qq-private / owner-wechat-private / qq-private / qq-group / wechat-private / wechat-group / work / bili / paint / pet<br/>主循环 / 主人本人管理员私聊：按需查全部非真空；普通私聊/群：只能 submit 申请 → 主人批准 → 一次性只读（24h/单次/绑定会话）<br/>群永远拿不到私聊 / 内心 / 控制台；真空三类对任何读者 never；手机端房间 = 内围特例（inner.mobile-room）<br/>记录级唯一判定 recordVisibleTo；写入 scope 由服务端决定；读侧真空过滤、不改旧正文"]
+    rt_tools["工具可见性与执行守卫（角色 × 场景 × 已开能力）<br/>tool-catalog.js 能力目录（43 项 / TOOL_GENERATION 16）→ tool-scope.js → tool-visibility.js 纯函数<br/>能力 id（注册表全量）：chat.qq.core、chat.qq.voice、chat.qq.media、chat.qq.delivery、chat.qq.memory、chat.qq.legacy-closure、chat.qq.gateway、chat.wechat.core、chat.wechat.media、chat.wechat.voice、chat.wechat.moments、chat.wechat.wait、bili.cli、video.cli、paint.cli、web.readonly、work.local、office.docs、home.character、home.skill、home.skill-admin、home.subsystem、home.command、home.token、home.mailbox、home.prompt、home.language、home.workfs、memory.deep、memory.access、home.local-text、home.console、home.music、home.notes-qq、home.notes-wechat、home.mobile、home.pet、home.eye、chat.home.capability、model.ask-user、model.todo、context.third-party、cua.main<br/>注册期（MCP toolInScope / schema）· 预设 · 执行期守卫 · 预设指纹 同源读取<br/>默认关的能力不下发：QQ 语音/表情/交付；微信语音/朋友圈；CUA 仅 main + 主人租约 + ui-cua 开<br/>QQ/微信聊天面移除 ask_user_question、todo_write、第三方压缩（compress 等）；QQ 不再见语言模式<br/>服务端拒绝保留：能力关闭/角色不符/睡眠总闸 → 结构化 code（不只隐藏 schema）"]
+    rt_prompt["提示词按日 + 上下文 / 压缩 / 台账（prompt-catalog.js）<br/>四层：daily-manual（角色×面×本地日首次）→ session-opening（同日新会话精简）→ turn → on-demand<br/>永不省：hard-boundary、surface-boundary（各面 *-boundary）+ backend-capabilities、工作审批/安全流程（approval-safety）<br/>prompt-daily.js 账本 prompt-injection.json（原子写/锁/备份）；跨午夜重算；睡眠不投<br/>常驻面 singleSession 默认 true：停用固定 30/35 万强制交接；手动/代际/损坏兜底保留<br/>DSH compaction-basic 提前压缩（thresholdRatio 0.62 / headroom 32768）+ 工具输出裁剪；不重造压缩算法<br/>work-ledger.js checkpoint ≤600 字注入；工作仍一任务一会话（固定 first，无 spine-continue）"]
+  end
+  subgraph L_sessions["③ DSH 会话族 · 同一个 ta，六个面（src/subsystems/catalog.js 唯一名单；能力页不是子系统）"]
+    direction TB
+    s_main["主循环 · main<br/>preset：genzai-main<br/>resident-single-session · inner-owner<br/>持有总闸与节律；wait 事件化长轮询 / lease 回退；同会话续接<br/>工具：home_* / CUA（仅主人租约）；记忆：主循环内围 + 按需"]
+    s_qq["QQ · qq<br/>preset：qq-chat-v2<br/>single-session-per-chat · external-chat<br/>消息驱动；群策略 called／online；工具：qq_* + 受限 home_*<br/>无本地执行 / CUA；旧收尾/潜水工具仅兼容保留<br/>QQ 不做“正在输入”；补发提醒 ≤2；静默 5 分钟"]
+    s_wechat["微信 · wechat<br/>preset：genzai-wechat<br/>single-session-per-chat · external-chat<br/>消息驱动；wx_* 含 wx_wait_for_messages + 受限 home_*<br/>无本地执行 / CUA；typingDraft 默认关<br/>R30 真机：未显示“对方正在输入…”，主人判定微信侧限制、保留设计"]
+    s_bili["B站 · bili<br/>preset：genzai-bili<br/>single-session-per-account · outer-subsystem<br/>生物钟 + 主循环命令；工具：bili_cli + 受限 home_*<br/>事件优先于生物钟；无本地执行"]
+    s_work["工作 · work<br/>preset：genzai-work / genzai-work-safe / genzai-work-danger<br/>one-session-per-task · outer-subsystem<br/>工具按三级：genzai-work / -safe / -danger；一任务一会话<br/>工作审批 6 阶段 + 6/12 位码；只做被批准的事；记忆只读自己任务进度"]
+    s_paint["画画 · paint<br/>preset：genzai-paint<br/>single-session-per-character · outer-subsystem<br/>只按主循环派单；工具：mcp__paint__* + home_*<br/>常驻但空闲不烧 token；单队列"]
+  end
+  subgraph L_world["④ 通道 / 外部世界 · 入站 → 桥接（去重 / 白名单 / 群策略）；出站只走工具（受总闸 / 节奏 / 草稿守卫）"]
+    direction TB
+    w_qq["QQ ← SnowLuma OneBot（WS 3001 / HTTP 3000）<br/>qq_* 工具 / 群批 / 私聊 / 补发提醒；发送间隔走统一 pacing<br/>QQ 不做“正在输入”；群普通消息按逐群策略（called 只入历史）"]
+    w_wx["微信 4.2.0.53 ta 的小号 ← Python 小助手（UIA）<br/>src/bridge/wechat/* → wechat-helper（127.0.0.1 随机端口 + 每次随机令牌）<br/>wx_* 工具；草稿占位默认关；R30 接管变体只离线验证；真实入站/发送受限项见 WECHAT.md §13"]
+    w_mobile["手机网关 :3199（默认关）· 仅配对主人设备<br/>公网对端 403 · 只放行局域网 / Tailscale 段（remote 默认关）<br/>手机 → 主循环 console 内围；life.* / group.policy-* / memoryAccess.* 主人动作"]
+    w_adapters["B站 / 工作 / 画画适配 + MCP genzai / paint<br/>bili.mjs · supervisor/work.js · paint.js · scheduler.js<br/>仅苏醒后按各面策略派单；睡眠时 reconcile / scheduler 不派发<br/>能力页 文字 / 视频 / 音乐：仅主人控制面；角色经工具守卫仍受生命总闸约束"]
+  end
+  subgraph L_events["⑤ 事件源 · event-catalog.js 注册表（清醒/睡眠策略 · merge/retire 不再唤醒；逐组投递目标与标签见 Mermaid 源）"]
+    direction TB
+    ev_owner["owner · 主人直接输入 / 内围（6 项）<br/>owner.console → main [wake/queue]<br/>owner.mobile-private → main [wake/queue]<br/>owner.mobile-group → main [wake/queue]<br/>owner.pet-task → main [wake/queue]<br/>owner.pet-interaction → main [observe/queue]<br/>owner.request → main [wake/queue]"]
+    ev_command["command · 命令 / 派单（1 项）<br/>command.state → main [wake/queue]"]
+    ev_approval["approval · 主人审批（2 项）<br/>owner.approval.owner-code → main [wake/queue]<br/>owner.approval.memory-forget → main [wake/queue]"]
+    ev_mailbox["mailbox · 留言 / 回执（3 项）<br/>mailbox.for-main → main [wake/queue]<br/>mailbox.work-result → main [wake/queue]<br/>mailbox.system-nudge → main [none/drop] merge→mailbox.for-main"]
+    ev_self["self · ta 给自己排的任务（2 项）<br/>self.task-due → main [wake/queue]<br/>self.intent-due → main [none/drop] merge→self.task-due,rhythm.self-heartbeat"]
+    ev_rhythm["rhythm · 主循环自驱节律（3 项）<br/>rhythm.self-heartbeat → main [wake/drop]<br/>rhythm.active-heartbeat → main [wake/drop]<br/>rhythm.state-heartbeat → main [observe/observe]"]
+    ev_alarm["alarm · 闹铃 / 立刻唤醒（2 项）<br/>owner.wake-now → main [wake/wake]<br/>alarm.due → main [wake/wake]"]
+    ev_system["system · 异常 / 启动恢复（4 项）<br/>anomaly.resume → main [wake/queue]<br/>anomaly.turn-stuck → main [wake/queue]<br/>system.startup-recover → main [wake/observe]<br/>wait.lease → none [none/drop]"]
+    ev_conversation["conversation · 聊天会话事件（7 项）<br/>chat.qq.inbound → chat.qq [wake/queue]<br/>chat.qq.followup-due → chat.qq [wake/drop]<br/>chat.qq.silence-expired → none [none/drop]<br/>chat.wechat.inbound → chat.wechat [wake/queue]<br/>chat.wechat.command → chat.wechat [wake/queue]<br/>chat.wechat.followup-due → chat.wechat [wake/drop]<br/>chat.wechat.silence-expired → none [none/drop]"]
+    ev_subsystem["subsystem · 子系统派单 / 事件（4 项）<br/>subsystem.bili.event → bili [wake/queue]<br/>subsystem.bili.clock → bili [wake/queue]<br/>subsystem.work.dispatch → work [wake/queue]<br/>subsystem.paint.dispatch → paint [wake/queue]"]
+    ev_memory["memory · 记忆整理（1 项）<br/>memory.consolidation-result → main [none/drop] merge→mailbox.for-main"]
+    ev_notice["notice · 看护 / 安全（只观察）（2 项）<br/>health.watch → none [observe/observe]<br/>security.event → none [observe/observe]"]
+    ev_legacy["legacy · 旧源（退场 / 并入）（11 项）<br/>chat.qq.timer-legacy → chat.qq [none/drop] merge→chat.qq.followup-due,chat.qq.silence-expired<br/>memory.revision → main [none/drop] retire<br/>wait.timeout → main [none/drop] retire<br/>heartbeat.state → main [none/drop] retire<br/>offline-resume → main [none/drop] retire<br/>kernel.tick → main [none/drop] retire<br/>kernel.think → main [none/drop] retire<br/>watchdog.legacy → main [none/drop] retire<br/>recall → main [none/drop] retire<br/>handoff.auto-context → main [none/drop] retire<br/>console.self-work-block → main [none/drop] merge→self.task-due,rhythm.self-heartbeat"]
+  end
+  subgraph L_state["⑥ 状态 / 持久化 · 唯一写者 + 写前备份 + 原子写（事件 → 状态机；状态恢复后重放；睡眠只排队、醒后重放不丢不重）"]
+    direction TB
+    st_life["life.json · 生命总闸状态<br/>state ∈ {awake ／ sleeping} · alarms[] kind ∈ {once ／ daily} · 上限 maxAlarms=64<br/>唯一写：life-store / life-service；写前备份 backups/life/ + 同目录临时文件 + rename + 审计<br/>wake sources ∈ {init ／ alarm ／ manual ／ owner；normalizeLife 容错（缺失/损坏 → awake）；旧 mainEnergyMode 已不作门控"]
+    st_rhythm["rhythm.json · 节律节拍锚点<br/>beats ∈ {state ／ self ／ active} · model beats {self ／ active} · actions {none ／ self ／ active}<br/>lastStateAt / lastBeatAt / stateBeatCount / lastRealEventAt / 各层 adjusted*At<br/>状态心跳零模型；self/active 先持久化再 wakeMain；睡眠完全停止；损坏 → 安全默认 + 备份"]
+    st_chat["conversation-engine.json · chat-policy-state-*.json<br/>引擎：idle ／ active ／ waiting ／ followup_due ／ closed；anchorAt / activeLeaseUntil / pendingFollowUp / queue / seenEventIds<br/>群运行态（按 QQ／微信／手机 分文件）：在线待批 / 冷却 / 每日计数 / 主动 pending / firedIds<br/>原子写；损坏改名留证回退空状态；评估静默优先；同 eventId 幂等、重启不重复不漏"]
+    st_policy["chat-policies.json · 逐群策略（按角色隔离）<br/>每群 mode ∈ {called ／ online}（默认 called）· aliases/codewords（主人设，角色不能改）<br/>online{windowMs 45s, afterMessages 10, cooldownMs, dailyMax} · proactive{enabled:false, windows[], dailyMax, cooldownMs} 默认关<br/>唯一写：chat-policy-runtime；越界/重叠/空规则/未知字段拒绝；写前备份 backups/chat-policies/"]
+    st_prompt["prompt-injection.json · work-ledger.json<br/>按日账本 daily-manual / session-opening / turn / on-demand（day / hash / sessionId / deliveredAt）<br/>轻量台账 checkpoint：20 条 · 单条 200 字 · 注入 ≤600 字；done 不注入；按角色/会话隔离<br/>跨日 / 重启 / 压缩保留；不是第二套记忆；备份 + 原子写；注入只给对应面/会话"]
+    st_dsh["DSH-sessions · 会话 + compaction-basic + 工具输出裁剪<br/>常驻面单会话持续（main / qq / wechat / bili / paint）；工作一任务一会话<br/>提前压缩：thresholdRatio 0.62 · headroomTokens 32768 · retainRatio 0.12 · maxTokens 8192 · auto true<br/>不再固定 30/35 万强制交接；只有手动 / 代际 / 角色切换 / 会话损坏 / 压缩失败才换新会话并带精简交接"]
+    st_queue["mainWakeQueue · 耐久队列 / 收件箱<br/>state.mainWakeQueue：上限 50，同 reason+detail 60s 合并；醒来 replayMainWakeQueue ≤8 条逐条重放<br/>console-inbox · mailbox · inbox/commands · 微信 unread/outbox · 手机房间公开消息<br/>睡眠只入队不丢；醒后恢复；rhythm 与旧退役理由不堆积；忙/又睡放回队首"]
+    st_mem["memory-v2 / inner-state / 角色卡 / 技巧（角色目录）<br/>短时 / 长时 / 关键 / 归档 + 数字生命卡；写入口 memory-write-service（统一旁路读/写）<br/>inner / outer / vacuum 判定只在 memory-policy；聊天、记忆、内心正文不整删；真空读侧过滤不改旧正文<br/>内心 inner-state 数值只由角色自己用 home_inner_state 更新（桌宠/页面只读派生）"]
+    st_typing["wechat.send.typingDraft · 微信草稿占位（默认关）<br/>enabled:false（默认，只认真布尔 true）· 仅首条纯文字无引用 · holdMs 复用首条延迟、不叠加<br/>placed → 逐字回读守护 holdMs → submitted 一次回车；改字/切窗/切会话/已有草稿 → interrupted 零回车、不回落普通发送<br/>R30 真机：4 次 placed→submitted ok；主号窗口未显示“对方正在输入…”，主人判定微信侧限制、保留设计；默认关"]
+  end
+  %% ── 控制面 → 运行层（主人受权；角色不能越权）
+  %% ── 运行层内部：总闸 / 节律 / 聊天 / 记忆 / 工具 / 提示词
+  %% ── 总闸 → 六个面：sleeping 冻结新回合/发送/新动作；醒来同会话续接
+  %% ── 节律仅主循环
+  %% ── 路由 → 六个面：唤醒 / 派单 / 同会话续接
+  %% ── 工具可见面 → 六个面（profile 同源；服务端守卫保留）
+  %% ── 提示词按面按日 → 六个面
+  %% ── 记忆读者关系
+  %% ── 统一聊天引擎 与 QQ / 微信 / 手机（等待 / 补发 / 静默 / 节奏共用）
+  %% ── 事件源（event-catalog.js）→ 目标消费者（注册表 target / 状态 / 策略派生）
+  %% ── 运行层 / 会话 → 状态（唯一写者 + 写前备份 + 原子写）
+  %% ── 外部通道 → 桥接（入站）与出站守卫
+  ctl_auth -->|主人受权：立刻唤醒 / 闹铃管理（/api/life；角色不能自己醒、不能强制入睡）| rt_life
+  ctl_auth -->|主人受权：逐群策略 / 发送节奏 / 草稿开关（/api/chat-policies 等）| rt_chat
+  ctl_auth -->|主人受权：记忆审批（电脑 + 手机；只元数据，点名条目或限定文本）| rt_mem
+  ctl_desktop -->|控制台输入 / 主人请求 / 审批 / 桌宠电脑任务 → console-inbox 或 wait 事件| rt_router
+  ctl_phone -->|手机私聊 / 手机群 / 手机房间生命与群设置 → console（内围，睡眠只排队）| rt_router
+  ctl_auth -->|主人控制面显式动作（CUA 租约、子系统开关）受授权| rt_tools
+  rt_life -->|life 是唯一睡眠真源：isSleeping / wakeNow → wakeMain（同会话）| rt_router
+  rt_life -->|lifeState 输入；sleeping → 节律停止、不唤醒| rt_rhythm
+  rt_rhythm -->|仅 self/active 到点 → wakeMain(rhythm-self ／ rhythm-active) + 节律包| rt_router
+  rt_life -->|睡眠总闸：聊天等待挂起/只排队；醒来按原状态继续| rt_chat
+  rt_router -->|聊天入站 / 定向事件 / 补发定时 / 静默到期 → chatRuntime| rt_chat
+  rt_chat -->|补发提醒 / 定向事件 / 静默到期 → 唤醒或 cancelTurn（同一会话、零模型收尾）| rt_router
+  rt_router -->|读/写前查策略：canRead / recordVisibleTo / 审核授权拒绝| rt_mem
+  rt_router -->|工具调用前：life 守卫（睡眠冻结）+ 可见性 / 能力守卫| rt_tools
+  rt_mem -->|待审批/一次性授权快照（只元数据；审批动作仅主人；24h 单次绑定 requesterKey）| ctl_auth
+  rt_life -->|睡眠/醒来相关内围记录归属（不绕过记忆策略）| rt_mem
+  rt_prompt -->|按面按日注入 / 精简开场 / 失败安全兜底| rt_router
+  rt_chat -->|统一节奏（pacing）与草稿占位开关 → 发送链| rt_tools
+  rt_life -->|总闸：sleeping → 冻结（新回合/对外发送/新动作/派单）；醒来同会话续接| s_main
+  rt_life -->|总闸：sleeping → 冻结（新回合/对外发送/新动作/派单）；醒来同会话续接| s_qq
+  rt_life -->|总闸：sleeping → 冻结（新回合/对外发送/新动作/派单）；醒来同会话续接| s_wechat
+  rt_life -->|总闸：sleeping → 冻结（新回合/对外发送/新动作/派单）；醒来同会话续接| s_bili
+  rt_life -->|总闸：sleeping → 冻结（新回合/对外发送/新动作/派单）；醒来同会话续接| s_work
+  rt_life -->|总闸：sleeping → 冻结（新回合/对外发送/新动作/派单）；醒来同会话续接| s_paint
+  rt_rhythm -->|仅主循环：自驱心跳（self 30min / active 5–10min）经 wait 返回 rhythm 帧或同会话 tick prompt| s_main
+  rt_router -->|事件路由与调度：wakeMain / wait 事件帧 / 派单 → 主循环| s_main
+  rt_router -->|事件路由与调度：wakeMain / wait 事件帧 / 派单 → QQ| s_qq
+  rt_router -->|事件路由与调度：wakeMain / wait 事件帧 / 派单 → 微信| s_wechat
+  rt_router -->|事件路由与调度：wakeMain / wait 事件帧 / 派单 → B站| s_bili
+  rt_router -->|事件路由与调度：wakeMain / wait 事件帧 / 派单 → 工作| s_work
+  rt_router -->|事件路由与调度：wakeMain / wait 事件帧 / 派单 → 画画| s_paint
+  rt_router -->|R30 修复：旧自动 safe steer / 2h 软提醒退场；wait 与真实活动刷新进展时钟| s_main
+  rt_tools -->|可见工具面（按 profile=main × 能力开关；注册期/守卫同源）| s_main
+  rt_tools -->|可见工具面（按 profile=qq × 能力开关；注册期/守卫同源）| s_qq
+  rt_tools -->|可见工具面（按 profile=wechat × 能力开关；注册期/守卫同源）| s_wechat
+  rt_tools -->|可见工具面（按 profile=bili × 能力开关；注册期/守卫同源）| s_bili
+  rt_tools -->|可见工具面（按 profile=work/work-safe/work-danger × 能力开关；注册期/守卫同源）| s_work
+  rt_tools -->|可见工具面（按 profile=paint × 能力开关；注册期/守卫同源）| s_paint
+  rt_prompt -->|按日四层注入 + 永不省边界（main）；上下文策略 persistent-single-session| s_main
+  rt_prompt -->|按日四层注入 + 永不省边界（qq）；上下文策略 persistent-single-session| s_qq
+  rt_prompt -->|按日四层注入 + 永不省边界（wechat）；上下文策略 persistent-single-session| s_wechat
+  rt_prompt -->|按日四层注入 + 永不省边界（bili）；上下文策略 persistent-single-session| s_bili
+  rt_prompt -->|按日四层注入 + 永不省边界（work）；上下文策略 one-session-per-task| s_work
+  rt_prompt -->|按日四层注入 + 永不省边界（paint）；上下文策略 persistent-single-session| s_paint
+  rt_mem -->|读者 main：默认内围 + 规则；全部非真空可按需直查| s_main
+  rt_mem -->|读者 qq-private / qq-group：只本会话公开 + outer.public 按需；跨会话 approved-once；群 never| s_qq
+  rt_mem -->|读者 wechat-private / wechat-group：同 QQ 边界；绑定 wxs 会话令牌防冒充| s_wechat
+  rt_mem -->|读者 work：只读自己 surface 的 outer.work-progress + outer.public| s_work
+  rt_mem -->|读者 bili：只读自己 surface 的 outer.work-progress + outer.public| s_bili
+  rt_mem -->|读者 paint：只读自己 surface 的 outer.work-progress + outer.public| s_paint
+  rt_chat -->|QQ：qq_wait_for_messages 扩展现有入口；补发提醒 ≤2；5 分钟静默取消同会话回合| s_qq
+  rt_chat -->|微信：wx_wait_for_messages；补发/定向经防抖后复用同一 sessionId；看门狗不 retire 健康会话| s_wechat
+  rt_chat -->|手机房间：角色回复逐条 pacing + “对方正在输入…”（仅自家 PWA；QQ 不做）| ctl_phone
+  ev_owner -->|owner 组（6 项）→ main：清醒 wake=5/6；睡眠 wake=0、queue=6、observe=0、drop=0| s_main
+  ev_owner -->|内围写入归属：手机私聊/手机群 = inner.mobile-room；控制台/主人话语归属照策略| rt_mem
+  ev_command -->|command 组（1 项）→ main：清醒 wake=1/1；睡眠 wake=0、queue=1、observe=0、drop=0| s_main
+  ev_approval -->|approval 组（2 项）→ main：清醒 wake=2/2；睡眠 wake=0、queue=2、observe=0、drop=0| s_main
+  ev_mailbox -->|mailbox 组（3 项）→ main：清醒 wake=2/3；睡眠 wake=0、queue=2、observe=0、drop=0| s_main
+  ev_self -->|self 组（2 项）→ main：清醒 wake=1/2；睡眠 wake=0、queue=1、observe=0、drop=0| s_main
+  ev_rhythm -->|rhythm 组（3 项）→ main：清醒 wake=2/3；睡眠 wake=0、queue=0、observe=1、drop=2| s_main
+  ev_rhythm -->|self/active 到点；state 只观察零模型；睡眠时一律不唤醒| rt_rhythm
+  ev_alarm -->|alarm 组（2 项）→ main：清醒 wake=2/2；睡眠 wake=2、queue=0、observe=0、drop=0| s_main
+  ev_alarm -->|睡眠仅两类 wake：owner.wake-now（主人立刻唤醒）/ alarm.due（ta 的闹铃；多闹铃、错过补醒一次）| rt_life
+  ev_system -->|system 组（4 项）→ main：清醒 wake=3/4；睡眠 wake=0、queue=2、observe=1、drop=1| s_main
+  ev_conversation -->|conversation 组（7 项）→ chat.qq：清醒 wake=5/7；睡眠 wake=0、queue=3、observe=0、drop=4| s_qq
+  ev_conversation -->|conversation 组（7 项）→ chat.wechat：清醒 wake=5/7；睡眠 wake=0、queue=3、observe=0、drop=4| s_wechat
+  ev_conversation -->|入站 / 补发到点 / 静默到期 → 统一引擎评估（silence-expired 零模型，不投模型）| rt_chat
+  ev_subsystem -->|subsystem 组（4 项）→ bili：清醒 wake=4/4；睡眠 wake=0、queue=4、observe=0、drop=0| s_bili
+  ev_subsystem -->|subsystem 组（4 项）→ work：清醒 wake=4/4；睡眠 wake=0、queue=4、observe=0、drop=0| s_work
+  ev_subsystem -->|subsystem 组（4 项）→ paint：清醒 wake=4/4；睡眠 wake=0、queue=4、observe=0、drop=0| s_paint
+  ev_memory -->|memory 组（1 项）→ main：全部 merge/retire：不唤醒，仅登记（目标策略 none/drop）| s_main
+  ev_legacy -->|legacy 组（11 项）→ chat.qq：全部 merge/retire：不唤醒，仅登记（目标策略 none/drop）| s_qq
+  ev_legacy -->|legacy 组（11 项）→ main：全部 merge/retire：不唤醒，仅登记（目标策略 none/drop）| s_main
+  rt_life -->|唯一写：写前备份 backups/life/ → 临时文件 → rename；审计 life-*| st_life
+  rt_rhythm -->|先持久化 changedState 再 wakeMain；损坏读回安全默认并备份原文| st_rhythm
+  rt_chat -->|引擎 evaluate 落盘（closed/lease/补发/队列/幂等）；静默到期回调适配器| st_chat
+  rt_chat -->|群策略只读（角色不能改）；chat-policy-runtime 唯一写、写前备份| st_policy
+  rt_router -->|睡眠时 wakeMain/deliverPendingWake → mainWakeQueue；醒来 replay ≤8 条逐条| st_queue
+  rt_prompt -->|按日账本原子写（锁 + 备份）；checkpoint 台账备份 + 原子写| st_prompt
+  rt_prompt -->|DSH compaction-basic 提前压缩 + 工具输出裁剪 + 会话代际/指纹/handoff 策略| st_dsh
+  rt_mem -->|策略只判定可见性/读写权限；写入仍走 memory-write-service（不直接改盘）| st_mem
+  rt_chat -->|wechat 发送链仅在 enabled=true 且首条纯文字时携带 typingDraft；helper 状态机不改产品 data| st_typing
+  w_qq -->|QQ 入站 → 桥接 qq runtime / 引擎锚点；出站只走 qq_* 工具（节奏、限频、幂等）| rt_chat
+  w_wx -->|微信入站 → 轮询小助手 / 引擎锚点；出站只走 wx_* 工具（白名单、节奏、草稿开关）| rt_chat
+  w_mobile -->|手机网关（仅配对主人设备）→ 主循环 console / 手机群策略候选| rt_router
+  w_adapters -->|B站 / 工作 / 画画适配事件 → 调度器 / reconcile（唤醒后按各面策略派单）| rt_router
+  %% ── 样式（只影响阅读，不影响语义）
+  classDef life fill:#fef2f2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d;
+  classDef rhythm fill:#fffbeb,stroke:#d97706,color:#78350f;
+  classDef chat fill:#ecfeff,stroke:#0891b2,color:#164e63;
+  classDef memory fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95;
+  classDef tool fill:#eff6ff,stroke:#2563eb,color:#1e3a8a;
+  classDef prompt fill:#f0fdfa,stroke:#0d9488,color:#134e4a;
+  classDef owner fill:#eef2ff,stroke:#4f46e5,color:#312e81;
+  classDef retired fill:#f1f5f9,stroke:#94a3b8,color:#475569,stroke-dasharray:5 4;
+  class rt_life,st_life life;
+  class rt_rhythm,ev_rhythm,st_rhythm rhythm;
+  class rt_chat,ev_conversation,st_chat,st_policy,w_wx chat;
+  class rt_mem,ev_memory,st_mem memory;
+  class rt_tools,ev_subsystem,w_qq,w_adapters tool;
+  class rt_prompt,st_prompt prompt;
+  class ctl_desktop,ctl_phone,w_mobile owner;
+  class ev_legacy,st_typing retired;

@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "note": "P73-S1 配置归一夹具：input 喂给 normalizeWechatConfig。expectDefaults=true 时结果必须与 DEFAULT_WECHAT_CONFIG 深相等；expectSubset 用深子集比较（期望里的数组要完全相等）；所有用例都检查输出形状与默认值相同（未知键被丢弃）。",
+  "cases": [
+    {
+      "id": "null-input-defaults",
+      "input": null,
+      "expectDefaults": true
+    },
+    {
+      "id": "empty-object-defaults",
+      "input": {},
+      "expectDefaults": true
+    },
+    {
+      "id": "dirty-lists-and-names",
+      "input": {
+        "admin": [" wxid_owner ", "wxid_owner", "", 123, "bad:colon", null, "wxid_second@chatroom"],
+        "allow": {
+          "private": "wxid_friend, wxid_friend，wxid_two; bad:id",
+          "groups": ["10001@chatroom", "10001@chatroom", "https://x"]
+        },
+        "deny": { "users": [" wxid_bad ", "wxid bad", 42] },
+        "group": {
+          "names": " 小助手 , @阿助\n小 助 手",
+          "aliases": ["@阿助", "小助理", ""]
+        }
+      },
+      "expectSubset": {
+        "admin": ["wxid_owner", "123", "wxid_second@chatroom"],
+        "allow": { "private": ["wxid_friend", "wxid_two"], "groups": ["10001@chatroom"] },
+        "deny": { "users": ["wxid_bad", "42"] },
+        "group": { "names": ["小助手", "阿助"], "aliases": ["阿助", "小助理"] }
+      }
+    },
+    {
+      "id": "dirty-types-fallback-and-out-of-range-clamp",
+      "input": {
+        "group": { "freeChat": { "enabled": "yes", "chance": 9, "cooldownSec": -5, "maxRepliesPerMinute": 0 } },
+        "send": {
+          "backgroundFirst": 0,
+          "splitReplies": "false",
+          "maxBubbles": 0,
+          "maxCharsPerBubble": 99999,
+          "minIntervalMs": -100,
+          "maxIntervalMs": 999999,
+          "perChatPerMinute": 0,
+          "globalPerMinute": 99999,
+          "outbox": { "maxAttempts": 99, "retryBaseMs": 1, "maxAgeMs": 99999999999 }
+        },
+        "helper": {
+          "autoStart": null,
+          "pythonPath": "   ",
+          "startTimeoutMs": 1,
+          "healthIntervalMs": 1,
+          "healthTimeoutMs": 1,
+          "restartBackoffMs": 1,
+          "maxRestarts": 99
+        },
+        "moments": {
+          "read": 0,
+          "manualLike": "true",
+          "manualComment": null,
+          "manualPublish": 1,
+          "publish": { "enabled": "false" },
+          "autoLike": { "enabled": "yes", "maxPerDay": 999 },
+          "autoComment": { "enabled": 1, "maxPerDay": -3 },
+          "autoPublish": { "enabled": true, "maxPerDay": 1.6 }
+        },
+        "voice": {
+          "asr": { "enabled": "1", "provider": " dashscope ", "model": 5, "keyRef": "  " },
+          "tts": { "enabled": null, "provider": "", "model": " cosyvoice-v2 ", "voice": 7, "keyRef": "DASHSCOPE_API_KEY" }
+        },
+        "stickers": { "semantic": "true", "autoCollect": 0 }
+      },
+      "expectSubset": {
+        "group": { "freeChat": { "enabled": false, "chance": 1, "cooldownSec": 0, "maxRepliesPerMinute": 1 } },
+        "send": {
+          "backgroundFirst": true,
+          "splitReplies": true,
+          "maxBubbles": 1,
+          "maxCharsPerBubble": 2000,
+          "minIntervalMs": 0,
+          "maxIntervalMs": 60000,
+          "perChatPerMinute": 1,
+          "globalPerMinute": 1000,
+          "outbox": { "maxAttempts": 10, "retryBaseMs": 100, "maxAgeMs": 86400000 }
+        },
+        "helper": {
+          "autoStart": true,
+          "pythonPath": "python",
+          "startTimeoutMs": 1000,
+          "healthIntervalMs": 1000,
+          "healthTimeoutMs": 100,
+          "restartBackoffMs": 500,
+          "maxRestarts": 20
+        },
+        "moments": {
+          "read": true,
+          "manualLike": true,
+          "manualComment": true,
+          "manualPublish": false,
+          "publish": { "enabled": false },
+          "autoLike": { "enabled": false, "maxPerDay": 100 },
+          "autoComment": { "enabled": false, "maxPerDay": 0 },
+          "autoPublish": { "enabled": true, "maxPerDay": 2 }
+        },
+        "voice": {
+          "asr": { "enabled": false, "provider": "dashscope", "model": "", "keyRef": "" },
+          "tts": { "enabled": false, "provider": "", "model": "cosyvoice-v2", "voice": "", "keyRef": "DASHSCOPE_API_KEY" }
+        },
+        "stickers": { "semantic": true, "autoCollect": false }
+      }
+    },
+    {
+      "id": "numeric-strings-and-interval-order",
+      "input": {
+        "group": { "freeChat": { "chance": "0.5", "cooldownSec": "12", "maxRepliesPerMinute": "25" } },
+        "send": {
+          "maxBubbles": "6",
+          "maxCharsPerBubble": "120",
+          "minIntervalMs": "1500",
+          "maxIntervalMs": "1000",
+          "perChatPerMinute": "8",
+          "globalPerMinute": "30",
+          "outbox": { "maxAttempts": "4", "retryBaseMs": "2500", "maxAgeMs": "1000" }
+        },
+        "helper": { "startTimeoutMs": "20000", "maxRestarts": "0" },
+        "moments": { "autoLike": { "maxPerDay": "5" } }
+      },
+      "expectSubset": {
+        "group": { "freeChat": { "chance": 0.5, "cooldownSec": 12, "maxRepliesPerMinute": 25 } },
+        "send": {
+          "maxBubbles": 6,
+          "maxCharsPerBubble": 120,
+          "minIntervalMs": 1500,
+          "maxIntervalMs": 1500,
+          "perChatPerMinute": 8,
+          "globalPerMinute": 30,
+          "outbox": { "maxAttempts": 4, "retryBaseMs": 2500, "maxAgeMs": 1000 }
+        },
+        "helper": { "startTimeoutMs": 20000, "maxRestarts": 0 },
+        "moments": { "autoLike": { "maxPerDay": 5 } }
+      }
+    },
+    {
+      "id": "unknown-keys-dropped",
+      "input": {
+        "admin": ["wxid_owner"],
+        "unknownTop": 1,
+        "send": { "maxBubbles": 3, "legacyFlag": true },
+        "helper": { "autoStart": false, "mystery": "x" }
+      },
+      "expectSubset": {
+        "admin": ["wxid_owner"],
+        "send": { "maxBubbles": 3 },
+        "helper": { "autoStart": false }
+      }
+    }
+  ]
+}

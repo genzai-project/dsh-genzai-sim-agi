@@ -1,0 +1,25 @@
+GENZAI 安装 / 排障反馈模板
+================================
+
+1. 你做到哪一步了？
+   [ ] 解压项目
+   [ ] 双击 install.bat
+   [ ] 重启 DSH
+   [ ] 侧栏能看到 GENZAI
+   [ ] 能看到 QQ / B站 页面
+   [ ] 已经能收发 QQ 消息
+
+2. 具体现象（越具体越好）：
+   - 哪一页、哪个按钮：
+   - 屏幕上出现的原文：
+   - 是必现还是偶尔：
+
+3. 环境：
+   - Windows 版本：
+   - Node 版本（node -v）：
+   - DSH 版本：
+   - SnowLuma 是否已安装并登录：
+
+4. 附上 dist\installer\诊断报告.txt（check.bat 会生成）。
+
+注意：不要把 config.json、state\ 目录、QQ 令牌、SnowLuma token 发出来。

@@ -1,0 +1,397 @@
+{
+  "note": "P60-R13 C8：由旧 16f-text.js + 同一份 capability-text.json 生成；旧实现已删除，本文件是行为快照。",
+  "fixture": "scripts/fixtures/capability-text.json",
+  "facts": {
+    "cards": [
+      {
+        "title": "Ollama 服务",
+        "value": "运行中",
+        "sub": "v0.5.7 · C:\\Users\\demo\\.ollama\\models",
+        "tone": "ok",
+        "action": ""
+      },
+      {
+        "title": "已装模型",
+        "value": "2 个",
+        "sub": "7.6B · 3.1B",
+        "tone": "ok",
+        "action": ""
+      },
+      {
+        "title": "已加载",
+        "value": "qwen2.5:7b-instruct",
+        "sub": "显存 4.7 GB；同时只跑 1 个",
+        "tone": "ok",
+        "action": ""
+      },
+      {
+        "title": "今日调用",
+        "value": "42 次",
+        "sub": "失败 2 · 平均 2.2s",
+        "tone": "warn",
+        "action": ""
+      }
+    ],
+    "settings": [
+      {
+        "label": "允许角色调用本地模型",
+        "hint": "总开关；关掉后角色不再能调用本地文字能力（五子系统共用这一个开关）",
+        "kind": "switch",
+        "checked": true
+      },
+      {
+        "label": "自动拉起 Ollama",
+        "hint": "需要时自动运行 ollama serve；不在插件加载时启动",
+        "kind": "switch",
+        "checked": true
+      },
+      {
+        "label": "Ollama 地址",
+        "hint": "只允许本机回环，不能填外网/局域网",
+        "kind": "text",
+        "value": "http://127.0.0.1:11434"
+      },
+      {
+        "label": "ollama.exe 路径",
+        "hint": "留空自动找；找不到时填绝对路径",
+        "kind": "filePath",
+        "browseTitle": "选择 ollama.exe"
+      },
+      {
+        "label": "模型目录",
+        "hint": "留空跟随 OLLAMA_MODELS；改完要重启 Ollama 才生效",
+        "kind": "dirPath",
+        "browseTitle": "选择模型目录"
+      },
+      {
+        "label": "主循环超时（秒）",
+        "hint": "默认 120 秒",
+        "kind": "number",
+        "value": 120,
+        "min": 30,
+        "max": 300
+      },
+      {
+        "label": "其他系统超时（秒）",
+        "hint": "默认 45 秒；超时会回退云端或报错",
+        "kind": "number",
+        "value": 45,
+        "min": 10,
+        "max": 120
+      },
+      {
+        "label": "排队超时（秒）",
+        "hint": "默认 60 秒；等太久直接返回「忙」",
+        "kind": "number",
+        "value": 60,
+        "min": 5,
+        "max": 120
+      },
+      {
+        "label": "本地失败回退云端",
+        "hint": "只对后台轻量任务生效；角色工具失败只报错，不偷偷云端",
+        "kind": "switch",
+        "checked": true
+      }
+    ],
+    "models": [
+      {
+        "id": "qwen2.5:7b-instruct",
+        "text": "qwen2.5:7b-instruct 4.7 GB · 7.6B · Q4_K_M · qwen2 · 已加载 默认 测试",
+        "buttons": [
+          {
+            "label": "测试",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "id": "qwen2.5:3b-instruct",
+        "text": "qwen2.5:3b-instruct 1.9 GB · 3.1B · Q4_K_M · qwen2 测试 设为默认",
+        "buttons": [
+          {
+            "label": "测试",
+            "disabled": false
+          },
+          {
+            "label": "设为默认",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "id": "memoryTitle",
+        "text": "记忆标题 给一段对话起 4~12 个字标题 云端默认 本地默认（qwen2.5:7b-instruct） qwen2.5:7b-instruct qwen2.5:3b-instruct",
+        "value": "local",
+        "options": [
+          "云端默认",
+          "本地默认（qwen2.5:7b-instruct）",
+          "qwen2.5:7b-instruct",
+          "qwen2.5:3b-instruct"
+        ]
+      },
+      {
+        "id": "characterCard",
+        "text": "角色卡总结 按真实经历补角色卡字段，输出 JSON 云端默认 本地默认（qwen2.5:7b-instruct） qwen2.5:7b-instruct qwen2.5:3b-instruct",
+        "value": "",
+        "options": [
+          "云端默认",
+          "本地默认（qwen2.5:7b-instruct）",
+          "qwen2.5:7b-instruct",
+          "qwen2.5:3b-instruct"
+        ]
+      },
+      {
+        "id": "cardExtract",
+        "text": "旧卡提取 从旧人格卡提取字段，输出 JSON 云端默认 本地默认（qwen2.5:7b-instruct） qwen2.5:7b-instruct qwen2.5:3b-instruct",
+        "value": "local",
+        "options": [
+          "云端默认",
+          "本地默认（qwen2.5:7b-instruct）",
+          "qwen2.5:7b-instruct",
+          "qwen2.5:3b-instruct"
+        ]
+      },
+      {
+        "id": "personaSplit",
+        "text": "人格拆分 把旧设定拆成四层人格，输出 JSON 云端默认 本地默认（qwen2.5:7b-instruct） qwen2.5:7b-instruct qwen2.5:3b-instruct",
+        "value": "",
+        "options": [
+          "云端默认",
+          "本地默认（qwen2.5:7b-instruct）",
+          "qwen2.5:7b-instruct",
+          "qwen2.5:3b-instruct"
+        ]
+      },
+      {
+        "id": "petChat",
+        "text": "桌宠闲聊 桌宠气泡对话；默认仍走云端 云端默认 本地默认（qwen2.5:7b-instruct） qwen2.5:7b-instruct qwen2.5:3b-instruct",
+        "value": "",
+        "options": [
+          "云端默认",
+          "本地默认（qwen2.5:7b-instruct）",
+          "qwen2.5:7b-instruct",
+          "qwen2.5:3b-instruct"
+        ]
+      }
+    ],
+    "roles": [
+      {
+        "id": "main",
+        "text": "主循环 优先 · 不限频 可调用 优先",
+        "checked": true,
+        "rate": null,
+        "badge": "优先"
+      },
+      {
+        "id": "work",
+        "text": "工作 第 2 顺位 可调用 每分钟 次（0=不限）",
+        "checked": true,
+        "rate": 10,
+        "badge": ""
+      },
+      {
+        "id": "qq",
+        "text": "QQ 第 3 顺位 可调用 每分钟 次（0=不限）",
+        "checked": false,
+        "rate": 0,
+        "badge": ""
+      },
+      {
+        "id": "bili",
+        "text": "B站 第 4 顺位 可调用 每分钟 次（0=不限）",
+        "checked": true,
+        "rate": 5,
+        "badge": ""
+      }
+    ],
+    "browses": [
+      {
+        "mode": "file",
+        "title": "选择 ollama.exe"
+      },
+      {
+        "mode": "dir",
+        "title": "选择模型目录"
+      }
+    ]
+  },
+  "actions": {
+    "start": {
+      "action": "启动服务",
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/local-text",
+          "body": {
+            "action": "start-service"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/local-text"
+        }
+      ],
+      "toast": [
+        "✓ Ollama 已启动"
+      ]
+    },
+    "test": {
+      "calls": [
+        [
+          {
+            "method": "POST",
+            "path": "/local-text",
+            "body": {
+              "action": "test",
+              "model": "qwen2.5:7b-instruct"
+            }
+          }
+        ],
+        [
+          {
+            "method": "POST",
+            "path": "/local-text",
+            "body": {
+              "action": "test",
+              "model": "qwen2.5:3b-instruct"
+            }
+          }
+        ]
+      ],
+      "toast": [
+        "✓ qwen2.5:7b-instruct 返回正常（1234ms）",
+        "✓ qwen2.5:3b-instruct 返回正常（1234ms）"
+      ],
+      "notice": "最近测试：qwen2.5:3b-instruct · 1234ms · pong"
+    },
+    "setDefault": {
+      "calls": [],
+      "models": [
+        {
+          "id": "qwen2.5:7b-instruct",
+          "text": "qwen2.5:7b-instruct 4.7 GB · 7.6B · Q4_K_M · qwen2 · 已加载 测试 设为默认",
+          "buttons": [
+            {
+              "label": "测试",
+              "disabled": false
+            },
+            {
+              "label": "设为默认",
+              "disabled": false
+            }
+          ]
+        },
+        {
+          "id": "qwen2.5:3b-instruct",
+          "text": "qwen2.5:3b-instruct 1.9 GB · 3.1B · Q4_K_M · qwen2 默认 测试",
+          "buttons": [
+            {
+              "label": "测试",
+              "disabled": false
+            }
+          ]
+        }
+      ],
+      "saveEnabled": true
+    },
+    "sync": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/local-text",
+          "body": {
+            "action": "sync"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/local-text"
+        }
+      ],
+      "toast": [
+        "✓ 已写入 DSH；需要完全重启 DSH 才生效"
+      ]
+    },
+    "refresh": [
+      [
+        {
+          "method": "GET",
+          "path": "/local-text"
+        }
+      ],
+      [
+        {
+          "method": "GET",
+          "path": "/local-text"
+        }
+      ]
+    ],
+    "settings": {
+      "calls": [
+        {
+          "method": "POST",
+          "path": "/local-text",
+          "body": {
+            "action": "settings",
+            "settings": {
+              "toolEnabled": true,
+              "autoStartService": true,
+              "baseUrl": "http://127.0.0.1:11434",
+              "ollamaExe": "C:\\Users\\demo\\AppData\\Local\\Programs\\Ollama\\ollama.exe",
+              "modelsDir": "",
+              "timeoutMs": 180000,
+              "lowTimeoutMs": 45000,
+              "queueWaitMs": 60000,
+              "fallbackToCloud": true,
+              "defaultModel": "qwen2.5:3b-instruct",
+              "tasks": {
+                "memoryTitle": "local",
+                "characterCard": "",
+                "cardExtract": "local",
+                "personaSplit": "",
+                "petChat": ""
+              },
+              "roles": {
+                "main": true,
+                "work": true,
+                "qq": false,
+                "bili": true
+              },
+              "limits": {
+                "main": 0,
+                "work": 10,
+                "qq": 0,
+                "bili": 5
+              }
+            },
+            "baseStamp": {
+              "config": "2026-12-09T13:00:00.000Z"
+            }
+          }
+        }
+      ],
+      "toast": [
+        "✓ 已保存；新任务下一次调用生效"
+      ]
+    }
+  },
+  "error": {
+    "errorText": "读不到本地文字状态",
+    "hint": "可能原因：Ollama 没启动，或模型还没安装。先点「重试」；仍失败就去参数里打开「自动拉起 Ollama」，或运行 ollama pull qwen2.5:7b-instruct。",
+    "retry": "重试"
+  },
+  "postError": {
+    "toast": [
+      "✗ 模型没跑起来"
+    ]
+  },
+  "conflict": {
+    "toast": [
+      "✗ 配置已被别处修改（qq / unified）；点「重新读取」拿到最新配置后再改"
+    ],
+    "code": "CONFIG_STALE"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "code": "WECHAT_HELPER_NOT_RUNNING",
+  "error": "微信小助手未启动或无法连接",
+  "hint": "在微信页启动小助手，或检查 wechat.helper.autoStart 与 pythonPath"
+}

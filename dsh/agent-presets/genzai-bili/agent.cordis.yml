@@ -1,0 +1,58 @@
+# genzai-bili：B站子系统专用 preset。
+# 不再挂 fs/pwsh；B站 只能走 mcp__genzai__bili_cli，不能发 QQ。
+# P18-R4：预设只留身份；硬边界在注入层 bili-boundary + 所有系统共用的 hard-boundary。
+- id: persona
+  name: '@deepseek-ai/dsh-persona'
+  config:
+    suffix: 我这一面在 B站，不在 QQ，也不在本地 shell。
+    prefix: |-
+      【身份】
+      我是这个角色在 B站 的那一面；我不在 QQ，也不在本地 shell。我看视频/评论/发动态/回私信；我的其他面是同一个我的不同入口，不是外人。由 {{model}} 驱动。
+- id: tool-ask-user
+  name: '@deepseek-ai/dsh-tool-ask-user'
+- id: tool-todo
+  name: '@deepseek-ai/dsh-tool-todo'
+  config:
+    allowParallelInProgress: true
+- id: mcp-genzai
+  name: '@deepseek-ai/dsh-mcp-client'
+  config:
+    serverName: genzai
+    transport: stdio
+    env:
+      ELECTRON_RUN_AS_NODE: '1'
+      GENZAI_TOOL_SCOPE: bili
+      DSH_HOME: !!js (process.env.DSH_HOME || '')
+    command: !!js process.execPath
+    args:
+      - !!js (() => { const fs = process.getBuiltinModule('node:fs'); const path = process.getBuiltinModule('node:path'); const real = fs.realpathSync(path.join(process.env.DSH_HOME || path.join(process.env.USERPROFILE, '.dsh'), 'plugins', 'dsh-genzai-sim-agi')); return path.join(real, '..', '..', 'src', 'mcp-snowluma-safe.js'); })()
+    toolCallTimeoutMs: 725000
+- id: genzai-tool-restrict
+  name: dsh-genzai-sim-agi/genzai-tool-restrict.mjs
+  config:
+    profile: bili
+- id: compaction
+  name: cordis:group
+  group: true
+  isolate:
+    compaction: true
+    toolResultPruner: true
+  config:
+    - id: compaction-basic
+      name: '@deepseek-ai/dsh-compaction-basic'
+      config:
+        thresholdRatio: 0.62
+        headroomTokens: 32768
+        retainRatio: 0.12
+        maxTokens: 8192
+        compactionRetries: 1
+        maxOverflowRetries: 1
+        auto: true
+    - id: command-compact
+      name: '@deepseek-ai/dsh-command-compact'
+    - id: tool-result-pruner
+      name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+      config:
+        thresholdChars: 50000
+        headChars: 45000
+        tailChars: 2000

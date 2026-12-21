@@ -1,0 +1,52 @@
+/* P68 桌宠窗口共用设计 token —— **唯一来源**（bubble.html / menu.html 都 <link> 它）。
+ *
+ * 为什么单独一份：S1 的气泡、S3 的右键菜单/设置面板、以后别的透明小窗要同一套
+ * 奶白 + 鲸蓝取值。以前 token 写在 bubble.css 的 :root 里，菜单只能自己再抄一套深色；
+ * 现在颜色/圆角/语义色只在这里定义，其它 CSS 只许 var(--gz-*)。
+ *
+ * 取值（P68 主人拍板）：鲸蓝 #5B8FB9 / 深蓝 #2C4A63 / 奶白 #FBFDFF / 描边 #C9DCEB /
+ * 圆角 14 / 柔和投影。正文 ≥7:1、次要 ≥4.5:1、图标 ≥3:1 —— 实测值见 _work/P68/R6.md。
+ *
+ * 深色系统下**窗口仍是白底**（跟气泡一致），只把投影加深一档，避免白底浮在暗桌面上发灰。
+ * 透明窗硬约束（S1/R1）：box-shadow/filter 超出窗口会被系统裁成方形灰边——各窗自己
+ * 负责留够内边距（气泡 32、菜单面板 16），本文件只给色值和柔和投影。
+ */
+:root {
+  color-scheme: light;
+  --gz-surface: #FBFDFF;
+  --gz-surface-2: #F2F8FD;
+  --gz-ink: #2C4A63;
+  /* 次要文字：原 #6E8CA6 只有 3.45:1，压深到 5.06:1（≥4.5:1）。 */
+  --gz-ink-muted: #55708A;
+  --gz-line: #C9DCEB;
+  --gz-accent: #5B8FB9;
+  --gz-accent-soft: #E4F0FA;
+  --gz-radius: 14px;
+  --gz-shadow: 0 8px 24px rgba(44, 74, 99, .14), 0 2px 6px rgba(44, 74, 99, .08);
+  /* P69：投影/白字/悬停色也从这里取，bubble.css / menu.css 不再各写一套 hex/rgba。 */
+  --gz-ink-rgb: 44, 74, 99;
+  --gz-ink-rgb-dark: 15, 32, 48;
+  --gz-white-rgb: 255, 255, 255;
+  --gz-on-accent: #FFFFFF;
+  --gz-accent-hover: #4A7EA8;
+  --gz-accent-soft-hover: #D8E9F7;
+  /* P69：小鲸鱼 canvas 调色板（whale-renderer.js 用 getComputedStyle 读）。 */
+  --gz-pet-body: #5B8FB9;
+  --gz-pet-tail: #4A7FA8;
+  --gz-pet-fin: #4A7FA8;
+  --gz-pet-belly: #FBFDFF;
+  --gz-pet-ink: #2C4A63;
+  --gz-pet-line: rgba(44, 74, 99, .55);
+  --gz-pet-spout: rgba(251, 253, 255, .88);
+  --gz-pet-spout-line: rgba(44, 74, 99, .5);
+  /* 语义色同样按「小字也要 4.5:1」压深：ok 5.59:1 / bad 5.10:1（白底）。 */
+  --gz-ok: #2A7355;
+  --gz-bad: #B8455A;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* 系统深色下仍然白底：只把投影加深一档（颜色 token 不变）。 */
+  :root {
+    --gz-shadow: 0 10px 28px rgba(15, 32, 48, .30), 0 2px 8px rgba(15, 32, 48, .22);
+  }
+}

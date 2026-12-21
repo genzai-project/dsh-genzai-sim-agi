@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P77-S10 · GENZAI「星汐鲸」Android 13+ 主题单色图标层（系统着色，仅 alpha 生效；眼为 evenOdd 真镂空）。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="22.64" android:translateY="22.64"
+        android:scaleX="0.1225" android:scaleY="0.1225">
+        <group android:rotation="-7" android:pivotX="232" android:pivotY="306">
+            <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+                android:pathData="M95,306a137,93 0 1,0 274,0a137,93 0 1,0 -274,0ZM149,296a15,15 0 1,0 30,0a15,15 0 1,0 -30,0Z" />
+        </group>
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="58"
+            android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M342 306 C 380 304 402 274 402 214" />
+        <path android:fillColor="#FFFFFF" android:pathData="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M292.08,112a7.92,7.92 0 1,0 15.84,0a7.92,7.92 0 1,0 -15.84,0Z" />
+    </group>
+</vector>

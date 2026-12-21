@@ -1,0 +1,3 @@
+name: GENZAI-B站
+description: B站专用：生物钟、评论/私信/直播/动态/分享；只能走 bili_cli，不能发 QQ。
+order: 22

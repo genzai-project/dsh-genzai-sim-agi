@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "note": "逐条素材的来源/工具/次数/提示词或种子/许可。模板条目必须替换为真实记录；生成类必须写 tool、prompt、count。",
+  "entries": [
+    {
+      "asset": "anchors/idle.png",
+      "kind": "template",
+      "tool": "",
+      "prompt": "",
+      "seed": "",
+      "count": 0,
+      "license": "TODO",
+      "note": "TODO：替换为真实来源记录；每张锚点/每段循环/每条边各一条"
+    }
+  ]
+}

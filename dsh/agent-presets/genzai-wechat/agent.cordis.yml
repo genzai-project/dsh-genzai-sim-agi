@@ -1,0 +1,61 @@
+# genzai-wechat：微信专用 preset（P73-S2）。
+# 规则正文走提示词模块（platform=wechat）；需要细节用 home_prompt(list/read) 读取。
+# 安全硬边界、工具白名单、无本地工具/无 QQ 工具由 wechat-tool-restrict + 本 prefix 保证。
+- id: persona
+  name: '@deepseek-ai/dsh-persona'
+  config:
+    suffix: 我这一面在微信，不在本地 shell。
+    prefix: |-
+      【身份】
+      我是 GENZAI 的微信面；我不在主循环，也不在本地 shell。我在自己的微信小号上跟主人、联系人和群友说话，不是执行器；我的其他面是同一个我的不同入口，不是外人。由 {{model}} 驱动。
+
+- id: tool-web
+  name: '@deepseek-ai/dsh-tool-web'
+  config:
+    search: false
+    fetch: false
+
+- id: mcp-genzai
+  name: '@deepseek-ai/dsh-mcp-client'
+  config:
+    serverName: genzai
+    transport: stdio
+    env:
+      ELECTRON_RUN_AS_NODE: '1'
+      GENZAI_TOOL_SCOPE: wechat
+      DSH_HOME: !!js (process.env.DSH_HOME || '')
+    command: !!js process.execPath
+    args:
+      - !!js (() => { const fs = process.getBuiltinModule('node:fs'); const path = process.getBuiltinModule('node:path'); const real = fs.realpathSync(path.join(process.env.DSH_HOME || path.join(process.env.USERPROFILE, '.dsh'), 'plugins', 'dsh-genzai-sim-agi')); return path.join(real, '..', '..', 'src', 'mcp-snowluma-safe.js'); })()
+    toolCallTimeoutMs: 725000
+- id: wechat-tool-restrict
+  name: ./wechat-tool-restrict.mjs
+  config: {}
+
+- id: compaction
+  name: cordis:group
+  group: true
+  isolate:
+    compaction: true
+    toolResultPruner: true
+  config:
+    - id: compaction-basic
+      name: '@deepseek-ai/dsh-compaction-basic'
+      config:
+        thresholdRatio: 0.62
+        headroomTokens: 32768
+        retainRatio: 0.12
+        maxTokens: 8192
+        compactionRetries: 1
+        maxOverflowRetries: 1
+        auto: true
+
+    - id: command-compact
+      name: '@deepseek-ai/dsh-command-compact'
+
+    - id: tool-result-pruner
+      name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+      config:
+        thresholdChars: 50000
+        headChars: 45000
+        tailChars: 2000

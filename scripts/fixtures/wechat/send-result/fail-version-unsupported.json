@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "clientMsgId": "wcm-1800000000000-0007",
+  "code": "WECHAT_VERSION_UNSUPPORTED",
+  "error": "当前微信版本不在已验收范围（只支持 4.2.0.53）",
+  "hint": "使用已验收的微信 4.2.0.53；版本闸会拒绝发送，不要绕过",
+  "channel": "unknown",
+  "foregroundTouched": false
+}

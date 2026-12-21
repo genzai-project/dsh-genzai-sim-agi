@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "kind": "genzai.pet-motion-graph",
+  "id": "p72-fixture",
+  "rev": "fixture-1",
+  "safetyPose": "idle",
+  "selection": { "autoAfterMs": 500, "avoidRepeat": true },
+  "nodes": [
+    {
+      "id": "idle", "label": "站立待机", "role": "core", "direction": "front", "tags": ["calm", "home"],
+      "anchor": { "src": "anchors/idle.png", "width": 512, "height": 576, "feetX": 0.5, "feetY": 0.94 },
+      "loops": [{ "id": "idle-loop", "kind": "static", "src": "loops/idle-loop.webm", "durationMs": 3200 }],
+      "defaultLoop": "idle-loop"
+    },
+    {
+      "id": "sit", "label": "坐/蹲", "role": "core", "direction": "three-quarter", "tags": ["calm", "rest"],
+      "anchor": { "src": "anchors/sit.png", "width": 512, "height": 576, "feetX": 0.5, "feetY": 0.94 },
+      "loops": [{ "id": "sit-loop", "kind": "static", "src": "loops/sit-loop.webm", "durationMs": 3600 }],
+      "defaultLoop": "sit-loop"
+    },
+    {
+      "id": "sleep", "label": "趴睡", "role": "core", "direction": "side", "tags": ["rest", "quiet"],
+      "anchor": { "src": "anchors/sleep.png", "width": 512, "height": 576, "feetX": 0.5, "feetY": 0.94 },
+      "loops": [{ "id": "sleep-loop", "kind": "static", "src": "loops/sleep-loop.webm", "durationMs": 4200 }],
+      "defaultLoop": "sleep-loop"
+    },
+    {
+      "id": "walk", "label": "走/小跑", "role": "core", "direction": "side", "tags": ["move"],
+      "anchor": { "src": "anchors/walk.png", "width": 512, "height": 576, "feetX": 0.5, "feetY": 0.94 },
+      "loops": [{ "id": "walk-loop", "kind": "cycle", "src": "loops/walk-loop.webm", "durationMs": 1200 }],
+      "defaultLoop": "walk-loop"
+    },
+    {
+      "id": "stretch", "label": "伸懒腰打哈欠", "role": "core", "direction": "front", "tags": ["wake"],
+      "anchor": { "src": "anchors/stretch.png", "width": 512, "height": 576, "feetX": 0.5, "feetY": 0.94 },
+      "loops": [{ "id": "stretch-loop", "kind": "cycle", "src": "loops/stretch-loop.webm", "durationMs": 2400 }],
+      "defaultLoop": "stretch-loop"
+    },
+    {
+      "id": "eat", "label": "端盆吃白饭", "role": "core", "direction": "three-quarter", "tags": ["meal"],
+      "anchor": { "src": "anchors/eat.png", "width": 512, "height": 576, "feetX": 0.5, "feetY": 0.94 },
+      "loops": [{ "id": "eat-loop", "kind": "cycle", "src": "loops/eat-loop.webm", "durationMs": 2000 }],
+      "defaultLoop": "eat-loop"
+    },
+    {
+      "id": "pat", "label": "被摸/开心互动", "role": "core", "direction": "front", "tags": ["touch", "happy"],
+      "anchor": { "src": "anchors/pat.png", "width": 512, "height": 576, "feetX": 0.5, "feetY": 0.94 },
+      "loops": [{ "id": "pat-loop", "kind": "cycle", "src": "loops/pat-loop.webm", "durationMs": 1600 }],
+      "defaultLoop": "pat-loop"
+    },
+    {
+      "id": "think", "label": "托腮思考/偷看", "role": "core", "direction": "three-quarter", "tags": ["mind"],
+      "anchor": { "src": "anchors/think.png", "width": 512, "height": 576, "feetX": 0.5, "feetY": 0.94 },
+      "loops": [{ "id": "think-loop", "kind": "static", "src": "loops/think-loop.webm", "durationMs": 3800 }],
+      "defaultLoop": "think-loop"
+    },
+    {
+      "id": "wave", "label": "挥手招呼", "role": "ext", "direction": "front", "tags": ["greet"],
+      "anchor": { "src": "anchors/wave.png", "width": 512, "height": 576, "feetX": 0.5, "feetY": 0.94 },
+      "loops": [{ "id": "wave-loop", "kind": "cycle", "src": "loops/wave-loop.webm", "durationMs": 1400 }],
+      "defaultLoop": "wave-loop"
+    },
+    {
+      "id": "work", "label": "认真干活", "role": "ext", "direction": "three-quarter", "tags": ["focus", "work"],
+      "anchor": { "src": "anchors/work.png", "width": 512, "height": 576, "feetX": 0.5, "feetY": 0.94 },
+      "loops": [{ "id": "work-loop", "kind": "cycle", "src": "loops/work-loop.webm", "durationMs": 1500 }],
+      "defaultLoop": "work-loop"
+    },
+    {
+      "id": "shy", "label": "害羞捂脸", "role": "ext", "direction": "front", "tags": ["emote"],
+      "anchor": { "src": "anchors/shy.png", "width": 512, "height": 576, "feetX": 0.5, "feetY": 0.94 },
+      "loops": [{ "id": "shy-loop", "kind": "static", "src": "loops/shy-loop.webm", "durationMs": 3000 }],
+      "defaultLoop": "shy-loop"
+    },
+    {
+      "id": "play", "label": "开心摇摆", "role": "ext", "direction": "front", "tags": ["play", "happy"],
+      "anchor": { "src": "anchors/play.png", "width": 512, "height": 576, "feetX": 0.5, "feetY": 0.94 },
+      "loops": [{ "id": "play-loop", "kind": "cycle", "src": "loops/play-loop.webm", "durationMs": 1600 }],
+      "defaultLoop": "play-loop"
+    }
+  ],
+  "edges": [
+    { "id": "idle-to-sit", "from": "idle", "to": "sit", "label": "坐下", "src": "edges/idle-to-sit.webm", "durationMs": 1800, "weight": 2, "cooldownMs": 3000, "tags": ["settle"] },
+    { "id": "idle-to-walk", "from": "idle", "to": "walk", "label": "走起", "src": "edges/idle-to-walk.webm", "durationMs": 1400, "weight": 3, "cooldownMs": 2000, "tags": ["move"] },
+    { "id": "idle-to-stretch", "from": "idle", "to": "stretch", "label": "伸懒腰", "src": "edges/idle-to-stretch.webm", "durationMs": 2000, "weight": 1, "cooldownMs": 8000, "when": { "contextNone": ["busy"], "minIdleMs": 600 }, "tags": ["wake"] },
+    { "id": "idle-to-eat", "from": "idle", "to": "eat", "label": "端盆吃饭", "src": "edges/idle-to-eat.webm", "durationMs": 1800, "weight": 2, "cooldownMs": 6000, "interruptAfterMs": 600, "when": { "contextAll": ["hungry"] }, "tags": ["meal"] },
+    { "id": "idle-to-pat", "from": "idle", "to": "pat", "label": "开心互动", "src": "edges/idle-to-pat.webm", "durationMs": 1000, "weight": 1, "priority": 1, "cooldownMs": 1200, "tags": ["touch"] },
+    { "id": "idle-to-think", "from": "idle", "to": "think", "label": "托腮想想", "src": "edges/idle-to-think.webm", "durationMs": 1600, "weight": 1, "cooldownMs": 4000, "when": { "contextAll": ["curious"] }, "tags": ["mind"] },
+    { "id": "idle-to-wave", "from": "idle", "to": "wave", "label": "挥手", "src": "edges/idle-to-wave.webm", "durationMs": 1200, "weight": 1, "cooldownMs": 3000, "tags": ["greet"] },
+    { "id": "idle-to-work", "from": "idle", "to": "work", "label": "开始干活", "src": "edges/idle-to-work.webm", "durationMs": 1800, "weight": 1, "cooldownMs": 5000, "interruptible": false, "when": { "contextAll": ["working"] }, "tags": ["focus"] },
+    { "id": "idle-to-shy", "from": "idle", "to": "shy", "label": "害羞", "src": "edges/idle-to-shy.webm", "durationMs": 1200, "weight": 1, "cooldownMs": 5000, "when": { "contextAll": ["praised"] }, "tags": ["emote"] },
+    { "id": "idle-to-play", "from": "idle", "to": "play", "label": "摇摆", "src": "edges/idle-to-play.webm", "durationMs": 1400, "weight": 1, "cooldownMs": 3000, "when": { "contextAll": ["happy"] }, "tags": ["play"] },
+    { "id": "sit-to-idle", "from": "sit", "to": "idle", "label": "站起", "src": "edges/sit-to-idle.webm", "durationMs": 1800, "weight": 1, "tags": ["settle"] },
+    { "id": "sit-to-sleep", "from": "sit", "to": "sleep", "label": "趴下打盹", "src": "edges/sit-to-sleep.webm", "durationMs": 2400, "weight": 2, "cooldownMs": 2000, "interruptAfterMs": 400, "when": { "minIdleMs": 300 }, "tags": ["rest"] },
+    { "id": "sleep-to-sit", "from": "sleep", "to": "sit", "label": "坐起", "src": "edges/sleep-to-sit.webm", "durationMs": 2600, "weight": 1, "tags": ["wake"] },
+    { "id": "walk-to-idle", "from": "walk", "to": "idle", "label": "停步", "src": "edges/walk-to-idle.webm", "durationMs": 1400, "weight": 1, "tags": ["move"] },
+    { "id": "stretch-to-idle", "from": "stretch", "to": "idle", "label": "伸完站好", "src": "edges/stretch-to-idle.webm", "durationMs": 2000, "weight": 1 },
+    { "id": "eat-to-idle", "from": "eat", "to": "idle", "label": "吃完收盆", "src": "edges/eat-to-idle.webm", "durationMs": 1800, "weight": 1 },
+    { "id": "pat-to-idle", "from": "pat", "to": "idle", "label": "开心完回神", "src": "edges/pat-to-idle.webm", "durationMs": 900, "weight": 1 },
+    { "id": "think-to-idle", "from": "think", "to": "idle", "label": "想完抬头", "src": "edges/think-to-idle.webm", "durationMs": 1500, "weight": 1 },
+    { "id": "wave-to-idle", "from": "wave", "to": "idle", "label": "挥完手", "src": "edges/wave-to-idle.webm", "durationMs": 1100, "weight": 1 },
+    { "id": "work-to-idle", "from": "work", "to": "idle", "label": "干完活", "src": "edges/work-to-idle.webm", "durationMs": 1700, "weight": 1 },
+    { "id": "shy-to-idle", "from": "shy", "to": "idle", "label": "害羞完", "src": "edges/shy-to-idle.webm", "durationMs": 1100, "weight": 1 },
+    { "id": "play-to-idle", "from": "play", "to": "idle", "label": "摇完回神", "src": "edges/play-to-idle.webm", "durationMs": 1300, "weight": 1 }
+  ],
+  "routes": [
+    {
+      "id": "wake-greet", "label": "醒来 → 坐起 → 伸懒腰 → 站好 → 挥手", "repeat": 1, "timeoutMs": 60000,
+      "weight": 1, "priority": 1, "tags": ["greet", "morning"],
+      "steps": [
+        { "kind": "pose", "pose": "sleep", "holdMs": 300 },
+        { "kind": "edge", "edge": "sleep-to-sit" },
+        { "kind": "pose", "pose": "sit", "holdMs": 400 },
+        { "kind": "edge", "edge": "sit-to-idle" },
+        { "kind": "pose", "pose": "idle" },
+        { "kind": "edge", "edge": "idle-to-stretch" },
+        { "kind": "pose", "pose": "stretch", "holdMs": 500 },
+        { "kind": "edge", "edge": "stretch-to-idle" },
+        { "kind": "pose", "pose": "idle" },
+        { "kind": "edge", "edge": "idle-to-wave" },
+        { "kind": "pose", "pose": "wave", "holdMs": 400 },
+        { "kind": "edge", "edge": "wave-to-idle" },
+        { "kind": "pose", "pose": "idle" }
+      ]
+    },
+    {
+      "id": "meal-rice", "label": "端盆吃白饭 → 满足 → 回待机", "repeat": 1, "timeoutMs": 30000,
+      "weight": 2, "cooldownMs": 1000, "tags": ["meal", "autonomy"],
+      "steps": [
+        { "kind": "pose", "pose": "idle" },
+        { "kind": "edge", "edge": "idle-to-eat" },
+        { "kind": "pose", "pose": "eat", "holdMs": 1500 },
+        { "kind": "edge", "edge": "eat-to-idle" },
+        { "kind": "pose", "pose": "idle" }
+      ]
+    },
+    {
+      "id": "play-twice", "label": "开心摇摆两遍", "repeat": 2, "timeoutMs": 40000,
+      "weight": 1, "tags": ["play"],
+      "steps": [
+        { "kind": "pose", "pose": "idle" },
+        { "kind": "edge", "edge": "idle-to-play" },
+        { "kind": "pose", "pose": "play", "holdMs": 300 },
+        { "kind": "edge", "edge": "play-to-idle" },
+        { "kind": "pose", "pose": "idle", "holdMs": 100 }
+      ]
+    },
+    {
+      "id": "pat-thanks", "label": "被摸后开心回应", "repeat": 1, "timeoutMs": 20000,
+      "weight": 1, "priority": 2, "tags": ["touch", "reaction"],
+      "steps": [
+        { "kind": "pose", "pose": "idle" },
+        { "kind": "edge", "edge": "idle-to-pat" },
+        { "kind": "pose", "pose": "pat", "holdMs": 600 },
+        { "kind": "edge", "edge": "pat-to-idle" },
+        { "kind": "pose", "pose": "idle" }
+      ]
+    }
+  ],
+  "capabilities": {
+    "flash": {
+      "poses": ["idle", "sit", "sleep", "walk", "stretch", "eat", "pat", "think", "wave", "work", "shy", "play"],
+      "edges": [
+        "idle-to-sit", "idle-to-walk", "idle-to-stretch", "idle-to-eat", "idle-to-pat", "idle-to-think", "idle-to-wave",
+        "idle-to-work", "idle-to-shy", "idle-to-play", "sit-to-idle", "sit-to-sleep", "sleep-to-sit", "walk-to-idle",
+        "stretch-to-idle", "eat-to-idle", "pat-to-idle", "think-to-idle", "wave-to-idle", "work-to-idle", "shy-to-idle", "play-to-idle"
+      ],
+      "routes": ["wake-greet", "meal-rice", "play-twice", "pat-thanks"]
+    },
+    "pro": {
+      "poses": ["idle", "sit", "sleep", "walk", "eat", "pat", "think", "work"],
+      "edges": [
+        "idle-to-sit", "idle-to-walk", "idle-to-eat", "idle-to-pat", "idle-to-think", "idle-to-work",
+        "sit-to-idle", "sit-to-sleep", "sleep-to-sit", "walk-to-idle", "eat-to-idle", "pat-to-idle",
+        "think-to-idle", "work-to-idle"
+      ],
+      "routes": ["meal-rice"]
+    },
+    "whale": { "poses": [], "edges": [], "routes": [] }
+  },
+  "legacy": {
+    "chainAliases": { "desk-corner-rice": "meal-rice", "wake-greet-sit": "wake-greet" },
+    "unsupportedChains": { "pro-fly-hover": "飞行/悬停仍由旧 pro 动作路径负责，不在姿势图里" }
+  }
+}

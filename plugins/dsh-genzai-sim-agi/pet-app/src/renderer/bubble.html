@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <!-- 只加载本地脚本/样式；无远程内容、无 nodeIntegration。输入时主进程才让窗口聚焦。 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'; base-uri 'none'; form-action 'none'" />
+  <title>GENZAI 桌宠气泡</title>
+  <!-- P68-S3 R6：--gz-* token 的唯一来源（跟右键菜单同一份取值）。 -->
+  <link rel="stylesheet" href="theme-tokens.css" />
+  <link rel="stylesheet" href="bubble.css" />
+</head>
+<body>
+  <!-- 漫画气泡：data-view = input / reply / status；data-tail = bottom / left / right（尾巴朝向，
+       由主进程按她的头中心算好下发，缺省 bottom）。
+       形状与尾巴放在 #bubble-skin（不含文字，drop-shadow 只跟剪影）；文字在 #bubble-content。 -->
+  <div id="bubble" role="dialog" aria-label="和桌宠说一句" data-view="input" data-tail="bottom" data-side="right">
+    <div id="bubble-skin" aria-hidden="true">
+      <div id="bubble-shape"></div>
+      <svg id="bubble-tail" width="34" height="22" viewBox="0 0 34 22" focusable="false">
+        <path class="tail-fill" d="M10 1 C8.5 8 5.5 14 2 20 C14 17 24 10 30 1 Z" />
+        <path class="tail-line" d="M10 6 C9 11 6 15 2 20 C13.5 17.5 23 11 30 6" />
+      </svg>
+    </div>
+    <div id="bubble-content">
+      <!-- P68-B2 去壳：回复/状态不再显示「她说」标题、×、『继续说』。
+           标题栏/×只留给输入窗（要能中途取消），默认 hidden，DOM 留着便于回退。 -->
+      <div id="bubble-head" hidden>
+        <span id="bubble-title">和她说一句</span>
+        <button id="bubble-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <div id="bubble-body">
+        <!-- P71-S12：占位提示保持一行（空输入 38px、不出滚动条）；Shift+Enter 说明放 title，免得撑高输入框 -->
+        <textarea id="chat-input" maxlength="1200" rows="1" placeholder="Enter 发送 · 电脑任务：… 或 /电脑 …" title="Shift+Enter 换行；「电脑任务：…」或「/电脑 …」可派电脑任务" aria-label="输入要对她说的话"></textarea>
+        <div id="chat-reply" hidden></div>
+        <div id="chat-notice" role="status" aria-live="polite"></div>
+        <span id="chat-history"></span>
+      </div>
+      <div id="bubble-foot">
+        <span id="chat-count">0 / 1200</span>
+        <span class="spacer"></span>
+        <!-- P68-B2：『继续说』默认去掉（点她直接推进），DOM 留着便于回退。 -->
+        <button id="chat-continue" type="button" hidden>继续说</button>
+        <button id="chat-send" type="button" aria-label="发送" title="发送（Enter）">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 12 20 4 15.2 20 11.6 14.4 4 12Z" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+            <path d="M11.6 14.4 20 4" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <script src="bubble.js"></script>
+</body>
+</html>

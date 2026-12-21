@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "id": "local.example.template",
+  "displayName": "把这里改成给人看的名字（≤60 字）",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": {
+    "name": "你的提供方或项目名",
+    "vendor": "local",
+    "implementation": "你的实现说明（可省）",
+    "docs": ["https://你的公开文档.example/"]
+  },
+  "description": "用一两句话写清：这个适配器会什么、本地还是云端、是否收费、需要什么依赖；不要写密钥值，也不要把未验活写成已可用。",
+  "capabilities": [
+    {
+      "id": "text",
+      "modes": ["default"],
+      "models": [
+        {
+          "id": "your-model-id",
+          "label": "给人看的模型名",
+          "input": ["text"],
+          "output": ["text"],
+          "limits": { "maxInputChars": 500 },
+          "params": { "style": { "type": "string", "enum": ["plain", "brief"], "default": "plain" } }
+        }
+      ],
+      "streaming": false,
+      "async": false,
+      "cancel": "none"
+    }
+  ],
+  "config": {
+    "schema": {
+      "type": "object",
+      "properties": {
+        "exampleOption": { "type": "string", "title": "非敏感设置的标题", "description": "默认值写在 manifest 里；密钥不放在这里", "default": "默认值", "maxLength": 60 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "secrets": [],
+  "access": {
+    "callers": ["main"],
+    "network": "none",
+    "readsLocalFiles": false,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": ["life", "profile", "selfWork", "intent"]
+  },
+  "health": {
+    "checks": [
+      { "id": "example-ready", "kind": "dsh-service", "target": "请换成真实只读健康检查目标", "hint": "缺什么、怎么修，用一句人话写清" }
+    ],
+    "timeoutMs": 3000,
+    "cacheTtlMs": 5000
+  },
+  "cost": { "billable": false, "unit": "request", "estimate": "exact_or_upper_bound", "unknownPrice": "deny" },
+  "tests": { "offline": ["scripts/test-capability-adapters.mjs"], "liveChecklist": ["真机验证时逐条填写；离线测试通过不等于真机已验"] },
+  "source": { "license": "写许可证名或“未核实”", "verifiedAt": "2026-12-20", "evidence": ["把证据/日志放到工作区并在 docs 中引用"] }
+}

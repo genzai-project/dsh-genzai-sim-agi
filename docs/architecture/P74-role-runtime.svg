@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="3789" viewBox="0 0 3200 3789" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC','SimHei',sans-serif">
+<title>P74 角色运行层架构（注册表驱动）</title>
+<desc>P74-S10 R31 注册表驱动架构图（生成物，勿手改）；Mermaid 源：docs/architecture/P74-role-runtime.mmd；关系表：docs/ROLE-RUNTIME-RELATIONS.md</desc>
+<rect x="0" y="0" width="3200" height="3789" fill="#eef2f7"/>
+<text x="44" y="78" font-size="40" font-weight="700" fill="#0f172a">P74 角色运行层架构 · 注册表驱动（S10 / R31 交付）</text>
+<text x="44" y="114" font-size="17" fill="#475569">生成物，勿手改：node scripts/gen-role-architecture.mjs（--check 只校验）· 输入：src/role-runtime/* 注册表 + src/subsystems/catalog.js + src/capabilities/catalog.js</text>
+<text x="44" y="140" font-size="17" fill="#475569">自动检查：node scripts/test-role-architecture-delivery.mjs（漏登记/图缺条目/尺寸/幂等；含负例）· 契约说明：docs/ROLE-RUNTIME.md §11/§14 · 关系表：docs/ROLE-RUNTIME-RELATIONS.md</text>
+<text x="44" y="166" font-size="17" font-weight="700" fill="#334155">统计（来自注册表，实时计算）：事件 48 · 记忆分类 13 + 读者 13 · 工具能力 43 · 提示词层 4 + 面 6 · 页面 10 · 状态 10 · 横切铁律 11</text>
+<rect x="40" y="182" width="3120" height="256" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="182" width="3120" height="46" rx="18" fill="#e8eef6"/>
+<rect x="40" y="216" width="3120" height="12" fill="#e8eef6"/>
+<text x="62" y="214" font-size="22" font-weight="700" fill="#0f172a">① 控制面 · 仅主人（电脑四页 + 手机端 ta 的房间；受权 API；不受总闸拦）</text>
+<rect x="40" y="534" width="3120" height="728" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="534" width="3120" height="46" rx="18" fill="#e8eef6"/>
+<rect x="40" y="568" width="3120" height="12" fill="#e8eef6"/>
+<text x="62" y="566" font-size="22" font-weight="700" fill="#0f172a">② 角色运行层 · 纯注册表 src/role-runtime/* + 宿主服务 lib/role-runtime/* + 桥接运行时</text>
+<rect x="40" y="1358" width="3120" height="302" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="1358" width="3120" height="46" rx="18" fill="#e8eef6"/>
+<rect x="40" y="1392" width="3120" height="12" fill="#e8eef6"/>
+<text x="62" y="1390" font-size="22" font-weight="700" fill="#0f172a">③ DSH 会话族 · 同一个 ta，六个面（src/subsystems/catalog.js 唯一名单；能力页不是子系统）</text>
+<rect x="40" y="1756" width="3120" height="210" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="1756" width="3120" height="46" rx="18" fill="#e8eef6"/>
+<rect x="40" y="1790" width="3120" height="12" fill="#e8eef6"/>
+<text x="62" y="1788" font-size="22" font-weight="700" fill="#0f172a">④ 通道 / 外部世界 · 入站 → 桥接（去重 / 白名单 / 群策略）；出站只走工具（受总闸 / 节奏 / 草稿守卫）</text>
+<rect x="40" y="2062" width="3120" height="824" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="2062" width="3120" height="46" rx="18" fill="#e8eef6"/>
+<rect x="40" y="2096" width="3120" height="12" fill="#e8eef6"/>
+<text x="62" y="2094" font-size="22" font-weight="700" fill="#0f172a">⑤ 事件源 · event-catalog.js 注册表（清醒/睡眠策略 · merge/retire 不再唤醒；逐组投递目标与标签见 Mermaid 源）</text>
+<rect x="40" y="2982" width="3120" height="579" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<rect x="40" y="2982" width="3120" height="46" rx="18" fill="#e8eef6"/>
+<rect x="40" y="3016" width="3120" height="12" fill="#e8eef6"/>
+<text x="62" y="3014" font-size="22" font-weight="700" fill="#0f172a">⑥ 状态 / 持久化 · 唯一写者 + 写前备份 + 原子写（事件 → 状态机；状态恢复后重放；睡眠只排队、醒后重放不丢不重）</text>
+<rect x="68" y="238" width="1006" height="172" rx="13" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.8"/>
+<rect x="68" y="247" width="6" height="154" rx="3" fill="#4338ca"/>
+<text x="86" y="272" font-size="19" font-weight="700" fill="#4338ca">电脑控制台 · DSH 左侧栏（四页重做 + 开关/记忆/能力页）</text>
+<text x="86" y="299" font-size="16" fill="#334155">S8：桌宠 16p-pet.js · 安全与隐私 16-security.js · QQ 09-qq.js · 微信 09b-wechat.js</text>
+<text x="86" y="322" font-size="16" fill="#334155">开关页 07-overview.js：ta 的状态 / 剩余倒计时 / 闹铃 / 立刻唤醒 / 排队数</text>
+<text x="86" y="345" font-size="16" fill="#334155">记忆页：跨会话记忆审批（只元数据；点名条目或限定文本）；安全页：结论条 + 待处理 + 记录</text>
+<text x="86" y="368" font-size="16" fill="#334155">页面注册表 ROLE_SURFACES：子系统 6 + 能力页（text / video / music → 16z-capabilities 通用渲染）+ 手机电脑页 </text>
+<text x="86" y="391" font-size="16" fill="#334155">16l-mobile + 手机 PWA mobile/index.html</text>
+<rect x="1096" y="238" width="1006" height="172" rx="13" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.8"/>
+<rect x="1096" y="247" width="6" height="154" rx="3" fill="#4338ca"/>
+<text x="1114" y="272" font-size="19" font-weight="700" fill="#4338ca">手机端「ta 的房间」PWA · 内围特例（不是第七个子系统）</text>
+<text x="1114" y="299" font-size="16" fill="#334155">mobile/index.html + 电脑页 16l-mobile.js；仅配对主人设备（加密信封）</text>
+<text x="1114" y="322" font-size="16" fill="#334155">聊天首屏：生命条 / 倒计时 / 立刻唤醒 / 闹铃管理 / 对方正在输入…</text>
+<text x="1114" y="345" font-size="16" fill="#334155">群设置：逐群 called|online、称呼/暗号、主动时段与次数；工具抽屉：记忆审批</text>
+<text x="1114" y="368" font-size="16" fill="#334155">手机私聊 / 手机群 → 主循环 console（内围记忆 inner.mobile-room）</text>
+<rect x="2124" y="238" width="1006" height="172" rx="13" fill="#ffffff" stroke="#fca5a5" stroke-width="1.8"/>
+<rect x="2124" y="247" width="6" height="154" rx="3" fill="#b91c1c"/>
+<text x="2142" y="272" font-size="19" font-weight="700" fill="#b91c1c">主人权限边界 · 仅控制面（console-token）</text>
+<text x="2142" y="299" font-size="16" fill="#334155">带 x-agent-token 的调用一律 403 CONSOLE_ONLY</text>
+<text x="2142" y="322" font-size="16" fill="#334155">/api/life（state / wake-now / alarm-*）· /api/chat-policies · /api/memory-access</text>
+<text x="2142" y="345" font-size="16" fill="#334155">立刻唤醒与闹铃管理 = 主人（电脑/手机）；角色只能睡/设闹铃、不能自己醒；没有强制入睡入口</text>
+<text x="2142" y="368" font-size="16" fill="#334155">群策略仅主人可改（角色只读）；记忆批准仅主人本人；手机走配对设备加密信封</text>
+<rect x="68" y="590" width="749" height="287" rx="13" fill="#ffffff" stroke="#fca5a5" stroke-width="1.8"/>
+<rect x="68" y="599" width="6" height="269" rx="3" fill="#b91c1c"/>
+<text x="86" y="624" font-size="19" font-weight="700" fill="#b91c1c">生命总闸 Life Gate · 唯一睡眠真源</text>
+<text x="86" y="651" font-size="16" fill="#334155">life.js 纯底座 + life-store.js 唯一写（备份 + 原子写）+ life-service.js 多角色 2s tick</text>
+<text x="86" y="674" font-size="16" fill="#334155">awake|sleeping · 多闹铃 once|daily · 睡眠仅两类唤醒：alarm.due / owner.wake-now</text>
+<text x="86" y="697" font-size="16" fill="#334155">错过补醒一次（catchUp）· 可无闹铃无限睡 · 主人没有强制入睡入口</text>
+<text x="86" y="720" font-size="16" fill="#334155">sleeping：六面新回合 / 对外发送 / 新动作 / 派单冻结；在途到安全点收住；只结束当前回合</text>
+<text x="86" y="743" font-size="16" fill="#334155">、同会话续接</text>
+<text x="86" y="766" font-size="16" fill="#334155">醒来：mainWakeQueue 重放 → 原会话；wait 返回 alarm|owner-wake</text>
+<rect x="839" y="590" width="749" height="287" rx="13" fill="#ffffff" stroke="#fcd34d" stroke-width="1.8"/>
+<rect x="839" y="599" width="6" height="269" rx="3" fill="#b45309"/>
+<text x="857" y="624" font-size="19" font-weight="700" fill="#b45309">节律器 Rhythm · 仅主循环自驱</text>
+<text x="857" y="651" font-size="16" fill="#334155">rhythm.js 纯逻辑 + rhythm-service/store.js；由 life 同一个 2s tick 驱动</text>
+<text x="857" y="674" font-size="16" fill="#334155">state 状态心跳零模型 · self 默认 30min（5–720）· active 5–10min（有活时）</text>
+<text x="857" y="697" font-size="16" fill="#334155">睡眠 / 禁用 / 安静 / 预算 / 真实事件冷却 / 时钟回拨 → action none、不唤醒</text>
+<text x="857" y="720" font-size="16" fill="#334155">节律包 ≤600 字，固定“这是你留给自己的心跳…”；只 wakeMain(</text>
+<text x="857" y="743" font-size="16" fill="#334155">rhythm-self|rhythm-active)</text>
+<rect x="1610" y="590" width="749" height="287" rx="13" fill="#ffffff" stroke="#b8c4d2" stroke-width="1.8"/>
+<rect x="1610" y="599" width="6" height="269" rx="3" fill="#475569"/>
+<text x="1628" y="624" font-size="19" font-weight="700" fill="#475569">事件路由 / 唤醒 / 宿主调度（event-catalog.js 语义真源）</text>
+<text x="1628" y="651" font-size="16" fill="#334155">event-catalog.js：48 项事件 · 目标/清醒/睡眠策略 · WAKE_REASON 与 </text>
+<text x="1628" y="674" font-size="16" fill="#334155">WAIT_EVENT 映射</text>
+<text x="1628" y="697" font-size="16" fill="#334155">宿主 supervisor：wakeMain / deliverPendingWake / mainWakeQueue / reconcile / </text>
+<text x="1628" y="720" font-size="16" fill="#334155">scheduler</text>
+<text x="1628" y="743" font-size="16" fill="#334155">R30 修复：主循环自动 safe steer 与 2h 软提醒退场；手动“收一下”/显式 autoRestart 保</text>
+<text x="1628" y="766" font-size="16" fill="#334155">留</text>
+<text x="1628" y="789" font-size="16" fill="#334155">主循环 wait 进入/返回、真实活动都刷新 kernel.lastProgressAt（3s 节流）</text>
+<rect x="2381" y="590" width="749" height="287" rx="13" fill="#ffffff" stroke="#67e8f9" stroke-width="1.8"/>
+<rect x="2381" y="599" width="6" height="269" rx="3" fill="#0e7490"/>
+<text x="2399" y="624" font-size="19" font-weight="700" fill="#0e7490">统一聊天引擎 + 群聊策略（QQ / 微信 / 手机群共用）</text>
+<text x="2399" y="651" font-size="16" fill="#334155">engine.js 状态机 + store.js 原子持久化 + runtime.js：连续 5 分钟静默、零模型收尾</text>
+<text x="2399" y="674" font-size="16" fill="#334155">状态 idle|active|waiting|followup_due|closed · 补发提醒 ≤2 次 · activeLease 5 分钟</text>
+<text x="2399" y="697" font-size="16" fill="#334155">· 新消息重置静默</text>
+<text x="2399" y="720" font-size="16" fill="#334155">对方拒绝/结束/睡眠/取消撤销补发；到期 cancelTurn、不补“拜拜”；等待零 token</text>
+<text x="2399" y="743" font-size="16" fill="#334155">chat-policy.js + runtime：逐群 called|online、主人称呼/暗号、online 批（45s/10 条）</text>
+<text x="2399" y="766" font-size="16" fill="#334155">、主动候选默认关</text>
+<text x="2399" y="789" font-size="16" fill="#334155">R30 修复：微信看门狗改为引擎保护 + 真实活动空闲兜底、不 retire；QQ 判忙租约按真实活</text>
+<text x="2399" y="812" font-size="16" fill="#334155">动续期</text>
+<text x="2399" y="835" font-size="16" fill="#334155">pacing.js：首条 800ms，之后按上一条字数 80–150ms/字 + 抖动，夹 1.2–15s；手机自家</text>
+<text x="2399" y="858" font-size="16" fill="#334155">PWA 显示正在输入</text>
+<rect x="68" y="901" width="1006" height="333" rx="13" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.8"/>
+<rect x="68" y="910" width="6" height="315" rx="3" fill="#6d28d9"/>
+<text x="86" y="935" font-size="19" font-weight="700" fill="#6d28d9">记忆围栏 Memory Policy（三层 + 13 行 + 批准矩阵）</text>
+<text x="86" y="962" font-size="16" fill="#334155">memory-policy.js 纯策略 + src/memory-policy.js 运行时门面；层：inner / outer / vacuum；读者类别 5 个</text>
+<text x="86" y="985" font-size="16" fill="#334155">分类 13 行：rule.identity / inner.inner-life / inner.owner-words / inner.mobile-room / </text>
+<text x="86" y="1008" font-size="16" fill="#334155">inner.main-console-control / session.external-private / session.external-group / outer.other-external-chats </text>
+<text x="86" y="1031" font-size="16" fill="#334155">/ outer.public / outer.work-progress / vacuum.other-characters / vacuum.secrets / vacuum.system-internals</text>
+<text x="86" y="1054" font-size="16" fill="#334155">读者 13 个：main / owner-console / owner-mobile-room / owner-qq-private / owner-wechat-private / </text>
+<text x="86" y="1077" font-size="16" fill="#334155">qq-private / qq-group / wechat-private / wechat-group / work / bili / paint / pet</text>
+<text x="86" y="1100" font-size="16" fill="#334155">主循环 / 主人本人管理员私聊：按需查全部非真空；普通私聊/群：只能 submit 申请 → 主人批准 → 一次性只读（24h/单次/绑</text>
+<text x="86" y="1123" font-size="16" fill="#334155">定会话）</text>
+<text x="86" y="1146" font-size="16" fill="#334155">群永远拿不到私聊 / 内心 / 控制台；真空三类对任何读者 never；手机端房间 = 内围特例（inner.mobile-room）</text>
+<text x="86" y="1169" font-size="16" fill="#334155">记录级唯一判定 recordVisibleTo；写入 scope 由服务端决定；读侧真空过滤、不改旧正文</text>
+<rect x="1096" y="901" width="1006" height="333" rx="13" fill="#ffffff" stroke="#93c5fd" stroke-width="1.8"/>
+<rect x="1096" y="910" width="6" height="315" rx="3" fill="#1d4ed8"/>
+<text x="1114" y="935" font-size="19" font-weight="700" fill="#1d4ed8">工具可见性与执行守卫（角色 × 场景 × 已开能力）</text>
+<text x="1114" y="962" font-size="16" fill="#334155">tool-catalog.js 能力目录（43 项 / TOOL_GENERATION 16）→ tool-scope.js → tool-visibility.js 纯函数</text>
+<text x="1114" y="985" font-size="16" fill="#334155">能力 id（注册表全量）：chat.qq.core、chat.qq.voice、chat.qq.media、chat.qq.delivery、chat.qq.memory、</text>
+<text x="1114" y="1008" font-size="16" fill="#334155">chat.qq.legacy-closure、chat.qq.gateway、chat.wechat.core、chat.wechat.media、chat.wechat.voice、</text>
+<text x="1114" y="1031" font-size="16" fill="#334155">chat.wechat.moments、chat.wechat.wait、bili.cli、video.cli、paint.cli、web.readonly、work.local、office.docs、</text>
+<text x="1114" y="1054" font-size="16" fill="#334155">home.character、home.skill、home.skill-admin、home.subsystem、home.command、home.token、home.mailbox、</text>
+<text x="1114" y="1077" font-size="16" fill="#334155">home.prompt、home.language、home.workfs、memory.deep、memory.access、home.local-text、home.console、</text>
+<text x="1114" y="1100" font-size="16" fill="#334155">home.music、home.notes-qq、home.notes-wechat、home.mobile、home.pet、home.eye、chat.home.capability、</text>
+<text x="1114" y="1123" font-size="16" fill="#334155">model.ask-user、model.todo、context.third-party、cua.main</text>
+<text x="1114" y="1146" font-size="16" fill="#334155">注册期（MCP toolInScope / schema）· 预设 · 执行期守卫 · 预设指纹 同源读取</text>
+<text x="1114" y="1169" font-size="16" fill="#334155">默认关的能力不下发：QQ 语音/表情/交付；微信语音/朋友圈；CUA 仅 main + 主人租约 + ui-cua 开</text>
+<text x="1114" y="1192" font-size="16" fill="#334155">QQ/微信聊天面移除 ask_user_question、todo_write、第三方压缩（compress 等）；QQ 不再见语言模式</text>
+<text x="1114" y="1215" font-size="16" fill="#334155">服务端拒绝保留：能力关闭/角色不符/睡眠总闸 → 结构化 code（不只隐藏 schema）</text>
+<rect x="2124" y="901" width="1006" height="333" rx="13" fill="#ffffff" stroke="#5eead4" stroke-width="1.8"/>
+<rect x="2124" y="910" width="6" height="315" rx="3" fill="#0f766e"/>
+<text x="2142" y="935" font-size="19" font-weight="700" fill="#0f766e">提示词按日 + 上下文 / 压缩 / 台账（prompt-catalog.js）</text>
+<text x="2142" y="962" font-size="16" fill="#334155">四层：daily-manual（角色×面×本地日首次）→ session-opening（同日新会话精简）→ turn → on-demand</text>
+<text x="2142" y="985" font-size="16" fill="#334155">永不省：hard-boundary、surface-boundary（各面 *-boundary）+ backend-capabilities、工作审批/安全流程（</text>
+<text x="2142" y="1008" font-size="16" fill="#334155">approval-safety）</text>
+<text x="2142" y="1031" font-size="16" fill="#334155">prompt-daily.js 账本 prompt-injection.json（原子写/锁/备份）；跨午夜重算；睡眠不投</text>
+<text x="2142" y="1054" font-size="16" fill="#334155">常驻面 singleSession 默认 true：停用固定 30/35 万强制交接；手动/代际/损坏兜底保留</text>
+<text x="2142" y="1077" font-size="16" fill="#334155">DSH compaction-basic 提前压缩（thresholdRatio 0.62 / headroom 32768）+ 工具输出裁剪；不重造压缩算法</text>
+<text x="2142" y="1100" font-size="16" fill="#334155">work-ledger.js checkpoint ≤600 字注入；工作仍一任务一会话（固定 first，无 spine-continue）</text>
+<rect x="68" y="1414" width="492" height="218" rx="13" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+<rect x="68" y="1423" width="6" height="200" rx="3" fill="#334155"/>
+<text x="86" y="1448" font-size="19" font-weight="700" fill="#334155">主循环 · main</text>
+<text x="86" y="1475" font-size="16" fill="#334155">preset：genzai-main</text>
+<text x="86" y="1498" font-size="16" fill="#334155">resident-single-session · inner-owner</text>
+<text x="86" y="1521" font-size="16" fill="#334155">持有总闸与节律；wait 事件化长轮询 / lease 回退；同会</text>
+<text x="86" y="1544" font-size="16" fill="#334155">话续接</text>
+<text x="86" y="1567" font-size="16" fill="#334155">工具：home_* / CUA（仅主人租约）；记忆：主循环内围 </text>
+<text x="86" y="1590" font-size="16" fill="#334155">+ 按需</text>
+<rect x="582" y="1414" width="492" height="218" rx="13" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+<rect x="582" y="1423" width="6" height="200" rx="3" fill="#334155"/>
+<text x="600" y="1448" font-size="19" font-weight="700" fill="#334155">QQ · qq</text>
+<text x="600" y="1475" font-size="16" fill="#334155">preset：qq-chat-v2</text>
+<text x="600" y="1498" font-size="16" fill="#334155">single-session-per-chat · external-chat</text>
+<text x="600" y="1521" font-size="16" fill="#334155">消息驱动；群策略 called|online；工具：qq_* + 受限 </text>
+<text x="600" y="1544" font-size="16" fill="#334155">home_*</text>
+<text x="600" y="1567" font-size="16" fill="#334155">无本地执行 / CUA；旧收尾/潜水工具仅兼容保留</text>
+<text x="600" y="1590" font-size="16" fill="#334155">QQ 不做“正在输入”；补发提醒 ≤2；静默 5 分钟</text>
+<rect x="1096" y="1414" width="492" height="218" rx="13" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+<rect x="1096" y="1423" width="6" height="200" rx="3" fill="#334155"/>
+<text x="1114" y="1448" font-size="19" font-weight="700" fill="#334155">微信 · wechat</text>
+<text x="1114" y="1475" font-size="16" fill="#334155">preset：genzai-wechat</text>
+<text x="1114" y="1498" font-size="16" fill="#334155">single-session-per-chat · external-chat</text>
+<text x="1114" y="1521" font-size="16" fill="#334155">消息驱动；wx_* 含 wx_wait_for_messages + 受限 </text>
+<text x="1114" y="1544" font-size="16" fill="#334155">home_*</text>
+<text x="1114" y="1567" font-size="16" fill="#334155">无本地执行 / CUA；typingDraft 默认关</text>
+<text x="1114" y="1590" font-size="16" fill="#334155">R30 真机：未显示“对方正在输入…”，主人判定微信侧限制</text>
+<text x="1114" y="1613" font-size="16" fill="#334155">、保留设计</text>
+<rect x="1610" y="1414" width="492" height="218" rx="13" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+<rect x="1610" y="1423" width="6" height="200" rx="3" fill="#334155"/>
+<text x="1628" y="1448" font-size="19" font-weight="700" fill="#334155">B站 · bili</text>
+<text x="1628" y="1475" font-size="16" fill="#334155">preset：genzai-bili</text>
+<text x="1628" y="1498" font-size="16" fill="#334155">single-session-per-account · outer-subsystem</text>
+<text x="1628" y="1521" font-size="16" fill="#334155">生物钟 + 主循环命令；工具：bili_cli + 受限 home_*</text>
+<text x="1628" y="1544" font-size="16" fill="#334155">事件优先于生物钟；无本地执行</text>
+<rect x="2124" y="1414" width="492" height="218" rx="13" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+<rect x="2124" y="1423" width="6" height="200" rx="3" fill="#334155"/>
+<text x="2142" y="1448" font-size="19" font-weight="700" fill="#334155">工作 · work</text>
+<text x="2142" y="1475" font-size="16" fill="#334155">preset：genzai-work / genzai-work-safe / </text>
+<text x="2142" y="1498" font-size="16" fill="#334155">genzai-work-danger</text>
+<text x="2142" y="1521" font-size="16" fill="#334155">one-session-per-task · outer-subsystem</text>
+<text x="2142" y="1544" font-size="16" fill="#334155">工具按三级：genzai-work / -safe / -danger；一任务</text>
+<text x="2142" y="1567" font-size="16" fill="#334155">一会话</text>
+<text x="2142" y="1590" font-size="16" fill="#334155">工作审批 6 阶段 + 6/12 位码；只做被批准的事；记忆只读</text>
+<text x="2142" y="1613" font-size="16" fill="#334155">自己任务进度</text>
+<rect x="2638" y="1414" width="492" height="218" rx="13" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+<rect x="2638" y="1423" width="6" height="200" rx="3" fill="#334155"/>
+<text x="2656" y="1448" font-size="19" font-weight="700" fill="#334155">画画 · paint</text>
+<text x="2656" y="1475" font-size="16" fill="#334155">preset：genzai-paint</text>
+<text x="2656" y="1498" font-size="16" fill="#334155">single-session-per-character · outer-subsystem</text>
+<text x="2656" y="1521" font-size="16" fill="#334155">只按主循环派单；工具：mcp__paint__* + home_*</text>
+<text x="2656" y="1544" font-size="16" fill="#334155">常驻但空闲不烧 token；单队列</text>
+<rect x="68" y="1812" width="749" height="126" rx="13" fill="#ffffff" stroke="#93c5fd" stroke-width="1.8"/>
+<rect x="68" y="1821" width="6" height="108" rx="3" fill="#1d4ed8"/>
+<text x="86" y="1846" font-size="19" font-weight="700" fill="#1d4ed8">QQ ← SnowLuma OneBot（WS 3001 / HTTP 3000）</text>
+<text x="86" y="1873" font-size="16" fill="#334155">qq_* 工具 / 群批 / 私聊 / 补发提醒；发送间隔走统一 pacing</text>
+<text x="86" y="1896" font-size="16" fill="#334155">QQ 不做“正在输入”；群普通消息按逐群策略（called 只入历史）</text>
+<rect x="839" y="1812" width="749" height="126" rx="13" fill="#ffffff" stroke="#67e8f9" stroke-width="1.8"/>
+<rect x="839" y="1821" width="6" height="108" rx="3" fill="#0e7490"/>
+<text x="857" y="1846" font-size="19" font-weight="700" fill="#0e7490">微信 4.2.0.53 ta 的小号 ← Python 小助手（UIA）</text>
+<text x="857" y="1873" font-size="16" fill="#334155">src/bridge/wechat/* → wechat-helper（127.0.0.1 随机端口 + 每次随机令牌）</text>
+<text x="857" y="1896" font-size="16" fill="#334155">wx_* 工具；草稿占位默认关；R30 接管变体只离线验证；真实入站/发送受限项见 </text>
+<text x="857" y="1919" font-size="16" fill="#334155">WECHAT.md §13</text>
+<rect x="1610" y="1812" width="749" height="126" rx="13" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.8"/>
+<rect x="1610" y="1821" width="6" height="108" rx="3" fill="#4338ca"/>
+<text x="1628" y="1846" font-size="19" font-weight="700" fill="#4338ca">手机网关 :3199（默认关）· 仅配对主人设备</text>
+<text x="1628" y="1873" font-size="16" fill="#334155">公网对端 403 · 只放行局域网 / Tailscale 段（remote 默认关）</text>
+<text x="1628" y="1896" font-size="16" fill="#334155">手机 → 主循环 console 内围；life.* / group.policy-* / memoryAccess.* 主人动作</text>
+<rect x="2381" y="1812" width="749" height="126" rx="13" fill="#ffffff" stroke="#93c5fd" stroke-width="1.8"/>
+<rect x="2381" y="1821" width="6" height="108" rx="3" fill="#1d4ed8"/>
+<text x="2399" y="1846" font-size="19" font-weight="700" fill="#1d4ed8">B站 / 工作 / 画画适配 + MCP genzai / paint</text>
+<text x="2399" y="1873" font-size="16" fill="#334155">bili.mjs · supervisor/work.js · paint.js · scheduler.js</text>
+<text x="2399" y="1896" font-size="16" fill="#334155">仅苏醒后按各面策略派单；睡眠时 reconcile / scheduler 不派发</text>
+<text x="2399" y="1919" font-size="16" fill="#334155">能力页 文字 / 视频 / 音乐：仅主人控制面；角色经工具守卫仍受生命总闸约束</text>
+<rect x="68" y="2118" width="749" height="195" rx="13" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+<rect x="68" y="2127" width="6" height="177" rx="3" fill="#0369a1"/>
+<text x="86" y="2152" font-size="19" font-weight="700" fill="#0369a1">owner · 主人直接输入 / 内围（6 项）</text>
+<text x="86" y="2179" font-size="16" fill="#334155">owner.console → main [wake/queue]</text>
+<text x="86" y="2202" font-size="16" fill="#334155">owner.mobile-private → main [wake/queue]</text>
+<text x="86" y="2225" font-size="16" fill="#334155">owner.mobile-group → main [wake/queue]</text>
+<text x="86" y="2248" font-size="16" fill="#334155">owner.pet-task → main [wake/queue]</text>
+<text x="86" y="2271" font-size="16" fill="#334155">owner.pet-interaction → main [observe/queue]</text>
+<text x="86" y="2294" font-size="16" fill="#334155">owner.request → main [wake/queue]</text>
+<rect x="839" y="2118" width="749" height="80" rx="13" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+<rect x="839" y="2127" width="6" height="62" rx="3" fill="#0369a1"/>
+<text x="857" y="2152" font-size="19" font-weight="700" fill="#0369a1">command · 命令 / 派单（1 项）</text>
+<text x="857" y="2179" font-size="16" fill="#334155">command.state → main [wake/queue]</text>
+<rect x="1610" y="2118" width="749" height="103" rx="13" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+<rect x="1610" y="2127" width="6" height="85" rx="3" fill="#0369a1"/>
+<text x="1628" y="2152" font-size="19" font-weight="700" fill="#0369a1">approval · 主人审批（2 项）</text>
+<text x="1628" y="2179" font-size="16" fill="#334155">owner.approval.owner-code → main [wake/queue]</text>
+<text x="1628" y="2202" font-size="16" fill="#334155">owner.approval.memory-forget → main [wake/queue]</text>
+<rect x="2381" y="2118" width="749" height="126" rx="13" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+<rect x="2381" y="2127" width="6" height="108" rx="3" fill="#0369a1"/>
+<text x="2399" y="2152" font-size="19" font-weight="700" fill="#0369a1">mailbox · 留言 / 回执（3 项）</text>
+<text x="2399" y="2179" font-size="16" fill="#334155">mailbox.for-main → main [wake/queue]</text>
+<text x="2399" y="2202" font-size="16" fill="#334155">mailbox.work-result → main [wake/queue]</text>
+<text x="2399" y="2225" font-size="16" fill="#334155">mailbox.system-nudge → main [none/drop] merge→mailbox.for-main</text>
+<rect x="839" y="2218" width="749" height="103" rx="13" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+<rect x="839" y="2227" width="6" height="85" rx="3" fill="#0369a1"/>
+<text x="857" y="2252" font-size="19" font-weight="700" fill="#0369a1">self · ta 给自己排的任务（2 项）</text>
+<text x="857" y="2279" font-size="16" fill="#334155">self.task-due → main [wake/queue]</text>
+<text x="857" y="2302" font-size="16" fill="#334155">self.intent-due → main [none/drop] merge→self.task-due,rhythm.self-heartbeat</text>
+<rect x="1610" y="2241" width="749" height="126" rx="13" fill="#ffffff" stroke="#fcd34d" stroke-width="1.8"/>
+<rect x="1610" y="2250" width="6" height="108" rx="3" fill="#b45309"/>
+<text x="1628" y="2275" font-size="19" font-weight="700" fill="#b45309">rhythm · 主循环自驱节律（3 项）</text>
+<text x="1628" y="2302" font-size="16" fill="#334155">rhythm.self-heartbeat → main [wake/drop]</text>
+<text x="1628" y="2325" font-size="16" fill="#334155">rhythm.active-heartbeat → main [wake/drop]</text>
+<text x="1628" y="2348" font-size="16" fill="#334155">rhythm.state-heartbeat → main [observe/observe]</text>
+<rect x="2381" y="2264" width="749" height="103" rx="13" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+<rect x="2381" y="2273" width="6" height="85" rx="3" fill="#0369a1"/>
+<text x="2399" y="2298" font-size="19" font-weight="700" fill="#0369a1">alarm · 闹铃 / 立刻唤醒（2 项）</text>
+<text x="2399" y="2325" font-size="16" fill="#334155">owner.wake-now → main [wake/wake]</text>
+<text x="2399" y="2348" font-size="16" fill="#334155">alarm.due → main [wake/wake]</text>
+<rect x="68" y="2333" width="749" height="149" rx="13" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.8"/>
+<rect x="68" y="2342" width="6" height="131" rx="3" fill="#0369a1"/>
+<text x="86" y="2367" font-size="19" font-weight="700" fill="#0369a1">system · 异常 / 启动恢复（4 项）</text>
+<text x="86" y="2394" font-size="16" fill="#334155">anomaly.resume → main [wake/queue]</text>
+<text x="86" y="2417" font-size="16" fill="#334155">anomaly.turn-stuck → main [wake/queue]</text>
+<text x="86" y="2440" font-size="16" fill="#334155">system.startup-recover → main [wake/observe]</text>
+<text x="86" y="2463" font-size="16" fill="#334155">wait.lease → none [none/drop]</text>
+<rect x="839" y="2341" width="749" height="218" rx="13" fill="#ffffff" stroke="#67e8f9" stroke-width="1.8"/>
+<rect x="839" y="2350" width="6" height="200" rx="3" fill="#0e7490"/>
+<text x="857" y="2375" font-size="19" font-weight="700" fill="#0e7490">conversation · 聊天会话事件（7 项）</text>
+<text x="857" y="2402" font-size="16" fill="#334155">chat.qq.inbound → chat.qq [wake/queue]</text>
+<text x="857" y="2425" font-size="16" fill="#334155">chat.qq.followup-due → chat.qq [wake/drop]</text>
+<text x="857" y="2448" font-size="16" fill="#334155">chat.qq.silence-expired → none [none/drop]</text>
+<text x="857" y="2471" font-size="16" fill="#334155">chat.wechat.inbound → chat.wechat [wake/queue]</text>
+<text x="857" y="2494" font-size="16" fill="#334155">chat.wechat.command → chat.wechat [wake/queue]</text>
+<text x="857" y="2517" font-size="16" fill="#334155">chat.wechat.followup-due → chat.wechat [wake/drop]</text>
+<text x="857" y="2540" font-size="16" fill="#334155">chat.wechat.silence-expired → none [none/drop]</text>
+<rect x="1610" y="2387" width="749" height="149" rx="13" fill="#ffffff" stroke="#93c5fd" stroke-width="1.8"/>
+<rect x="1610" y="2396" width="6" height="131" rx="3" fill="#1d4ed8"/>
+<text x="1628" y="2421" font-size="19" font-weight="700" fill="#1d4ed8">subsystem · 子系统派单 / 事件（4 项）</text>
+<text x="1628" y="2448" font-size="16" fill="#334155">subsystem.bili.event → bili [wake/queue]</text>
+<text x="1628" y="2471" font-size="16" fill="#334155">subsystem.bili.clock → bili [wake/queue]</text>
+<text x="1628" y="2494" font-size="16" fill="#334155">subsystem.work.dispatch → work [wake/queue]</text>
+<text x="1628" y="2517" font-size="16" fill="#334155">subsystem.paint.dispatch → paint [wake/queue]</text>
+<rect x="2381" y="2387" width="749" height="80" rx="13" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.8"/>
+<rect x="2381" y="2396" width="6" height="62" rx="3" fill="#6d28d9"/>
+<text x="2399" y="2421" font-size="19" font-weight="700" fill="#6d28d9">memory · 记忆整理（1 项）</text>
+<text x="2399" y="2448" font-size="16" fill="#334155">memory.consolidation-result → main [none/drop] merge→mailbox.for-main</text>
+<rect x="2381" y="2487" width="749" height="103" rx="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+<rect x="2381" y="2496" width="6" height="85" rx="3" fill="#64748b"/>
+<text x="2399" y="2521" font-size="19" font-weight="700" fill="#64748b">notice · 看护 / 安全（只观察）（2 项）</text>
+<text x="2399" y="2548" font-size="16" fill="#334155">health.watch → none [observe/observe]</text>
+<text x="2399" y="2571" font-size="16" fill="#334155">security.event → none [observe/observe]</text>
+<rect x="68" y="2502" width="749" height="356" rx="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+<rect x="68" y="2511" width="6" height="338" rx="3" fill="#64748b"/>
+<text x="86" y="2536" font-size="19" font-weight="700" fill="#64748b">legacy · 旧源（退场 / 并入）（11 项）</text>
+<text x="86" y="2563" font-size="16" fill="#334155">chat.qq.timer-legacy → chat.qq [none/drop] merge→chat.qq.followup-due,</text>
+<text x="86" y="2586" font-size="16" fill="#334155">chat.qq.silence-expired</text>
+<text x="86" y="2609" font-size="16" fill="#334155">memory.revision → main [none/drop] retire</text>
+<text x="86" y="2632" font-size="16" fill="#334155">wait.timeout → main [none/drop] retire</text>
+<text x="86" y="2655" font-size="16" fill="#334155">heartbeat.state → main [none/drop] retire</text>
+<text x="86" y="2678" font-size="16" fill="#334155">offline-resume → main [none/drop] retire</text>
+<text x="86" y="2701" font-size="16" fill="#334155">kernel.tick → main [none/drop] retire</text>
+<text x="86" y="2724" font-size="16" fill="#334155">kernel.think → main [none/drop] retire</text>
+<text x="86" y="2747" font-size="16" fill="#334155">watchdog.legacy → main [none/drop] retire</text>
+<text x="86" y="2770" font-size="16" fill="#334155">recall → main [none/drop] retire</text>
+<text x="86" y="2793" font-size="16" fill="#334155">handoff.auto-context → main [none/drop] retire</text>
+<text x="86" y="2816" font-size="16" fill="#334155">console.self-work-block → main [none/drop] merge→self.task-due,</text>
+<text x="86" y="2839" font-size="16" fill="#334155">rhythm.self-heartbeat</text>
+<rect x="68" y="3038" width="1006" height="149" rx="13" fill="#ffffff" stroke="#fca5a5" stroke-width="1.8"/>
+<rect x="68" y="3047" width="6" height="131" rx="3" fill="#b91c1c"/>
+<text x="86" y="3072" font-size="19" font-weight="700" fill="#b91c1c">life.json · 生命总闸状态</text>
+<text x="86" y="3099" font-size="16" fill="#334155">state ∈ {awake | sleeping} · alarms[] kind ∈ {once | daily} · 上限 maxAlarms=64</text>
+<text x="86" y="3122" font-size="16" fill="#334155">唯一写：life-store / life-service；写前备份 backups/life/ + 同目录临时文件 + rename + 审计</text>
+<text x="86" y="3145" font-size="16" fill="#334155">wake sources ∈ {init | alarm | manual | owner；normalizeLife 容错（缺失/损坏 → awake）；旧 mainEnergyMode 已</text>
+<text x="86" y="3168" font-size="16" fill="#334155">不作门控</text>
+<rect x="1096" y="3038" width="1006" height="149" rx="13" fill="#ffffff" stroke="#fcd34d" stroke-width="1.8"/>
+<rect x="1096" y="3047" width="6" height="131" rx="3" fill="#b45309"/>
+<text x="1114" y="3072" font-size="19" font-weight="700" fill="#b45309">rhythm.json · 节律节拍锚点</text>
+<text x="1114" y="3099" font-size="16" fill="#334155">beats ∈ {state | self | active} · model beats {self | active} · actions {none | self | active}</text>
+<text x="1114" y="3122" font-size="16" fill="#334155">lastStateAt / lastBeatAt / stateBeatCount / lastRealEventAt / 各层 adjusted*At</text>
+<text x="1114" y="3145" font-size="16" fill="#334155">状态心跳零模型；self/active 先持久化再 wakeMain；睡眠完全停止；损坏 → 安全默认 + 备份</text>
+<rect x="2124" y="3038" width="1006" height="149" rx="13" fill="#ffffff" stroke="#67e8f9" stroke-width="1.8"/>
+<rect x="2124" y="3047" width="6" height="131" rx="3" fill="#0e7490"/>
+<text x="2142" y="3072" font-size="19" font-weight="700" fill="#0e7490">conversation-engine.json · chat-policy-state-*.json</text>
+<text x="2142" y="3099" font-size="16" fill="#334155">引擎：idle | active | waiting | followup_due | closed；anchorAt / activeLeaseUntil / pendingFollowUp / queue / </text>
+<text x="2142" y="3122" font-size="16" fill="#334155">seenEventIds</text>
+<text x="2142" y="3145" font-size="16" fill="#334155">群运行态（按 QQ|微信|手机 分文件）：在线待批 / 冷却 / 每日计数 / 主动 pending / firedIds</text>
+<text x="2142" y="3168" font-size="16" fill="#334155">原子写；损坏改名留证回退空状态；评估静默优先；同 eventId 幂等、重启不重复不漏</text>
+<rect x="68" y="3211" width="1006" height="149" rx="13" fill="#ffffff" stroke="#67e8f9" stroke-width="1.8"/>
+<rect x="68" y="3220" width="6" height="131" rx="3" fill="#0e7490"/>
+<text x="86" y="3245" font-size="19" font-weight="700" fill="#0e7490">chat-policies.json · 逐群策略（按角色隔离）</text>
+<text x="86" y="3272" font-size="16" fill="#334155">每群 mode ∈ {called | online}（默认 called）· aliases/codewords（主人设，角色不能改）</text>
+<text x="86" y="3295" font-size="16" fill="#334155">online{windowMs 45s, afterMessages 10, cooldownMs, dailyMax} · proactive{enabled:false, windows[], </text>
+<text x="86" y="3318" font-size="16" fill="#334155">dailyMax, cooldownMs} 默认关</text>
+<text x="86" y="3341" font-size="16" fill="#334155">唯一写：chat-policy-runtime；越界/重叠/空规则/未知字段拒绝；写前备份 backups/chat-policies/</text>
+<rect x="1096" y="3211" width="1006" height="149" rx="13" fill="#ffffff" stroke="#5eead4" stroke-width="1.8"/>
+<rect x="1096" y="3220" width="6" height="131" rx="3" fill="#0f766e"/>
+<text x="1114" y="3245" font-size="19" font-weight="700" fill="#0f766e">prompt-injection.json · work-ledger.json</text>
+<text x="1114" y="3272" font-size="16" fill="#334155">按日账本 daily-manual / session-opening / turn / on-demand（day / hash / sessionId / deliveredAt）</text>
+<text x="1114" y="3295" font-size="16" fill="#334155">轻量台账 checkpoint：20 条 · 单条 200 字 · 注入 ≤600 字；done 不注入；按角色/会话隔离</text>
+<text x="1114" y="3318" font-size="16" fill="#334155">跨日 / 重启 / 压缩保留；不是第二套记忆；备份 + 原子写；注入只给对应面/会话</text>
+<rect x="2124" y="3211" width="1006" height="149" rx="13" fill="#ffffff" stroke="#b8c4d2" stroke-width="1.8"/>
+<rect x="2124" y="3220" width="6" height="131" rx="3" fill="#475569"/>
+<text x="2142" y="3245" font-size="19" font-weight="700" fill="#475569">DSH-sessions · 会话 + compaction-basic + 工具输出裁剪</text>
+<text x="2142" y="3272" font-size="16" fill="#334155">常驻面单会话持续（main / qq / wechat / bili / paint）；工作一任务一会话</text>
+<text x="2142" y="3295" font-size="16" fill="#334155">提前压缩：thresholdRatio 0.62 · headroomTokens 32768 · retainRatio 0.12 · maxTokens 8192 · auto true</text>
+<text x="2142" y="3318" font-size="16" fill="#334155">不再固定 30/35 万强制交接；只有手动 / 代际 / 角色切换 / 会话损坏 / 压缩失败才换新会话并带精简交接</text>
+<rect x="68" y="3384" width="1006" height="149" rx="13" fill="#ffffff" stroke="#b8c4d2" stroke-width="1.8"/>
+<rect x="68" y="3393" width="6" height="131" rx="3" fill="#475569"/>
+<text x="86" y="3418" font-size="19" font-weight="700" fill="#475569">mainWakeQueue · 耐久队列 / 收件箱</text>
+<text x="86" y="3445" font-size="16" fill="#334155">state.mainWakeQueue：上限 50，同 reason+detail 60s 合并；醒来 replayMainWakeQueue ≤8 条逐条重放</text>
+<text x="86" y="3468" font-size="16" fill="#334155">console-inbox · mailbox · inbox/commands · 微信 unread/outbox · 手机房间公开消息</text>
+<text x="86" y="3491" font-size="16" fill="#334155">睡眠只入队不丢；醒后恢复；rhythm 与旧退役理由不堆积；忙/又睡放回队首</text>
+<rect x="1096" y="3384" width="1006" height="149" rx="13" fill="#ffffff" stroke="#c4b5fd" stroke-width="1.8"/>
+<rect x="1096" y="3393" width="6" height="131" rx="3" fill="#6d28d9"/>
+<text x="1114" y="3418" font-size="19" font-weight="700" fill="#6d28d9">memory-v2 / inner-state / 角色卡 / 技巧（角色目录）</text>
+<text x="1114" y="3445" font-size="16" fill="#334155">短时 / 长时 / 关键 / 归档 + 数字生命卡；写入口 memory-write-service（统一旁路读/写）</text>
+<text x="1114" y="3468" font-size="16" fill="#334155">inner / outer / vacuum 判定只在 memory-policy；聊天、记忆、内心正文不整删；真空读侧过滤不改旧正文</text>
+<text x="1114" y="3491" font-size="16" fill="#334155">内心 inner-state 数值只由角色自己用 home_inner_state 更新（桌宠/页面只读派生）</text>
+<rect x="2124" y="3384" width="1006" height="149" rx="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+<rect x="2124" y="3393" width="6" height="131" rx="3" fill="#64748b"/>
+<text x="2142" y="3418" font-size="19" font-weight="700" fill="#64748b">wechat.send.typingDraft · 微信草稿占位（默认关）</text>
+<text x="2142" y="3445" font-size="16" fill="#334155">enabled:false（默认，只认真布尔 true）· 仅首条纯文字无引用 · holdMs 复用首条延迟、不叠加</text>
+<text x="2142" y="3468" font-size="16" fill="#334155">placed → 逐字回读守护 holdMs → submitted 一次回车；改字/切窗/切会话/已有草稿 → interrupted 零回车、不回落普通发</text>
+<text x="2142" y="3491" font-size="16" fill="#334155">送</text>
+<text x="2142" y="3514" font-size="16" fill="#334155">R30 真机：4 次 placed→submitted ok；主号窗口未显示“对方正在输入…”，主人判定微信侧限制、保留设计；默认关</text>
+<polyline points="1420,438 1420,486 1420,486 1420,534" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1420,534 1413,518 1427,518" fill="#1e293b"/>
+<rect x="825" y="469" width="1190" height="34" rx="17" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="1420" y="492" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">主人受权控制面：console-token · /api/life · /api/chat-policies · /api/memory-access（手机仅配对设备加密信封；主人控制面不受总闸拦）</text>
+<polyline points="780,1262 780,1310 780,1310 780,1358" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="780,1358 773,1342 787,1342" fill="#1e293b"/>
+<rect x="270" y="1293" width="1021" height="34" rx="17" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="780" y="1316" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">总闸：sleeping 冻结六面 · 唤醒/派单同会话续接 · 节律仅主循环 · 按面按日提示词 + 提前压缩/台账 · 工具按角色/场景/能力</text>
+<polyline points="2620,1756 2620,1708 2620,1708 2620,1660" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="2620,1660 2627,1676 2613,1676" fill="#1e293b"/>
+<polygon points="2620,1756 2613,1740 2627,1740" fill="#1e293b"/>
+<rect x="2181" y="1691" width="878" height="34" rx="17" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="2620" y="1714" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">入站：通道轮询/WS → 桥接（去重/白名单/群策略）→ 事件源　｜　出站：只走工具（受总闸/节奏/草稿守卫）</text>
+<polyline points="1120,1966 1120,2014 1120,2014 1120,2062" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1120,2062 1113,2046 1127,2046" fill="#1e293b"/>
+<rect x="668" y="1997" width="904" height="34" rx="17" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="1120" y="2020" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">入站事件 → 事件源（真实消息 / 群触发 / 补发 / 闹铃 / 主人立刻唤醒 / 自驱节律 / 工作 / mailbox / 控制台 …）</text>
+<polyline points="2300,2886 2300,2934 2300,2934 2300,2982" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="2300,2982 2293,2966 2307,2966" fill="#1e293b"/>
+<polygon points="2300,2886 2307,2902 2293,2902" fill="#1e293b"/>
+<rect x="1969" y="2917" width="662" height="34" rx="17" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+<text x="2300" y="2940" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">事件推进状态机 与 状态恢复后重放/评估（不丢不重；每个状态的唯一写者见卡片）</text>
+<rect x="40" y="3605" width="3120" height="144" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="64" y="3637" font-size="21" font-weight="700" fill="#0f172a">读图与不变量（自动检查：scripts/test-role-architecture-delivery.mjs）</text>
+<text x="64" y="3660" font-size="17" fill="#334155">读图：控制面（仅主人）→ 运行层（总闸/节律/聊天/记忆/工具/提示词）→ 六个 DSH 会话族 与 外部通道；事件源按 awake/sleeping 策略投到目标面或只观察；merge/retire 的旧源不再唤醒。</text>
+<text x="64" y="3685" font-size="17" fill="#334155">本图为注册表驱动的海报（SVG/PNG 同一布局）；逐组事件的源→目标连线标签、完整关系表与证据见 docs/architecture/P74-role-runtime.mmd 与 docs/ROLE-RUNTIME-RELATIONS.md；校验 node scripts/test-role-architecture-delivery.mjs。</text>
+<text x="64" y="3710" font-size="17" fill="#334155">颜色：红=生命总闸/睡眠 · 橙=节律 · 青=聊天/群策略 · 紫=记忆围栏 · 蓝=工具/外部适配 · 绿=提示词/上下文/台账 · 靛=主人控制面 · 灰=（默认关/退役/旧源）。</text>
+<text x="64" y="3735" font-size="17" font-weight="700" fill="#334155">统计（来自注册表，实时计算）：事件 48 · 记忆分类 13 + 读者 13 · 工具能力 43 · 提示词层 4 + 面 6 · 页面 10 · 状态 10 · 横切铁律 11</text>
+</svg>

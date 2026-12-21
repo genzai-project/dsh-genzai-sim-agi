@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "id": "cloud.minimax.tts",
+  "displayName": "MiniMax 语音合成（云端 · 按字符计费）",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "cloud",
+  "provider": {
+    "name": "minimax",
+    "vendor": "MiniMax",
+    "implementation": "MiniMax 开放平台（国内）T2A v2 同步语音合成 HTTP：POST https://api.minimax.cn/v1/t2a_v2",
+    "docs": ["https://platform.minimax.cn/docs/api-reference/speech-t2a-http", "https://platform.minimax.cn/docs/pricing/overview"]
+  },
+  "description": "云端说话/配音（不是唱歌）：MiniMax T2A v2 官方接口，按计费字符数收费。默认永远不会自动选用：须主人显式选择、设置三档额度并启用该付费适配器。未真实调用验证（S10）。",
+  "capabilities": [
+    {
+      "id": "speak",
+      "modes": ["default"],
+      "models": [
+        {
+          "id": "speech-2.8-hd",
+          "label": "MiniMax speech-2.8-hd（云端 · HD）",
+          "input": ["text"],
+          "output": ["audio"],
+          "limits": { "maxInputChars": 3000 },
+          "params": {
+            "voice": { "type": "string", "default": "male-qn-qingse" },
+            "speed": { "type": "number", "min": 0.5, "max": 2, "default": 1 },
+            "language": { "type": "string", "enum": ["zh", "en", "yue", "ja", "ko", "auto"], "default": "auto" },
+            "format": { "type": "string", "enum": ["wav"], "default": "wav" }
+          }
+        },
+        {
+          "id": "speech-2.8-turbo",
+          "label": "MiniMax speech-2.8-turbo（云端 · Turbo）",
+          "input": ["text"],
+          "output": ["audio"],
+          "limits": { "maxInputChars": 3000 },
+          "params": {
+            "voice": { "type": "string", "default": "male-qn-qingse" },
+            "speed": { "type": "number", "min": 0.5, "max": 2, "default": 1 },
+            "language": { "type": "string", "enum": ["zh", "en", "yue", "ja", "ko", "auto"], "default": "auto" },
+            "format": { "type": "string", "enum": ["wav"], "default": "wav" }
+          }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": { "schema": { "type": "object", "properties": {}, "additionalProperties": false } },
+  "secrets": [
+    { "ref": "MINIMAX_API_KEY", "purpose": "MiniMax 开放平台（国内 api.minimax.cn）API Key；仅用于 Authorization: Bearer，不落日志/账本/返回", "required": true }
+  ],
+  "access": {
+    "callers": ["main"],
+    "network": "cloud",
+    "readsLocalFiles": false,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": ["life", "profile", "selfWork", "intent"]
+  },
+  "health": {
+    "checks": [
+      { "id": "minimax-credential", "kind": "credentials", "target": "MINIMAX_API_KEY", "hint": "在 DSH 凭据中配置 MINIMAX_API_KEY（MiniMax 开放平台·国内）" }
+    ],
+    "timeoutMs": 1500,
+    "cacheTtlMs": 5000,
+    "fixHint": "缺 MINIMAX_API_KEY 时健康=unconfigured（零网络请求）；有凭据也不代表账号已开通语音合成或有余额（S10 由主人确认）"
+  },
+  "cost": {
+    "billable": true,
+    "unit": "char",
+    "currency": "CNY",
+    "pricing": [
+      {
+        "model": "speech-2.8-hd",
+        "unit": "char",
+        "unitPriceMicros": 350,
+        "minChargeMicros": 0,
+        "priceSource": "https://platform.minimax.cn/docs/pricing/overview 定价概览·语音合成：同步语音合成 speech-2.8-hd 3.50 元/万字符（官方计价口径：1 个汉字=2 字符，其余每字符=1；估算按上界取文本长度×2 计费字符）",
+        "pricedAt": "2026-12-20"
+      },
+      {
+        "model": "speech-2.8-turbo",
+        "unit": "char",
+        "unitPriceMicros": 200,
+        "minChargeMicros": 0,
+        "priceSource": "https://platform.minimax.cn/docs/pricing/overview 定价概览·语音合成：同步语音合成 speech-2.8-turbo 2.00 元/万字符（官方计价口径：1 个汉字=2 字符，其余每字符=1；估算按上界取文本长度×2 计费字符）",
+        "pricedAt": "2026-12-20"
+      }
+    ],
+    "estimate": "upper_bound",
+    "unknownPrice": "deny"
+  },
+  "tests": {
+    "offline": ["scripts/test-voice-cloud-adapters.mjs"],
+    "liveChecklist": [
+      "S10（需主人在场、设额度并显式启用后）：用一句最短中文走 adapter=cloud.minimax.tts，核对计费字符/到账/音质",
+      "S10：把额度设极小值，确认未发出任何云端请求（HTTP spy/账本零 hold）",
+      "S10：确认 MINIMAX_API_KEY 账号已开通语音合成并有余额；未开通时保持未验证"
+    ]
+  },
+  "source": {
+    "license": "MiniMax 开放平台服务条款；适配器为本项目自写 HTTP 调用代码，不随包分发任何模型/音色/权重",
+    "licenseNote": "官方公开文档核实于 2026-12-20：T2A v2 请求/响应形状与价格；迷你/高清模型按字符计费。未真实调用付费云；账号开通/余额/区域不在本轮验证范围",
+    "verifiedAt": "2026-12-20",
+    "evidence": ["_work/P76/s5/R15.md"]
+  },
+  "notes": "只做说话（speak），不做唱歌/歌曲（无 sing/song 模式；MiniMax 音乐生成接口自 2026-08-20 起不再面向新用户开放，未接入）。请求：model/text/stream:false/output_format:'hex'/voice_setting{voice_id,speed,vol,pitch}/audio_setting{sample_rate:32000,format:'wav',channel:1}/可选 language_boost。响应 data.audio 为 hex 编码 WAV；extra_info.audio_length 为时长（ms）、usage_characters 为实际计费字符数。估价=文本长度×2×单价（上界）；结算按 usage_characters 实际计费字符×单价，无 usage 时按估价保守结算 unverified。音色默认 male-qn-qingse（官网示例系统音色）；voice 可换官方系统/复刻音色 ID（姓名不对/不存在由供应商报 2013 → CAPABILITY_INVALID_ARGS）。取消会中止本地 HTTP 等待，但可能已到达供应商，按预估保守结算（不声明未计费）。结果只返回 MediaRef，不自动发送到 QQ/微信/手机。"
+}

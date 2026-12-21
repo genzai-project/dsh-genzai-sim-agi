@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "kind": "genzai.pet-motion-graph",
+  "id": "skin-template-graph",
+  "rev": "r1",
+  "safetyPose": "idle",
+  "nodes": [
+    {
+      "id": "idle",
+      "label": "站立待机",
+      "role": "core",
+      "direction": "front",
+      "anchor": { "src": "anchors/idle.png", "width": 160, "height": 160, "feetX": 0.5, "feetY": 0.94 },
+      "defaultLoop": "idle-loop",
+      "loops": [
+        { "id": "idle-loop", "kind": "static", "src": "loops/idle-loop.webm", "durationMs": 1000 }
+      ],
+      "tags": ["calm"],
+      "interruptible": true,
+      "minDwellMs": 0
+    },
+    {
+      "id": "sit",
+      "label": "坐下",
+      "role": "core",
+      "direction": "three-quarter",
+      "anchor": { "src": "anchors/sit.png", "width": 160, "height": 160, "feetX": 0.5, "feetY": 0.96 },
+      "defaultLoop": "sit-loop",
+      "loops": [
+        { "id": "sit-loop", "kind": "static", "src": "loops/sit-loop.webm", "durationMs": 1000 }
+      ],
+      "tags": ["rest"],
+      "interruptible": true,
+      "minDwellMs": 0
+    },
+    {
+      "id": "wave",
+      "label": "挥手招呼",
+      "role": "ext",
+      "direction": "front",
+      "anchor": { "src": "anchors/wave.png", "width": 160, "height": 160, "feetX": 0.5, "feetY": 0.94 },
+      "defaultLoop": "wave-loop",
+      "loops": [
+        { "id": "wave-loop", "kind": "cycle", "src": "loops/wave-loop.webm", "durationMs": 1200 }
+      ],
+      "tags": ["greet"],
+      "interruptible": true,
+      "minDwellMs": 0
+    }
+  ],
+  "edges": [
+    { "id": "idle-to-sit", "label": "坐下", "from": "idle", "to": "sit", "src": "edges/idle-to-sit.webm", "durationMs": 1000, "weight": 1, "cooldownMs": 2000, "priority": 0, "interruptible": true, "tags": ["settle"] },
+    { "id": "sit-to-idle", "label": "站起", "from": "sit", "to": "idle", "src": "edges/sit-to-idle.webm", "durationMs": 1000, "weight": 1, "cooldownMs": 0, "priority": 0, "interruptible": true, "tags": ["settle"] },
+    { "id": "idle-to-wave", "label": "抬手挥挥", "from": "idle", "to": "wave", "src": "edges/idle-to-wave.webm", "durationMs": 1000, "weight": 1, "cooldownMs": 3000, "priority": 0, "interruptible": true, "tags": ["greet"] },
+    { "id": "wave-to-idle", "label": "挥完手", "from": "wave", "to": "idle", "src": "edges/wave-to-idle.webm", "durationMs": 1000, "weight": 1, "cooldownMs": 0, "priority": 0, "interruptible": true, "tags": ["greet"] }
+  ],
+  "routes": [
+    {
+      "id": "greet-wave",
+      "label": "打个招呼",
+      "steps": [
+        { "kind": "pose", "pose": "idle", "holdMs": 0 },
+        { "kind": "edge", "edge": "idle-to-wave" },
+        { "kind": "pose", "pose": "wave", "holdMs": 500, "loops": 0 },
+        { "kind": "edge", "edge": "wave-to-idle" },
+        { "kind": "pose", "pose": "idle", "holdMs": 0 }
+      ],
+      "repeat": 1,
+      "timeoutMs": 12000,
+      "weight": 1,
+      "priority": 0,
+      "cooldownMs": 0,
+      "interruptible": true,
+      "tags": ["greet"]
+    }
+  ],
+  "capabilities": {
+    "flash": {
+      "poses": ["idle", "sit", "wave"],
+      "loops": ["idle-loop", "sit-loop", "wave-loop"],
+      "edges": ["idle-to-sit", "sit-to-idle", "idle-to-wave", "wave-to-idle"],
+      "routes": ["greet-wave"]
+    }
+  },
+  "legacy": { "chainAliases": {}, "unsupportedChains": {} },
+  "selection": { "autoAfterMs": 1200, "avoidRepeat": true }
+}

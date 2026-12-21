@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "id": "local.audiocpp.song",
+  "displayName": "本地歌曲生成 · ACE-Step 1.5 Turbo（audio.cpp）",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": {
+    "name": "audio.cpp",
+    "vendor": "ACE Studio / StepFun",
+    "implementation": "audiocpp_cli --task gen --family ace_step（本机 Vulkan，48kHz 立体声，非流式）"
+  },
+  "description": "本机免费歌曲/纯音乐生成：ACE-Step 1.5 Turbo 按歌词生成带人声歌曲（不给歌词则纯音乐），输出 48kHz 立体声 WAV，只作为 MediaRef 返回、不自动发送。是 text2music 歌曲生成，不是指定音色/指定话语的歌声合成（sing 仍不提供）。",
+  "capabilities": [
+    {
+      "id": "song",
+      "modes": ["default"],
+      "models": [
+        {
+          "id": "audiocpp-ace-step",
+          "label": "ACE-Step 1.5 Turbo（本地歌曲生成 · 支持歌词）",
+          "input": ["text"],
+          "output": ["audio"],
+          "limits": { "maxDurationSec": 60, "maxInputChars": 1200 },
+          "params": {
+            "lyrics": { "type": "string" },
+            "instrumental": { "type": "boolean" },
+            "durationSec": { "type": "number", "min": 5, "max": 60, "default": 15 }
+          }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": { "schema": { "type": "object", "properties": {}, "additionalProperties": false } },
+  "secrets": [],
+  "access": {
+    "callers": ["main"],
+    "network": "none",
+    "readsLocalFiles": false,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": ["life", "profile", "selfWork", "intent"]
+  },
+  "health": {
+    "checks": [
+      { "id": "audiocpp-cli", "kind": "file", "target": "<本机路径>", "hint": "需要本机 audio.cpp 运行时 audiocpp_cli.exe（不自动启动/下载）" },
+      { "id": "acestep-weights", "kind": "file", "target": "<本机路径>", "hint": "需要本机 ACE-Step 1.5 Turbo q8_0 权重（主人 2026-12-20 批准下载；不自动下载）" }
+    ],
+    "timeoutMs": 1500,
+    "cacheTtlMs": 3000,
+    "fixHint": "需要 audiocpp_cli 与已通过真实冒烟的 ACE-Step 1.5 Turbo 权重；缺任一项健康=unconfigured，不访问外网、不下载权重"
+  },
+  "cost": { "billable": false, "unit": "request", "estimate": "exact_or_upper_bound", "unknownPrice": "deny" },
+  "tests": {
+    "offline": ["scripts/test-voice-song-adapter.mjs"],
+    "liveChecklist": [
+      "需先解决本机 audio.cpp 0.9.8-mr3 加载 ACE-Step 时 0xC0000409 的问题（换修复版运行时或更大显存/内存环境，由主人另行决定），再重跑真实冒烟并更新 VERIFICATION.verified",
+      "冒烟通过后：用统一入口跑一首短歌（歌词）与一首纯音乐，试听人声/咬字/质量，并确认时长范围/取消/超时/失败不假成功"
+    ]
+  },
+  "source": {
+    "license": "MIT（ACE-Step 1.5 上游 LICENSE）；权重主人 2026-12-20 批准下载到本机、不随包分发；适配器为自写代码",
+    "licenseNote": "主人 2026-12-20 明确批准下载 ACE-Step 1.5 Turbo q8_0（约 5.76GiB、MIT、约 4GB 显存）；未下载/未接受其他新模型或许可。train data 声明属模型卡声明、不是许可证条款",
+    "verifiedAt": "2026-12-20",
+    "evidence": ["_work/P76/s5/R14-ACE.md", "_work/P76/s5/logs/smoke-ace-step-cli.log", "_work/P76/s5/logs/smoke-ace-step-e2e.log"]
+  },
+  "notes": "2026-12-20 真实本地冒烟（主人批准下载并校验：6,185,468,096 B，sha256 与 HF audio-cpp/audio.cpp-gguf 元数据 lfs.oid 一致）失败：本机 audio.cpp 0.9.8-mr3-acemusic 在 --task gen --family ace_step --backend vulkan 加载阶段约 4.7–6.2s 以 0xC0000409 退出（GPU 峰值约 2.29–2.34GB，stdout 停在 ace_step.planner.weights.buffer_name Vulkan0），无 WAV 输出；补/不补 --text、显式 --task-route、ASCII 歌词/纯音乐、mem_saver、enable_thinking=false、--model 用目录等变体同样崩溃；--backend cpu 约 1s 也 0xC0000409。因此 VERIFICATION.verified=false、健康=unconfigured（ACESTEP_SMOKE_FAILED），home_capability run capability=song 返回 CAPABILITY_NOT_CONFIGURED，不注册为可用；参数范围（durationSec 5–60 默认 15 等）是保守预设、未在真实生成中验证。本机已是最新 release v0.9.8-mr3-acemusic；官方 ACE-Step 内存报告基于 RTX 3090 24GB，Mirli 目录的 4GB 显存估计与本机实测不符。未擅自下载 bf16/其他模型；weights 保留在本机。sing 仍不提供（ACE-Step 是 text2music 歌曲生成，不是歌声合成/克隆）。"
+}

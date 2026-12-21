@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "code": "WECHAT_WINDOW_NOT_FOUND",
+  "error": "找不到微信主窗口",
+  "hint": "确认微信已登录且主窗口未被关闭；小助手会等窗口恢复后再试"
+}

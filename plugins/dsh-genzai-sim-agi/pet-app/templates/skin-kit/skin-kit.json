@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "kind": "genzai.pet-skin-kit",
+  "id": "skin-template",
+  "name": "新皮肤模板（视频动作包）",
+  "form": "flash",
+  "route": "video",
+  "version": "0.1.0",
+  "status": "template",
+  "license": {
+    "name": "模板占位（待填）",
+    "commercialUse": false,
+    "attribution": "TODO：署名/来源说明"
+  },
+  "sources": [
+    {
+      "kind": "template",
+      "tool": "",
+      "note": "TODO：换掉这条占位；逐张图/逐段视频记录来源、工具、提示词/种子、次数与许可"
+    }
+  ],
+  "files": {
+    "skin": "skin.json",
+    "graph": "motion-graph.json",
+    "preview": "preview.png",
+    "ledger": "sources/ledger.json",
+    "readme": "README.md"
+  },
+  "limits": {},
+  "notes": "复制方式：node plugins/dsh-genzai-sim-agi/pet-app/tools/skin-kit.mjs init <新目录> --id <id> --name <名称>。模板里的 anchors/loops/edges 文件是文本占位（GENZAI_PLACEHOLDER），校验会明确报 PLACEHOLDER_ASSET，不会当成真素材通过。"
+}

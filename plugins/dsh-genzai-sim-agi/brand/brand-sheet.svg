@@ -1,0 +1,260 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1040" viewBox="0 0 1440 1040"><rect width="1440" height="1040" fill="#eef1f6"/>
+<text x="48" y="52" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="26" font-weight="800" fill="#0f172a">GENZAI 原创 LOGO · 星汐鲸 Star-spout Whale</text>
+<text x="48" y="82" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="15" font-weight="600" fill="#5b6577">一条圆润的小鲸，把想说的话吹成一颗四角星；品牌蓝 #4D6BFE 上是纯白负形。</text>
+<g transform="translate(48 112) scale(0.64453125)">
+  <rect width="512" height="512" rx="120" fill="#4d6bfe"/>
+  <g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g>
+</g>
+<text x="48" y="470" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="15" font-weight="600" fill="#5b6577">主标 genzai-mark.svg · 512</text>
+<g transform="translate(410 112) scale(0.4296875)">
+  <rect width="512" height="512" rx="120" fill="#4d6bfe"/>
+  <g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g>
+</g>
+<text x="410" y="350" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="15" font-weight="600" fill="#5b6577">192</text>
+<g transform="translate(660 112) scale(0.25)">
+  <rect width="512" height="512" fill="#4d6bfe"/>
+  <g transform="translate(256 256) scale(0.8) translate(-256 -256)"><g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g></g>
+</g>
+<text x="660" y="258" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="15" font-weight="600" fill="#5b6577">maskable 80%</text>
+<g transform="translate(846 112) scale(0.25)">
+  <circle cx="256" cy="256" r="256" fill="#4d6bfe"/>
+  <g transform="translate(256 256) scale(0.85) translate(-256 -256)"><g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g></g>
+</g>
+<text x="846" y="258" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="15" font-weight="600" fill="#5b6577">圆形 legacy</text>
+<text x="48" y="548" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0f172a">小尺寸（按实际像素渲染）</text>
+<g transform="translate(48 572) scale(0.1875)">
+  <rect width="512" height="512" rx="120" fill="#4d6bfe"/>
+  <g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g>
+</g>
+<text x="48" y="690" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#5b6577">96px</text>
+<g transform="translate(178 572) scale(0.125)">
+  <rect width="512" height="512" rx="120" fill="#4d6bfe"/>
+  <g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g>
+</g>
+<text x="178" y="658" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#5b6577">64px</text>
+<g transform="translate(276 572) scale(0.09375)">
+  <rect width="512" height="512" rx="120" fill="#4d6bfe"/>
+  <g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g>
+</g>
+<text x="276" y="642" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#5b6577">48px</text>
+<g transform="translate(358 572) scale(0.0625)">
+  <rect width="512" height="512" rx="120" fill="#4d6bfe"/>
+  <g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g>
+</g>
+<text x="358" y="626" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#5b6577">32px</text>
+<g transform="translate(424 572) scale(0.046875)">
+  <rect width="512" height="512" rx="120" fill="#4d6bfe"/>
+  <g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g>
+</g>
+<text x="424" y="618" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#5b6577">24px</text>
+<rect x="600" y="520" width="792" height="190" rx="20" fill="#15171c"/>
+<text x="624" y="552" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="14" font-weight="600" fill="#cbd5e1">深色底表现（瓦片自带品牌蓝，不随主题变）</text>
+<g transform="translate(624 566) scale(0.25)">
+  <rect width="512" height="512" rx="120" fill="#4d6bfe"/>
+  <g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g>
+</g>
+<g transform="translate(786 566) scale(0.125)">
+  <rect width="512" height="512" rx="120" fill="#4d6bfe"/>
+  <g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g>
+</g>
+<g transform="translate(884 566) scale(0.09375)">
+  <rect width="512" height="512" rx="120" fill="#4d6bfe"/>
+  <g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g>
+</g>
+<g transform="translate(966 566) scale(0.0625)">
+  <rect width="512" height="512" rx="120" fill="#4d6bfe"/>
+  <g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g>
+</g>
+<g transform="translate(1010 566) scale(0.05859375)">
+  <rect width="512" height="512" rx="120" fill="#4d6bfe"/>
+  <g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#4d6bfe"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#4d6bfe" stroke-width="11" stroke-linecap="round"/>
+</g>
+</g>
+<text x="1000" y="622" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#cbd5e1">瓦片 30px</text>
+<text x="1086" y="606" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="600" fill="#cbd5e1">桌面侧栏：同款 glyph + 蓝按钮 · 30px</text>
+<text x="48" y="758" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#0f172a">单色 / 反白 glyph（镂空眼与笑，可 currentColor）</text>
+<svg x="48" y="780" width="120" height="120" viewBox="0 0 512 512" style="color:#0f172a">
+  <defs><mask id="genzai-glyph-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+  <rect width="512" height="512" fill="#000"/>
+  <g transform="translate(-10 0)">
+    <g fill="#fff">
+      <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+      <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+      <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+      <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+      <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+      <circle cx="300" cy="112" r="7.92"/>
+    </g>
+    <circle cx="164" cy="296" r="15" fill="#000"/>
+    <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#000" stroke-width="11" stroke-linecap="round"/>
+  </g>
+</mask></defs>
+  <rect width="512" height="512" fill="currentColor" mask="url(#genzai-glyph-cut)"/>
+</svg>
+<g transform="translate(200 780) scale(0.234375)"><rect width="512" height="512" rx="120" fill="#0f172a"/><g transform="translate(-10 0)">
+  <g fill="#fff">
+    <ellipse cx="232" cy="306" rx="137" ry="93" transform="rotate(-7 232 306)"/>
+    <path d="M342 306 C 380 304 402 274 402 214" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+    <path d="M402 220 C 376 214 350 194 340 158 C 336 146 346 138 357 143 C 384 155 402 174 411 196 Z"/>
+    <path d="M402 220 C 420 198 446 178 478 166 C 490 162 496 174 487 184 C 470 202 440 218 410 226 Z"/>
+    <path d="M206 94.52C212.637 126.045 215.955 129.363 247.48 136C215.955 142.637 212.637 145.955 206 177.48C199.363 145.955 196.045 142.637 164.52 136C196.045 129.363 199.363 126.045 206 94.52Z"/>
+    <circle cx="300" cy="112" r="7.92"/>
+  </g>
+  <circle cx="164" cy="296" r="15" fill="#0f172a"/>
+  <path d="M121 326 Q 138 340 158 331" fill="none" stroke="#0f172a" stroke-width="11" stroke-linecap="round"/>
+</g></g>
+<text x="48" y="928" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#5b6577">浅底/深底都成立；最小推荐 24px（favicon 16px 仅作浏览器标签）。</text>
+<text x="48" y="1004" font-family="'Segoe UI','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#5b6577">© 2026 The GENZAI Project Authors · 原创资产 · 随项目以 Apache-2.0 授权（以仓库根 LICENSE 为准）</text></svg>

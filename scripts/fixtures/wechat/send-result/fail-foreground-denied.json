@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "clientMsgId": "wcm-1800000000000-0008",
+  "code": "WECHAT_FOREGROUND_DENIED",
+  "error": "后台通道失败，需要前台兜底但被设置拒绝",
+  "hint": "默认保持后台优先；确需兜底时由主人开启前台兜底并保持微信窗口可用",
+  "channel": "unknown",
+  "foregroundTouched": false
+}

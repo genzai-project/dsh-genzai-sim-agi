@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "code": "WECHAT_VERSION_UNSUPPORTED",
+  "error": "微信版本 4.2.1.1 不在已验收范围（只支持 4.2.0.53）",
+  "hint": "不要绕过版本闸；在已验收的微信 4.2.0.53 上运行"
+}

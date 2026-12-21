@@ -1,0 +1,49 @@
+{
+  "$comment": "P61-R17 test-ui-tokens 的正/负用例。positive 块必须 0 违规；negative 每块按 expect 命中对应 code（顺序无关）。",
+  "lint": {
+    "positive": [
+      {
+        "name": "两栏等宽 + 卡片间距只用 token",
+        "text": ".qbw-p61-fixture{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--qbw-space-3);padding:var(--qbw-space-3)}\n.qbw-p61-fixture > *{min-width:0;height:auto}",
+        "expect": []
+      },
+      {
+        "name": "颜色全部走语义 token",
+        "text": ".qbw-p61-fixture-ok{border:1px solid var(--qbw-line-soft);background:var(--qbw-surface);color:var(--qbw-text)}\n.qbw-p61-fixture-bad{color:var(--qbw-err-text);background:var(--qbw-err-soft)}",
+        "expect": []
+      }
+    ],
+    "negative": [
+      {
+        "name": "写死 hex",
+        "text": ".qbw-p61-fixture-bad{border:1px solid #cccccc}",
+        "expect": ["hardcoded-hex"]
+      },
+      {
+        "name": "写死 rgba",
+        "text": ".qbw-p61-fixture-bad{background:rgba(0,0,0,.2)}",
+        "expect": ["hardcoded-rgba"]
+      },
+      {
+        "name": "写死 px 间距",
+        "text": ".qbw-p61-fixture-bad{padding:9px;gap:11px}",
+        "expect": ["raw-px"]
+      },
+      {
+        "name": "既有颜色又有 px（两条都报）",
+        "text": ".qbw-p61-fixture-bad{margin:6px 0;border:1px solid #000}",
+        "expect": ["hardcoded-hex", "raw-px"]
+      }
+    ]
+  },
+  "tokens": {
+    "positive": {
+      "text": ":root{--qbw-fixture-used: 12px}\n.qbw-p61-fixture{gap:var(--qbw-fixture-used)}",
+      "dead": []
+    },
+    "negative": {
+      "text": ":root{--qbw-fixture-dead: 12px}\n.qbw-p61-fixture{gap:var(--qbw-space-3)}",
+      "dead": ["--qbw-fixture-dead"]
+    }
+  }
+}

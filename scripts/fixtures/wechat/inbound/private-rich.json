@@ -1,0 +1,34 @@
+{
+  "msgId": "wxmsg-fixture-0006",
+  "chatId": "wxid_owner_fixture",
+  "chatType": "private",
+  "senderId": "wxid_owner_fixture",
+  "senderName": "主人",
+  "text": "你看这张图和语音",
+  "timestamp": 1800000005000,
+  "mentionedMe": false,
+  "quote": {
+    "msgId": "wxmsg-fixture-0001",
+    "senderId": "wxid_bot_fixture",
+    "senderName": "小助手（夹具）",
+    "text": "在吗？今晚吃什么呀",
+    "quotedMe": true
+  },
+  "media": [
+    {
+      "mediaId": "media-fixture-0001",
+      "type": "image",
+      "mime": "image/png",
+      "sizeBytes": 123456,
+      "width": 1080,
+      "height": 1440
+    },
+    {
+      "mediaId": "media-fixture-0002",
+      "type": "voice",
+      "mime": "audio/silk",
+      "sizeBytes": 8192,
+      "durationMs": 3200
+    }
+  ]
+}

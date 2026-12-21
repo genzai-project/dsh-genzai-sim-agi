@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "code": "WECHAT_FOREGROUND_DENIED",
+  "error": "需要短暂前台兜底，但前台兜底被设置拒绝",
+  "hint": "保持后台优先；确需兜底时由主人开启前台兜底"
+}

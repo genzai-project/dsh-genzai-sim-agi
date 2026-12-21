@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#4d6bfe">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="GENZAI">
+  <meta name="description" content="GENZAI 手机端：ta 的房间。和 ta 在同一条主循环里聊天、看 ta 的作品、开五子系统。">
+  <title>ta 的房间 · GENZAI</title>
+  <link rel="manifest" href="/m/manifest.webmanifest?v=__ASSET_VERSION__">
+  <link rel="icon" href="/m/icons/favicon-32.png?v=__ASSET_VERSION__" sizes="32x32" type="image/png">
+  <link rel="icon" href="/m/icons/favicon-16.png?v=__ASSET_VERSION__" sizes="16x16" type="image/png">
+  <link rel="icon" href="/m/icon.svg?v=__ASSET_VERSION__" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/m/icons/apple-touch-icon.png?v=__ASSET_VERSION__" sizes="180x180">
+  <link rel="stylesheet" href="/m/mobile.css">
+  <script type="importmap" nonce="__CSP_NONCE__">
+  {
+    "imports": {
+      "@noble/post-quantum/": "/m/vendor/noble/post-quantum/",
+      "@noble/curves/": "/m/vendor/noble/curves/",
+      "@noble/hashes/": "/m/vendor/noble/hashes/",
+      "@noble/ciphers/": "/m/vendor/noble/ciphers/"
+    }
+  }
+  </script>
+  <script src="/m/boot-guard.js" defer></script>
+</head>
+<body>
+  <noscript>ta 的房间需要 JavaScript；请在浏览器设置里打开后刷新。</noscript>
+
+  <div id="screen-boot" class="screen screen-boot">
+    <div class="screen-card boot-card">
+      <img class="avatar avatar-lg" src="/m/avatar.png" alt="">
+      <p class="kicker">GENZAI · ta 的房间</p>
+      <h1>正在准备</h1>
+      <p id="boot-text" class="screen-note">正在检查本机配对…</p>
+      <div class="skeleton" aria-hidden="true"><i></i><i></i></div>
+    </div>
+  </div>
+
+  <div id="screen-pair" class="screen" hidden>
+    <div class="screen-card pair-card">
+      <div class="pair-intro">
+        <img class="avatar avatar-lg" src="/m/avatar.png" alt="">
+        <div>
+          <p class="kicker">GENZAI · ta 的房间</p>
+          <h1 id="pair-title">配对这台手机</h1>
+        </div>
+      </div>
+      <p id="pair-detail" class="screen-note">在电脑上打开「系统 → 手机端」，生成配对二维码，用手机相机扫码。</p>
+      <div id="pair-code-box" class="pair-code-box" hidden>
+        <span class="pair-code-label">在电脑上确认这个码</span>
+        <strong id="pair-code" class="pair-code">------</strong>
+        <span class="pair-code-note">只用来和电脑屏幕比对；两边一致再点「确认配对」。</span>
+      </div>
+      <p id="pair-error" class="form-error" hidden></p>
+      <div id="pair-guide" class="pair-guide">
+        <ol class="pair-steps">
+          <li><b>1</b><span>电脑上打开「系统 → 手机端」，点「打开手机网关」。</span></li>
+          <li><b>2</b><span>点「生成配对码」，用手机相机扫电脑上的二维码。</span></li>
+          <li><b>3</b><span>手机和电脑都显示 6 位码时，核对一致，再点电脑上的「确认配对」。</span></li>
+        </ol>
+        <label class="field" for="pair-link">
+          <span>或粘贴配对链接</span>
+          <input id="pair-link" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="粘贴电脑上的配对链接">
+        </label>
+        <button id="pair-link-go" class="btn btn-primary" type="button">用这个链接配对</button>
+      </div>
+      <div class="pair-actions">
+        <button id="pair-retry" class="btn btn-primary" type="button" hidden>重试</button>
+        <button id="pair-restart" class="btn btn-ghost" type="button">重新在电脑上生成</button>
+      </div>
+      <p class="screen-note">配对在家 Wi-Fi 或已开的出门连接下有效；手机只保存设备钥匙，不需要密码。</p>
+    </div>
+  </div>
+
+  <div id="screen-revoked" class="screen" hidden>
+    <div class="screen-card">
+      <img class="avatar avatar-lg" src="/m/avatar.png" alt="">
+      <p class="kicker">GENZAI · ta 的房间</p>
+      <h1>已被移出</h1>
+      <p class="screen-note">电脑上已经把这台手机移出，本地消息和设备钥匙已清空。要用的话，在电脑上重新生成配对码。</p>
+      <button id="revoked-restart" class="btn btn-primary" type="button">重新配对</button>
+    </div>
+  </div>
+
+  <div id="screen-shell" class="shell" hidden>
+    <header id="topbar-list" class="topbar">
+      <div class="topbar-left">
+        <button id="owner-open" class="owner-open" type="button" aria-label="我的">
+          <span id="owner-avatar" class="avatar avatar-sm avatar-initial avatar-c0 topbar-owner" aria-hidden="true">主</span>
+        </button>
+      </div>
+      <div class="topbar-title">
+        <p class="kicker">GENZAI</p>
+        <div class="topbar-title-row">
+          <h1 id="owner-name">主人</h1>
+          <div id="conn-pill" class="pill"><i></i><span id="conn-text">连接中</span></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="scan-open" class="icon-btn" type="button" aria-label="扫一扫" aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M8 12h8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+        <button id="group-create-open" class="icon-btn" type="button" aria-label="创建群聊" aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="9" cy="8.5" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.8 19c.6-3 2.9-4.6 5.2-4.6s4.6 1.6 5.2 4.6M18.5 7v6M15.5 10h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <header id="topbar-chat" class="topbar topbar-detail" hidden>
+      <button id="chat-back" class="icon-btn" type="button" aria-label="返回角色列表">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <img id="chat-avatar" class="avatar avatar-sm" src="/m/avatar.png" alt="">
+      <div class="topbar-title">
+        <div class="topbar-title-row">
+          <h1 id="chat-title">ta</h1>
+          <span id="chat-presence" class="topbar-status is-warn" aria-live="polite">连接中</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="chat-character-open" class="btn btn-small btn-ghost" type="button">角色页</button>
+      </div>
+    </header>
+
+    <header id="topbar-profile" class="topbar topbar-detail" hidden>
+      <button id="profile-back" class="icon-btn" type="button" aria-label="返回角色列表">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="topbar-title">
+        <h1 id="profile-top-title">资料</h1>
+        <span class="topbar-sub">对外资料 · 只读</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="profile-character-open" class="btn btn-small btn-ghost" type="button">角色页</button>
+      </div>
+    </header>
+
+    <header id="topbar-group" class="topbar topbar-detail" hidden>
+      <button id="group-back" class="icon-btn" type="button" aria-label="返回群列表">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span id="group-top-mark" class="group-mark group-mark-sm" aria-hidden="true">群</span>
+      <div class="topbar-title">
+        <h1 id="group-title">群聊</h1>
+        <span id="group-subtitle" class="topbar-sub">群聊</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="group-settings-open" class="icon-btn" type="button" aria-label="群设置">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4.5v2M12 17.5v2M4.5 12h2M17.5 12h2M6.7 6.7l1.4 1.4M15.9 15.9l1.4 1.4M17.3 6.7l-1.4 1.4M8.1 15.9l-1.4 1.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <header id="topbar-detail" class="topbar topbar-detail" hidden>
+      <div class="topbar-left">
+        <button id="detail-back" class="icon-btn" type="button" aria-label="返回">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="topbar-title">
+        <h1 id="detail-title">详情</h1>
+        <span id="detail-sub" class="topbar-sub">页面</span>
+      </div>
+      <div class="topbar-actions"></div>
+    </header>
+
+    <main id="page-stack" class="pages">
+      <section id="page-rooms" class="page page-scroll" data-page="chat" aria-label="角色列表">
+        <p id="rooms-offline" class="offline-note" role="status" hidden>离线，看到的是上次的（电脑没开）</p>
+        <p id="remote-note" class="remote-note" role="status" hidden>你在外面，走的是 Tailscale（出门连接）</p>
+        <div class="list-head">
+          <h2>聊天</h2>
+          <span id="rooms-count" class="list-count">1</span>
+          <span class="list-hint">长按可调顺序</span>
+        </div>
+        <div id="room-list" class="room-list" role="list"></div>
+        <p class="page-foot">这里只有你和 ta 的设备；没有别人。</p>
+      </section>
+
+      <section id="page-profile" class="page page-scroll page-profile" aria-label="角色资料" hidden>
+        <div class="profile-hero">
+          <div id="profile-avatar" class="profile-avatar"><span class="profile-avatar-text" aria-hidden="true">?</span></div>
+          <h2 id="profile-name" class="profile-name">ta</h2>
+          <p id="profile-signature" class="profile-signature is-empty"></p>
+          <p id="profile-status" class="profile-status">连接中</p>
+        </div>
+        <div class="card profile-card">
+          <div class="card-head"><h3>记忆</h3></div>
+          <p id="profile-memory" class="profile-memory">连接后读取 ta 的记忆数。</p>
+        </div>
+        <div class="card profile-card">
+          <div class="card-head"><h3>最近作品</h3></div>
+          <div id="profile-works" class="profile-works"></div>
+        </div>
+        <div class="card profile-card">
+          <div class="card-head"><h3>上次说话</h3></div>
+          <p id="profile-last" class="profile-last">—</p>
+        </div>
+        <p id="profile-note" class="page-foot"></p>
+      </section>
+
+      <section id="page-chat" class="page page-chat" aria-label="和 ta 的私聊" hidden>
+        <div id="chat-banner" class="banner" hidden>
+          <span id="chat-banner-text"></span>
+          <button id="chat-banner-action" class="btn btn-small" type="button" hidden></button>
+        </div>
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-label="消息"></div>
+        <div class="composer">
+          <div id="image-preview" class="image-preview" hidden>
+            <img id="image-preview-img" class="image-preview-img" alt="待发送图片">
+            <div class="image-preview-body">
+              <span id="image-preview-name" class="image-preview-name"></span>
+              <button id="image-cancel" class="btn btn-small btn-ghost" type="button">取消图片</button>
+            </div>
+          </div>
+          <div id="doc-preview" class="doc-preview" hidden>
+            <span id="doc-preview-name" class="doc-preview-name"></span>
+            <button id="doc-cancel" class="btn btn-small btn-ghost" type="button">取消文件</button>
+          </div>
+          <div class="composer-island">
+            <label class="sr-only" for="composer-input">消息正文</label>
+            <div class="composer-bar composer-main">
+              <textarea id="composer-input" class="composer-input" rows="1" maxlength="4000" placeholder="和 ta 说点什么…"></textarea>
+              <span id="composer-count" class="counter" hidden>0/4000</span>
+              <button id="send-btn" class="btn btn-primary send-btn" type="button">发送</button>
+            </div>
+            <span id="composer-status" class="composer-status" role="status" aria-live="polite" hidden></span>
+            <div id="chat-actions" class="composer-actions" role="group" aria-label="消息功能">
+              <label class="btn btn-small btn-ghost image-pick" for="image-input" aria-label="选择图片">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m5.5 16 4.2-4.2 3.1 3.1 2.4-2.4 3.3 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.6" cy="8.6" r="1.3" fill="currentColor"/></svg>
+                <span>图片</span>
+              </label>
+              <button id="action-file" class="composer-action" type="button">文件</button>
+              <button id="action-voice" class="composer-action" type="button">语音通话</button>
+              <button id="action-video" class="composer-action" type="button">视频通话</button>
+            </div>
+            <input id="image-input" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+            <input id="file-input" class="sr-only" type="file">
+          </div>
+        </div>
+      </section>
+
+      <section id="page-group" class="page page-chat page-group" aria-label="群聊" hidden>
+        <div id="group-banner" class="banner" hidden>
+          <span id="group-banner-text"></span>
+        </div>
+        <div id="group-topic" class="group-topic" role="status" aria-live="polite" aria-label="当前话题" hidden>
+          <span id="group-topic-text"></span>
+        </div>
+        <div id="group-messages" class="messages group-messages" role="log" aria-live="polite" aria-label="群消息"></div>
+        <div id="group-composer" class="composer">
+          <div id="group-image-preview" class="image-preview" hidden>
+            <img id="group-image-preview-img" class="image-preview-img" alt="待发送图片">
+            <div class="image-preview-body">
+              <span id="group-image-preview-name" class="image-preview-name"></span>
+              <button id="group-image-cancel" class="btn btn-small btn-ghost" type="button">取消图片</button>
+            </div>
+          </div>
+          <div id="group-doc-preview" class="doc-preview" hidden>
+            <span id="group-doc-preview-name" class="doc-preview-name"></span>
+            <button id="group-doc-cancel" class="btn btn-small btn-ghost" type="button">取消文件</button>
+          </div>
+          <div class="composer-island">
+            <label class="sr-only" for="group-input">群消息正文</label>
+            <div class="composer-bar composer-main">
+              <textarea id="group-input" class="composer-input" rows="1" maxlength="4000" placeholder="在群里说点什么…"></textarea>
+              <span id="group-count" class="counter" hidden>0/4000</span>
+              <button id="group-send" class="btn btn-primary send-btn" type="button">发送</button>
+            </div>
+            <span id="group-composer-status" class="composer-status" role="status" aria-live="polite" hidden></span>
+            <div class="composer-actions" role="group" aria-label="群消息功能">
+              <label class="btn btn-small btn-ghost group-image-pick" for="group-image-input" aria-label="选择图片">图片</label>
+              <button id="group-action-file" class="composer-action" type="button">文件</button>
+              <button id="group-action-voice" class="composer-action" type="button">语音通话</button>
+              <button id="group-action-video" class="composer-action" type="button">视频通话</button>
+            </div>
+            <input id="group-image-input" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+            <input id="group-file-input" class="sr-only" type="file">
+          </div>
+        </div>
+      </section>
+
+      <section id="page-works" class="page page-scroll" data-page="works" aria-label="作品" hidden>
+        <div class="page-head">
+          <div>
+            <p class="kicker">ta 做过的</p>
+            <h2>作品</h2>
+          </div>
+          <div class="works-head-actions">
+            <button id="works-groups-open" class="btn btn-small btn-ghost" type="button">分组</button>
+            <button id="works-trash-open" class="btn btn-small btn-ghost" type="button">回收站</button>
+          </div>
+        </div>
+        <div id="works-tabs" class="seg seg-wide" role="tablist" aria-label="作品分类">
+          <button id="works-tab-image" class="seg-btn on" type="button" data-works-tab="image" role="tab" aria-selected="true">画</button>
+          <button id="works-tab-video" class="seg-btn" type="button" data-works-tab="video" role="tab" aria-selected="false">视频</button>
+          <button id="works-tab-music" class="seg-btn" type="button" data-works-tab="music" role="tab" aria-selected="false">音乐</button>
+        </div>
+        <div id="works-filters" class="works-filters">
+          <div id="works-character-chips" class="chip-row" role="group" aria-label="按角色筛选" hidden></div>
+          <div id="works-month-chips" class="chip-row" role="group" aria-label="按月份筛选" hidden></div>
+          <div id="works-group-chips" class="chip-row" role="group" aria-label="按分组筛选" hidden></div>
+        </div>
+        <div id="works-status" class="page-status">连接后读取 ta 的作品。</div>
+        <div id="works-grid" class="works-grid" aria-live="polite"></div>
+        <div id="works-empty" class="empty" hidden>
+          <b>ta 还没做过东西</b>
+          <span>ta 画画、剪视频或写歌之后，会出现在这里。</span>
+        </div>
+        <div class="works-foot-row">
+          <button id="works-refresh" class="btn btn-small btn-ghost" type="button">刷新</button>
+          <p class="page-foot">ta 也能看到这些。</p>
+        </div>
+      </section>
+
+      <section id="page-me" class="page page-scroll" data-page="me" aria-label="我的" hidden>
+        <div class="page-head">
+          <div>
+            <p class="kicker">本机</p>
+            <h2>我的</h2>
+          </div>
+        </div>
+        <div id="me-owner" class="card me-owner">
+          <div id="me-owner-view" class="me-owner-view">
+            <span id="me-owner-avatar" class="avatar avatar-lg avatar-initial avatar-c0" aria-hidden="true">主</span>
+            <div class="me-owner-text">
+              <h3 id="me-owner-name" class="me-owner-name">主人</h3>
+              <p id="me-owner-signature" class="me-owner-signature is-empty"></p>
+            </div>
+            <button id="me-owner-edit" class="btn btn-small btn-ghost" type="button">编辑</button>
+          </div>
+          <div id="me-owner-form" class="me-owner-form" hidden>
+            <label class="field" for="me-owner-name-input">
+              <span>昵称（最多 20 字）</span>
+              <input id="me-owner-name-input" type="text" maxlength="20" autocomplete="nickname" placeholder="怎么称呼你">
+            </label>
+            <label class="field" for="me-owner-signature-input">
+              <span>签名（最多 60 字）</span>
+              <input id="me-owner-signature-input" type="text" maxlength="60" placeholder="写一句给自己的话">
+            </label>
+            <div class="me-owner-avatar-row">
+              <label class="btn btn-small btn-ghost image-pick" for="me-owner-avatar-input">换头像</label>
+              <input id="me-owner-avatar-input" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp">
+              <span id="me-owner-avatar-note" class="screen-note">头像只存这台手机，最大 2MB。</span>
+            </div>
+            <p id="me-owner-error" class="form-error" hidden></p>
+            <div class="card-actions">
+              <button id="me-owner-save" class="btn btn-small btn-primary" type="button">保存</button>
+              <button id="me-owner-cancel" class="btn btn-small btn-ghost" type="button">取消</button>
+            </div>
+          </div>
+        </div>
+        <div id="me-entries" class="card me-entries">
+          <button class="me-entry" type="button" data-detail="album">
+            <span class="me-entry-name">相册</span>
+            <span class="me-entry-note">聊天里的图片</span>
+            <span class="me-entry-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="me-entry" type="button" data-detail="favorites">
+            <span class="me-entry-name">收藏</span>
+            <span class="me-entry-note">消息和作品</span>
+            <span class="me-entry-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="me-entry" type="button" data-detail="files">
+            <span class="me-entry-name">文件</span>
+            <span class="me-entry-note">作品媒体与本机下载</span>
+            <span class="me-entry-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="me-entry" type="button" data-detail="connection">
+            <span class="me-entry-name">连接方式</span>
+            <span class="me-entry-note">在家 · 出门 · 一键检测</span>
+            <span class="me-entry-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="me-entry" type="button" data-detail="settings">
+            <span class="me-entry-name">设置</span>
+            <span class="me-entry-note">外观 · 字号 · 缓存 · 诊断</span>
+            <span class="me-entry-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="me-entry" type="button" data-detail="about">
+            <span class="me-entry-name">关于</span>
+            <span class="me-entry-note">版本 · 壳设置 · 隐私</span>
+            <span class="me-entry-arrow" aria-hidden="true">›</span>
+          </button>
+          <button class="me-entry" type="button" data-detail="tools">
+            <span class="me-entry-name">工具</span>
+            <span class="me-entry-note">五子系统和 QQ 桥接</span>
+            <span class="me-entry-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+        <div id="me-actions" class="card">
+          <div class="card-actions">
+            <button id="me-copy" class="btn btn-ghost" type="button">复制诊断信息</button>
+            <button id="me-unpair" class="btn btn-danger" type="button">退出配对</button>
+          </div>
+          <textarea id="me-diag" class="diag" rows="6" readonly hidden></textarea>
+          <p id="me-version" class="screen-note"></p>
+        </div>
+        <p class="page-foot">系统锁在 App 右上角齿轮里设置。</p>
+      </section>
+
+      <section id="page-detail" class="page page-scroll page-detail" aria-label="详情" hidden>
+        <div id="detail-body" class="detail-body"></div>
+      </section>
+    </main>
+
+    <nav id="tabbar" class="tabbar" aria-label="主页面">
+      <button class="tab on" type="button" data-tab="chat" aria-selected="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M5.5 5.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3v-3h-1.5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span>聊天</span>
+      </button>
+      <button class="tab" type="button" data-tab="works" aria-selected="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m5.5 16 4.2-4.2 3.1 3.1 2.4-2.4 3.3 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.6" cy="8.6" r="1.3" fill="currentColor"/></svg>
+        <span>作品</span>
+      </button>
+      <button class="tab" type="button" data-tab="me" aria-selected="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 20c.7-3.6 3.6-5.6 7-5.6s6.3 2 7 5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>我的</span>
+      </button>
+    </nav>
+
+    <!-- P65-R6：工具从旧抽屉搬进「我的 → 工具」详情页；这段静态节点由 tools 页移动渲染。 -->
+    <div id="tools-host" hidden>
+      <section id="page-switch" class="page-switch" aria-label="开关">
+        <div class="tool-status">
+          <p id="switch-status" class="page-status">连接后读取开关状态。</p>
+          <p id="switch-updated" class="page-meta">还没刷新</p>
+        </div>
+        <div class="scroll-area tool-scroll">
+          <div id="subsystem-list" class="card-list"></div>
+          <div id="bridge-card" class="card"></div>
+          <p class="screen-note">服务、模型、安全设置仍然只能在电脑上改。</p>
+        </div>
+        <div class="tool-foot">
+          <button id="switch-refresh" class="btn btn-small btn-ghost" type="button">刷新</button>
+          <span class="screen-note">白名单：主循环 / QQ / B站 / 工作 / 画画</span>
+        </div>
+      </section>
+    </div>
+
+    <div id="works-viewer" class="viewer" hidden>
+      <div id="works-viewer-backdrop" class="viewer-backdrop"></div>
+      <div class="viewer-panel" role="dialog" aria-modal="true" aria-labelledby="works-viewer-title">
+        <header class="viewer-head">
+          <h2 id="works-viewer-title">作品</h2>
+          <button id="works-viewer-close" class="icon-btn" type="button" aria-label="关闭作品">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div id="works-viewer-body" class="viewer-body"></div>
+        <div id="works-viewer-controls" class="viewer-controls" hidden>
+          <div class="viewer-controls-row">
+            <button id="works-viewer-prev" class="btn btn-small btn-ghost" type="button">上一首</button>
+            <button id="works-viewer-play" class="btn btn-small btn-primary" type="button">播放</button>
+            <button id="works-viewer-next" class="btn btn-small btn-ghost" type="button">下一首</button>
+            <button id="works-viewer-download" class="btn btn-small btn-ghost" type="button">存到手机</button>
+            <button id="works-viewer-hide" class="btn btn-small btn-ghost" type="button">收进回收站</button>
+          </div>
+          <div class="viewer-progress-row">
+            <input id="works-viewer-progress" class="viewer-progress" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+            <span id="works-viewer-time" class="viewer-time">--:-- / --:--</span>
+          </div>
+          <p id="works-viewer-download-note" class="viewer-note"></p>
+        </div>
+        <p id="works-viewer-note" class="viewer-note"></p>
+      </div>
+    </div>
+    <div id="photo-viewer" class="viewer" hidden>
+      <div id="photo-viewer-backdrop" class="viewer-backdrop"></div>
+      <div class="viewer-panel" role="dialog" aria-modal="true" aria-labelledby="photo-viewer-title">
+        <header class="viewer-head">
+          <h2 id="photo-viewer-title">照片</h2>
+          <button id="photo-viewer-close" class="icon-btn" type="button" aria-label="关闭照片">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div id="photo-viewer-body" class="viewer-body"></div>
+        <p id="photo-viewer-note" class="viewer-note"></p>
+      </div>
+    </div>
+    <div id="scan-overlay" class="overlay" hidden>
+      <div id="scan-backdrop" class="overlay-backdrop"></div>
+      <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="scan-title">
+        <header class="overlay-head">
+          <h2 id="scan-title">扫一扫</h2>
+          <button id="scan-close" class="icon-btn" type="button" aria-label="关闭扫一扫">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div id="scan-body" class="overlay-body">
+          <p class="screen-note">正在准备扫一扫…</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="create-group-overlay" class="overlay" hidden>
+      <div id="create-group-backdrop" class="overlay-backdrop"></div>
+      <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="create-group-title">
+        <header class="overlay-head">
+          <h2 id="create-group-title">创建群聊</h2>
+          <button id="create-group-close" class="icon-btn" type="button" aria-label="关闭创建群聊">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div id="create-group-body" class="overlay-body"></div>
+      </div>
+    </div>
+
+    <div id="sort-overlay" class="overlay" hidden>
+      <div id="sort-backdrop" class="overlay-backdrop"></div>
+      <div class="overlay-panel" role="dialog" aria-modal="true" aria-labelledby="sort-title">
+        <header class="overlay-head">
+          <h2 id="sort-title">调整顺序</h2>
+          <button id="sort-close" class="icon-btn" type="button" aria-label="关闭排序">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </header>
+        <div id="sort-body" class="overlay-body">
+          <p class="screen-note">上下拖动卡片，或用「上移 / 下移」。顺序只存在这台手机上。</p>
+          <div id="sort-list" class="sort-list" role="list"></div>
+          <p id="sort-empty" class="screen-note" hidden>还没有可以排序的房间。</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="msg-menu" class="overlay" hidden>
+      <div id="msg-menu-backdrop" class="overlay-backdrop"></div>
+      <div class="overlay-panel msg-menu-panel" role="dialog" aria-modal="true" aria-labelledby="msg-menu-title">
+        <h2 id="msg-menu-title" class="msg-menu-title">这条消息</h2>
+        <div class="msg-menu-actions">
+          <button id="msg-menu-copy" class="btn btn-ghost" type="button">复制</button>
+          <button id="msg-menu-favorite" class="btn btn-ghost" type="button">收藏</button>
+          <button id="msg-menu-delete" class="btn btn-danger" type="button">删除（只删本机）</button>
+          <button id="msg-menu-cancel" class="btn btn-ghost" type="button">取消</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="mini-player" class="mini-player" hidden>
+    <audio id="mini-audio" preload="metadata"></audio>
+    <div class="mini-main">
+      <span id="mini-cover" class="mini-cover" aria-hidden="true">♪</span>
+      <span class="mini-text">
+        <b id="mini-title" class="mini-title">—</b>
+        <span id="mini-artist" class="mini-artist"></span>
+      </span>
+    </div>
+    <div class="mini-controls" role="group" aria-label="迷你播放条">
+      <button id="mini-prev" class="mini-btn" type="button" aria-label="上一首">⏮</button>
+      <button id="mini-toggle" class="mini-btn mini-btn-main" type="button" aria-label="播放/暂停">播放</button>
+      <button id="mini-next" class="mini-btn" type="button" aria-label="下一首">⏭</button>
+      <button id="mini-close" class="mini-btn mini-close" type="button" aria-label="停止播放">✕</button>
+    </div>
+    <input id="mini-progress" class="mini-progress" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="modal-root" class="modal-root" hidden></div>
+  <script src="/m/boot-loader.js" defer></script>
+</body>
+</html>

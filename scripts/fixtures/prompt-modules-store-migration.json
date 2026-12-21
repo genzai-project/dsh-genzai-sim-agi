@@ -1,0 +1,1341 @@
+{
+  "$comment": "P62-R5 生成物：拆分前 readPromptModules 的归一/迁移输出；scripts/test-prompt-segments.mjs 逐字段比对。",
+  "generator": "_work/P62/gen-r5-store-fixture.mjs（一次性，不进仓库）",
+  "registryVersion": 40,
+  "cases": [
+    {
+      "name": "default",
+      "note": "无 store：默认布局 + registryVersion 39（不标 upgradeRequired）",
+      "store": null,
+      "expected": {
+        "version": 4,
+        "registryVersion": 41,
+        "updatedAt": "",
+        "layout": {
+          "main": [
+            "self-who",
+            "self-unity",
+            "main-head",
+            "spine-loop",
+            "spine-recovery",
+            "spine-task-ledger",
+            "main-framework",
+            "main-tools",
+            "main-boundary",
+            "backend-capabilities",
+            "main-checklist",
+            "main-expression",
+            "memory-digest",
+            "main-time",
+            "main-token",
+            "main-tick-head",
+            "spine-heartbeat",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "qq": [
+            "self-who",
+            "self-unity",
+            "qq-head",
+            "qq-expression",
+            "qq-language-mode",
+            "spine-loop",
+            "spine-recovery",
+            "qq-takeover",
+            "qq-wake-steps",
+            "qq-framework",
+            "qq-tools",
+            "qq-boundary",
+            "backend-capabilities",
+            "qq-checklist",
+            "qq-alignment",
+            "memory-digest",
+            "qq-status",
+            "qq-notes",
+            "qq-time",
+            "qq-token",
+            "qq-initial-prompt",
+            "qq-reason-bootstrap",
+            "qq-reason-called",
+            "qq-reason-timer",
+            "qq-reason-catchup",
+            "qq-wake-tail",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "wechat": [
+            "self-who",
+            "self-unity",
+            "wechat-head",
+            "wechat-expression",
+            "spine-loop",
+            "spine-recovery",
+            "wechat-wake-steps",
+            "wechat-framework",
+            "wechat-tools",
+            "wechat-boundary",
+            "backend-capabilities",
+            "wechat-checklist",
+            "memory-digest",
+            "wechat-status",
+            "wechat-notes",
+            "wechat-time",
+            "wechat-token",
+            "wechat-initial-prompt",
+            "wechat-reason-bootstrap",
+            "wechat-reason-called",
+            "wechat-reason-timer",
+            "wechat-reason-catchup",
+            "wechat-reason-command",
+            "wechat-wake-tail",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "bili": [
+            "self-who",
+            "self-unity",
+            "project-map",
+            "bili-wake-head",
+            "bili-language-mode",
+            "spine-loop",
+            "spine-recovery",
+            "bili-framework",
+            "bili-steps",
+            "bili-silent-mode",
+            "bili-takeover",
+            "bili-diary-push",
+            "bili-tools",
+            "bili-command-table",
+            "bili-boundary",
+            "backend-capabilities",
+            "bili-attack",
+            "bili-checklist",
+            "bili-alignment",
+            "memory-digest",
+            "bili-time",
+            "bili-token",
+            "bili-self",
+            "bili-admin",
+            "bili-orchestrator",
+            "bili-status",
+            "bili-silence",
+            "bili-event-skip-slot",
+            "bili-event-skip-night",
+            "bili-event-dm",
+            "bili-event-listen",
+            "bili-event-live",
+            "bili-event-dynamic-slot",
+            "bili-event-dynamic-catchup",
+            "bili-event-attack",
+            "bili-event-ta",
+            "bili-command-prompt",
+            "bili-command-content",
+            "bili-command-guide",
+            "spine-continue",
+            "bili-materials",
+            "spine-address-book"
+          ],
+          "work": [
+            "self-who",
+            "self-unity",
+            "work-head",
+            "spine-loop",
+            "spine-recovery",
+            "work-framework",
+            "work-tools",
+            "work-boundary",
+            "backend-capabilities",
+            "work-checklist",
+            "work-time",
+            "work-token",
+            "work-task",
+            "work-plan",
+            "work-dirs",
+            "work-code",
+            "work-outside-code",
+            "work-now",
+            "work-now-review",
+            "work-now-plan",
+            "work-now-code",
+            "work-now-waiting",
+            "spine-address-book"
+          ],
+          "paint": [
+            "self-who",
+            "self-unity",
+            "paint-head",
+            "spine-loop",
+            "spine-recovery",
+            "paint-framework",
+            "paint-tools",
+            "paint-boundary",
+            "backend-capabilities",
+            "paint-checklist",
+            "paint-time",
+            "paint-token",
+            "paint-task",
+            "paint-inbox",
+            "paint-now",
+            "spine-continue",
+            "spine-address-book"
+          ]
+        },
+        "segments": {},
+        "defaults": {},
+        "languageMode": {
+          "qq": "sim",
+          "bili": "sim"
+        }
+      }
+    },
+    {
+      "name": "v1",
+      "note": "v1（platforms.<面>.modules）：活段覆盖保留、无标题未知段丢弃、带标题自定义段保留",
+      "store": {
+        "version": 1,
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "platforms": {
+          "qq": {
+            "modules": {
+              "qq-wake-tail": {
+                "body": "【醒来】v1 旧覆盖",
+                "updatedAt": "2026-01-01T00:00:00.000Z"
+              },
+              "qq-scene": {
+                "body": "旧场景（无标题）",
+                "updatedAt": "2026-01-01T00:00:00.000Z"
+              },
+              "qq-custom-1": {
+                "title": "群规",
+                "body": "本群不聊政治。",
+                "scope": "qq",
+                "inject": "inline",
+                "createdAt": "2026-01-01T00:00:00.000Z",
+                "updatedAt": "2026-02-02T03:04:05.000Z"
+              }
+            }
+          }
+        },
+        "global": {
+          "modules": {
+            "global-style": {
+              "body": "旧语气"
+            },
+            "main-expression": {
+              "body": "【内心与规划】v1 覆盖",
+              "updatedAt": "2026-02-02T03:04:05.000Z"
+            }
+          }
+        }
+      },
+      "expected": {
+        "version": 4,
+        "registryVersion": 0,
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "layout": {
+          "main": [
+            "self-who",
+            "self-unity",
+            "main-head",
+            "spine-loop",
+            "spine-recovery",
+            "spine-task-ledger",
+            "main-framework",
+            "main-tools",
+            "main-boundary",
+            "backend-capabilities",
+            "main-checklist",
+            "main-expression",
+            "memory-digest",
+            "main-time",
+            "main-token",
+            "main-tick-head",
+            "spine-heartbeat",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "qq": [
+            "self-who",
+            "self-unity",
+            "qq-head",
+            "qq-expression",
+            "qq-language-mode",
+            "spine-loop",
+            "spine-recovery",
+            "qq-takeover",
+            "qq-wake-steps",
+            "qq-framework",
+            "qq-tools",
+            "qq-boundary",
+            "backend-capabilities",
+            "qq-checklist",
+            "qq-alignment",
+            "memory-digest",
+            "qq-status",
+            "qq-notes",
+            "qq-time",
+            "qq-token",
+            "qq-initial-prompt",
+            "qq-reason-bootstrap",
+            "qq-reason-called",
+            "qq-reason-timer",
+            "qq-reason-catchup",
+            "qq-wake-tail",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "wechat": [
+            "self-who",
+            "self-unity",
+            "wechat-head",
+            "wechat-expression",
+            "spine-loop",
+            "spine-recovery",
+            "wechat-wake-steps",
+            "wechat-framework",
+            "wechat-tools",
+            "wechat-boundary",
+            "backend-capabilities",
+            "wechat-checklist",
+            "memory-digest",
+            "wechat-status",
+            "wechat-notes",
+            "wechat-time",
+            "wechat-token",
+            "wechat-initial-prompt",
+            "wechat-reason-bootstrap",
+            "wechat-reason-called",
+            "wechat-reason-timer",
+            "wechat-reason-catchup",
+            "wechat-reason-command",
+            "wechat-wake-tail",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "bili": [
+            "self-who",
+            "self-unity",
+            "project-map",
+            "bili-wake-head",
+            "bili-language-mode",
+            "spine-loop",
+            "spine-recovery",
+            "bili-framework",
+            "bili-steps",
+            "bili-silent-mode",
+            "bili-takeover",
+            "bili-diary-push",
+            "bili-tools",
+            "bili-command-table",
+            "bili-boundary",
+            "backend-capabilities",
+            "bili-attack",
+            "bili-checklist",
+            "bili-alignment",
+            "memory-digest",
+            "bili-time",
+            "bili-token",
+            "bili-self",
+            "bili-admin",
+            "bili-orchestrator",
+            "bili-status",
+            "bili-silence",
+            "bili-event-skip-slot",
+            "bili-event-skip-night",
+            "bili-event-dm",
+            "bili-event-listen",
+            "bili-event-live",
+            "bili-event-dynamic-slot",
+            "bili-event-dynamic-catchup",
+            "bili-event-attack",
+            "bili-event-ta",
+            "bili-command-prompt",
+            "bili-command-content",
+            "bili-command-guide",
+            "spine-continue",
+            "bili-materials",
+            "spine-address-book"
+          ],
+          "work": [
+            "self-who",
+            "self-unity",
+            "work-head",
+            "spine-loop",
+            "spine-recovery",
+            "work-framework",
+            "work-tools",
+            "work-boundary",
+            "backend-capabilities",
+            "work-checklist",
+            "work-time",
+            "work-token",
+            "work-task",
+            "work-plan",
+            "work-dirs",
+            "work-code",
+            "work-outside-code",
+            "work-now",
+            "work-now-review",
+            "work-now-plan",
+            "work-now-code",
+            "work-now-waiting",
+            "spine-address-book"
+          ],
+          "paint": [
+            "self-who",
+            "self-unity",
+            "paint-head",
+            "spine-loop",
+            "spine-recovery",
+            "paint-framework",
+            "paint-tools",
+            "paint-boundary",
+            "backend-capabilities",
+            "paint-checklist",
+            "paint-time",
+            "paint-token",
+            "paint-task",
+            "paint-inbox",
+            "paint-now",
+            "spine-continue",
+            "spine-address-book"
+          ]
+        },
+        "segments": {
+          "main-expression": {
+            "body": "【内心与规划】v1 覆盖",
+            "guide": "",
+            "updatedAt": "2026-02-02T03:04:05.000Z"
+          },
+          "qq-wake-tail": {
+            "body": "【醒来】v1 旧覆盖",
+            "guide": "",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          },
+          "qq-custom-1": {
+            "title": "群规",
+            "scope": "qq",
+            "body": "本群不聊政治。",
+            "guide": "",
+            "inject": "inline",
+            "createdAt": "2026-01-01T00:00:00.000Z",
+            "updatedAt": "2026-02-02T03:04:05.000Z"
+          }
+        },
+        "defaults": {},
+        "languageMode": {
+          "qq": "sim",
+          "bili": "sim"
+        },
+        "upgradeRequired": true
+      }
+    },
+    {
+      "name": "v2",
+      "note": "v2（platforms/global + gates）：enabled:false 的默认段关掉、门禁随板块归一",
+      "store": {
+        "version": 2,
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "platforms": {
+          "qq": {
+            "modules": {
+              "qq-expression": {
+                "body": "【QQ 表达】v2 覆盖",
+                "updatedAt": "2026-01-01T00:00:00.000Z"
+              },
+              "qq-notes": {
+                "enabled": false
+              },
+              "qq-scene": {
+                "body": "旧场景",
+                "enabled": false
+              }
+            },
+            "gates": {
+              "requiredReads": [
+                "qq-framework"
+              ],
+              "requiredTools": [
+                "home_character_card"
+              ],
+              "enforceAt": "close"
+            }
+          },
+          "main": {
+            "modules": {
+              "main-time": {
+                "enabled": false
+              }
+            }
+          }
+        },
+        "global": {
+          "modules": {
+            "spine-address-book": {
+              "enabled": false
+            },
+            "main-expression": {
+              "body": "【内心与规划】v2 全局覆盖",
+              "updatedAt": "2026-02-02T03:04:05.000Z"
+            }
+          }
+        }
+      },
+      "expected": {
+        "version": 4,
+        "registryVersion": 0,
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "layout": {
+          "main": [
+            "self-who",
+            "self-unity",
+            "main-head",
+            "spine-loop",
+            "spine-recovery",
+            "spine-task-ledger",
+            "main-framework",
+            "main-tools",
+            "main-boundary",
+            "backend-capabilities",
+            "main-checklist",
+            "main-expression",
+            "memory-digest",
+            "main-token",
+            "main-tick-head",
+            "spine-heartbeat",
+            "spine-continue"
+          ],
+          "qq": [
+            "self-who",
+            "self-unity",
+            "qq-head",
+            "qq-expression",
+            "qq-language-mode",
+            "spine-loop",
+            "spine-recovery",
+            "qq-takeover",
+            "qq-wake-steps",
+            "qq-framework",
+            "qq-tools",
+            "qq-boundary",
+            "backend-capabilities",
+            "qq-checklist",
+            "qq-alignment",
+            "memory-digest",
+            "qq-status",
+            "qq-time",
+            "qq-token",
+            "qq-initial-prompt",
+            "qq-reason-bootstrap",
+            "qq-reason-called",
+            "qq-reason-timer",
+            "qq-reason-catchup",
+            "qq-wake-tail",
+            "spine-continue"
+          ],
+          "wechat": [
+            "self-who",
+            "self-unity",
+            "wechat-head",
+            "wechat-expression",
+            "spine-loop",
+            "spine-recovery",
+            "wechat-wake-steps",
+            "wechat-framework",
+            "wechat-tools",
+            "wechat-boundary",
+            "backend-capabilities",
+            "wechat-checklist",
+            "memory-digest",
+            "wechat-status",
+            "wechat-notes",
+            "wechat-time",
+            "wechat-token",
+            "wechat-initial-prompt",
+            "wechat-reason-bootstrap",
+            "wechat-reason-called",
+            "wechat-reason-timer",
+            "wechat-reason-catchup",
+            "wechat-reason-command",
+            "wechat-wake-tail",
+            "spine-continue"
+          ],
+          "bili": [
+            "self-who",
+            "self-unity",
+            "project-map",
+            "bili-wake-head",
+            "bili-language-mode",
+            "spine-loop",
+            "spine-recovery",
+            "bili-framework",
+            "bili-steps",
+            "bili-silent-mode",
+            "bili-takeover",
+            "bili-diary-push",
+            "bili-tools",
+            "bili-command-table",
+            "bili-boundary",
+            "backend-capabilities",
+            "bili-attack",
+            "bili-checklist",
+            "bili-alignment",
+            "memory-digest",
+            "bili-time",
+            "bili-token",
+            "bili-self",
+            "bili-admin",
+            "bili-orchestrator",
+            "bili-status",
+            "bili-silence",
+            "bili-event-skip-slot",
+            "bili-event-skip-night",
+            "bili-event-dm",
+            "bili-event-listen",
+            "bili-event-live",
+            "bili-event-dynamic-slot",
+            "bili-event-dynamic-catchup",
+            "bili-event-attack",
+            "bili-event-ta",
+            "bili-command-prompt",
+            "bili-command-content",
+            "bili-command-guide",
+            "spine-continue",
+            "bili-materials"
+          ],
+          "work": [
+            "self-who",
+            "self-unity",
+            "work-head",
+            "spine-loop",
+            "spine-recovery",
+            "work-framework",
+            "work-tools",
+            "work-boundary",
+            "backend-capabilities",
+            "work-checklist",
+            "work-time",
+            "work-token",
+            "work-task",
+            "work-plan",
+            "work-dirs",
+            "work-code",
+            "work-outside-code",
+            "work-now",
+            "work-now-review",
+            "work-now-plan",
+            "work-now-code",
+            "work-now-waiting"
+          ],
+          "paint": [
+            "self-who",
+            "self-unity",
+            "paint-head",
+            "spine-loop",
+            "spine-recovery",
+            "paint-framework",
+            "paint-tools",
+            "paint-boundary",
+            "backend-capabilities",
+            "paint-checklist",
+            "paint-time",
+            "paint-token",
+            "paint-task",
+            "paint-inbox",
+            "paint-now",
+            "spine-continue"
+          ]
+        },
+        "segments": {
+          "main-expression": {
+            "body": "【内心与规划】v2 全局覆盖",
+            "guide": "",
+            "updatedAt": "2026-02-02T03:04:05.000Z"
+          },
+          "qq-expression": {
+            "body": "【QQ 表达】v2 覆盖",
+            "guide": "",
+            "updatedAt": "2026-01-01T00:00:00.000Z"
+          }
+        },
+        "defaults": {},
+        "languageMode": {
+          "qq": "sim",
+          "bili": "sim"
+        },
+        "gates": {
+          "qq": {
+            "requiredReads": [
+              "qq-framework"
+            ],
+            "requiredTools": [
+              "home_character_card"
+            ],
+            "enforceAt": "close"
+          }
+        },
+        "upgradeRequired": true
+      }
+    },
+    {
+      "name": "v3-reg3",
+      "note": "v3 + registry 3（<30）：只读安全形状、标 upgradeRequired；byPlatform/自定义/空段归一",
+      "store": {
+        "version": 3,
+        "registryVersion": 3,
+        "updatedAt": "2026-02-02T03:04:05.000Z",
+        "layout": {
+          "qq": [
+            "self-who",
+            "qq-head",
+            "qq-framework",
+            "qq-expression",
+            "qq-framework",
+            "no-such-id",
+            "qq-custom-1"
+          ],
+          "main": [
+            "self-who",
+            "main-head",
+            "main-time"
+          ]
+        },
+        "segments": {
+          "main-head": {
+            "title": "主循环身份",
+            "body": "【主循环身份】自定义",
+            "byPlatform": {
+              "qq": {
+                "body": "QQ 变体"
+              }
+            },
+            "updatedAt": "2026-02-02T03:04:05.000Z"
+          },
+          "qq-custom-1": {
+            "title": "自定义段",
+            "scope": "qq",
+            "body": "纯文本正文",
+            "inject": "inline",
+            "createdAt": "2026-02-02T03:04:05.000Z",
+            "updatedAt": "2026-03-03T03:04:05.000Z"
+          },
+          "qq-scene": {},
+          "main-time": {}
+        },
+        "defaults": {
+          "main-head": {
+            "title": "我的默认",
+            "body": "默认正文",
+            "guide": "默认指引",
+            "updatedAt": "2026-02-02T03:04:05.000Z"
+          }
+        },
+        "languageMode": {
+          "qq": "scene",
+          "bili": "sim"
+        },
+        "gates": {
+          "qq": {
+            "requiredReads": [
+              "qq-framework"
+            ],
+            "requiredTools": [],
+            "enforceAt": "close"
+          }
+        }
+      },
+      "expected": {
+        "version": 4,
+        "registryVersion": 3,
+        "updatedAt": "2026-02-02T03:04:05.000Z",
+        "layout": {
+          "main": [
+            "self-who",
+            "main-head",
+            "main-time"
+          ],
+          "qq": [
+            "self-who",
+            "qq-head",
+            "qq-framework",
+            "qq-expression",
+            "qq-custom-1"
+          ],
+          "wechat": [
+            "self-who",
+            "self-unity",
+            "wechat-head",
+            "wechat-expression",
+            "spine-loop",
+            "spine-recovery",
+            "wechat-wake-steps",
+            "wechat-framework",
+            "wechat-tools",
+            "wechat-boundary",
+            "backend-capabilities",
+            "wechat-checklist",
+            "memory-digest",
+            "wechat-status",
+            "wechat-notes",
+            "wechat-time",
+            "wechat-token",
+            "wechat-initial-prompt",
+            "wechat-reason-bootstrap",
+            "wechat-reason-called",
+            "wechat-reason-timer",
+            "wechat-reason-catchup",
+            "wechat-reason-command",
+            "wechat-wake-tail",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "bili": [
+            "self-who",
+            "self-unity",
+            "project-map",
+            "bili-wake-head",
+            "bili-language-mode",
+            "spine-loop",
+            "spine-recovery",
+            "bili-framework",
+            "bili-steps",
+            "bili-silent-mode",
+            "bili-takeover",
+            "bili-diary-push",
+            "bili-tools",
+            "bili-command-table",
+            "bili-boundary",
+            "backend-capabilities",
+            "bili-attack",
+            "bili-checklist",
+            "bili-alignment",
+            "memory-digest",
+            "bili-time",
+            "bili-token",
+            "bili-self",
+            "bili-admin",
+            "bili-orchestrator",
+            "bili-status",
+            "bili-silence",
+            "bili-event-skip-slot",
+            "bili-event-skip-night",
+            "bili-event-dm",
+            "bili-event-listen",
+            "bili-event-live",
+            "bili-event-dynamic-slot",
+            "bili-event-dynamic-catchup",
+            "bili-event-attack",
+            "bili-event-ta",
+            "bili-command-prompt",
+            "bili-command-content",
+            "bili-command-guide",
+            "spine-continue",
+            "bili-materials",
+            "spine-address-book"
+          ],
+          "work": [
+            "self-who",
+            "self-unity",
+            "work-head",
+            "spine-loop",
+            "spine-recovery",
+            "work-framework",
+            "work-tools",
+            "work-boundary",
+            "backend-capabilities",
+            "work-checklist",
+            "work-time",
+            "work-token",
+            "work-task",
+            "work-plan",
+            "work-dirs",
+            "work-code",
+            "work-outside-code",
+            "work-now",
+            "work-now-review",
+            "work-now-plan",
+            "work-now-code",
+            "work-now-waiting",
+            "spine-address-book"
+          ],
+          "paint": [
+            "self-who",
+            "self-unity",
+            "paint-head",
+            "spine-loop",
+            "spine-recovery",
+            "paint-framework",
+            "paint-tools",
+            "paint-boundary",
+            "backend-capabilities",
+            "paint-checklist",
+            "paint-time",
+            "paint-token",
+            "paint-task",
+            "paint-inbox",
+            "paint-now",
+            "spine-continue",
+            "spine-address-book"
+          ]
+        },
+        "segments": {
+          "main-head": {
+            "title": "主循环身份",
+            "body": "【主循环身份】自定义",
+            "guide": "",
+            "byPlatform": {
+              "qq": {
+                "body": "QQ 变体"
+              }
+            },
+            "updatedAt": "2026-02-02T03:04:05.000Z"
+          },
+          "qq-custom-1": {
+            "title": "自定义段",
+            "scope": "qq",
+            "body": "纯文本正文",
+            "guide": "",
+            "inject": "inline",
+            "createdAt": "2026-02-02T03:04:05.000Z",
+            "updatedAt": "2026-03-03T03:04:05.000Z"
+          }
+        },
+        "defaults": {
+          "main-head": {
+            "title": "我的默认",
+            "body": "默认正文",
+            "guide": "默认指引",
+            "updatedAt": "2026-02-02T03:04:05.000Z"
+          }
+        },
+        "languageMode": {
+          "qq": "scene",
+          "bili": "sim"
+        },
+        "gates": {
+          "qq": {
+            "requiredReads": [
+              "qq-framework"
+            ],
+            "requiredTools": [],
+            "enforceAt": "close"
+          }
+        },
+        "upgradeRequired": true
+      }
+    },
+    {
+      "name": "v4-reg39",
+      "note": "v4 + registry 39（当前格式）：布局按可见性过滤、覆盖/自定义/默认/门禁/语言模式原样归一",
+      "store": {
+        "version": 4,
+        "registryVersion": 39,
+        "updatedAt": "2026-03-03T03:04:05.000Z",
+        "layout": {
+          "main": [
+            "self-who",
+            "main-head",
+            "main-framework",
+            "no-such-id",
+            "main-custom-1",
+            "main-time"
+          ],
+          "qq": [
+            "self-who",
+            "qq-head",
+            "qq-framework",
+            "qq-notes",
+            "qq-custom-1"
+          ],
+          "bili": [
+            "self-who",
+            "bili-head",
+            "bili-framework",
+            "bili-notes"
+          ],
+          "work": [
+            "self-who",
+            "work-head",
+            "work-framework"
+          ],
+          "paint": [
+            "self-who",
+            "paint-head",
+            "paint-framework"
+          ]
+        },
+        "segments": {
+          "qq-framework": {
+            "body": "【QQ 框架】v4 覆盖",
+            "guide": "先看群名",
+            "updatedAt": "2026-03-03T03:04:05.000Z"
+          },
+          "qq-custom-1": {
+            "title": "自定义段",
+            "scope": "qq",
+            "body": "纯文本",
+            "guide": "指引",
+            "inject": "pointer",
+            "createdAt": "2026-02-02T03:04:05.000Z",
+            "updatedAt": "2026-03-03T03:04:05.000Z"
+          },
+          "main-custom-1": {
+            "title": "全局自定义",
+            "scope": "global",
+            "body": "全局正文",
+            "inject": "inline",
+            "createdAt": "2026-02-02T03:04:05.000Z",
+            "updatedAt": "2026-03-03T03:04:05.000Z"
+          },
+          "main-head": {
+            "body": "【主循环身份】v4 覆盖",
+            "byPlatform": {
+              "qq": {
+                "body": "QQ 变体"
+              }
+            },
+            "updatedAt": "2026-03-03T03:04:05.000Z"
+          },
+          "bili-scene": {}
+        },
+        "defaults": {
+          "qq-framework": {
+            "title": "",
+            "body": "我的默认正文",
+            "guide": "",
+            "updatedAt": "2026-02-02T03:04:05.000Z"
+          }
+        },
+        "languageMode": {
+          "qq": "min",
+          "bili": "scene"
+        },
+        "gates": {
+          "qq": {
+            "requiredReads": [
+              "qq-framework"
+            ],
+            "requiredTools": [
+              "home_character_card"
+            ],
+            "enforceAt": "close"
+          }
+        }
+      },
+      "expected": {
+        "version": 4,
+        "registryVersion": 41,
+        "updatedAt": "2026-03-03T03:04:05.000Z",
+        "layout": {
+          "main": [
+            "self-who",
+            "main-head",
+            "main-framework",
+            "main-custom-1",
+            "main-time"
+          ],
+          "qq": [
+            "self-who",
+            "qq-head",
+            "qq-framework",
+            "qq-notes",
+            "qq-custom-1"
+          ],
+          "wechat": [
+            "self-who",
+            "self-unity",
+            "wechat-head",
+            "wechat-expression",
+            "spine-loop",
+            "spine-recovery",
+            "wechat-wake-steps",
+            "wechat-framework",
+            "wechat-tools",
+            "wechat-boundary",
+            "backend-capabilities",
+            "wechat-checklist",
+            "memory-digest",
+            "wechat-status",
+            "wechat-notes",
+            "wechat-time",
+            "wechat-token",
+            "wechat-initial-prompt",
+            "wechat-reason-bootstrap",
+            "wechat-reason-called",
+            "wechat-reason-timer",
+            "wechat-reason-catchup",
+            "wechat-reason-command",
+            "wechat-wake-tail",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "bili": [
+            "self-who",
+            "bili-framework"
+          ],
+          "work": [
+            "self-who",
+            "work-head",
+            "work-framework"
+          ],
+          "paint": [
+            "self-who",
+            "paint-head",
+            "paint-framework"
+          ]
+        },
+        "segments": {
+          "qq-framework": {
+            "body": "【QQ 框架】v4 覆盖",
+            "guide": "先看群名",
+            "updatedAt": "2026-03-03T03:04:05.000Z"
+          },
+          "qq-custom-1": {
+            "title": "自定义段",
+            "scope": "qq",
+            "body": "纯文本",
+            "guide": "指引",
+            "inject": "pointer",
+            "createdAt": "2026-02-02T03:04:05.000Z",
+            "updatedAt": "2026-03-03T03:04:05.000Z"
+          },
+          "main-custom-1": {
+            "title": "全局自定义",
+            "scope": "global",
+            "body": "全局正文",
+            "guide": "",
+            "inject": "inline",
+            "createdAt": "2026-02-02T03:04:05.000Z",
+            "updatedAt": "2026-03-03T03:04:05.000Z"
+          },
+          "main-head": {
+            "body": "【主循环身份】v4 覆盖",
+            "guide": "",
+            "byPlatform": {
+              "qq": {
+                "body": "QQ 变体"
+              }
+            },
+            "updatedAt": "2026-03-03T03:04:05.000Z"
+          }
+        },
+        "defaults": {
+          "qq-framework": {
+            "title": "",
+            "body": "我的默认正文",
+            "guide": "",
+            "updatedAt": "2026-02-02T03:04:05.000Z"
+          }
+        },
+        "languageMode": {
+          "qq": "min",
+          "bili": "scene"
+        },
+        "gates": {
+          "qq": {
+            "requiredReads": [
+              "qq-framework"
+            ],
+            "requiredTools": [
+              "home_character_card"
+            ],
+            "enforceAt": "close"
+          }
+        }
+      }
+    },
+    {
+      "name": "v4-reg0",
+      "note": "v4 文件但 registryVersion 0：标 upgradeRequired、registryVersion 保持 0",
+      "store": {
+        "version": 4,
+        "registryVersion": 0,
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "layout": {},
+        "segments": {},
+        "defaults": {}
+      },
+      "expected": {
+        "version": 4,
+        "registryVersion": 0,
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "layout": {
+          "main": [
+            "self-who",
+            "self-unity",
+            "main-head",
+            "spine-loop",
+            "spine-recovery",
+            "spine-task-ledger",
+            "main-framework",
+            "main-tools",
+            "main-boundary",
+            "backend-capabilities",
+            "main-checklist",
+            "main-expression",
+            "memory-digest",
+            "main-time",
+            "main-token",
+            "main-tick-head",
+            "spine-heartbeat",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "qq": [
+            "self-who",
+            "self-unity",
+            "qq-head",
+            "qq-expression",
+            "qq-language-mode",
+            "spine-loop",
+            "spine-recovery",
+            "qq-takeover",
+            "qq-wake-steps",
+            "qq-framework",
+            "qq-tools",
+            "qq-boundary",
+            "backend-capabilities",
+            "qq-checklist",
+            "qq-alignment",
+            "memory-digest",
+            "qq-status",
+            "qq-notes",
+            "qq-time",
+            "qq-token",
+            "qq-initial-prompt",
+            "qq-reason-bootstrap",
+            "qq-reason-called",
+            "qq-reason-timer",
+            "qq-reason-catchup",
+            "qq-wake-tail",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "wechat": [
+            "self-who",
+            "self-unity",
+            "wechat-head",
+            "wechat-expression",
+            "spine-loop",
+            "spine-recovery",
+            "wechat-wake-steps",
+            "wechat-framework",
+            "wechat-tools",
+            "wechat-boundary",
+            "backend-capabilities",
+            "wechat-checklist",
+            "memory-digest",
+            "wechat-status",
+            "wechat-notes",
+            "wechat-time",
+            "wechat-token",
+            "wechat-initial-prompt",
+            "wechat-reason-bootstrap",
+            "wechat-reason-called",
+            "wechat-reason-timer",
+            "wechat-reason-catchup",
+            "wechat-reason-command",
+            "wechat-wake-tail",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "bili": [
+            "self-who",
+            "self-unity",
+            "project-map",
+            "bili-wake-head",
+            "bili-language-mode",
+            "spine-loop",
+            "spine-recovery",
+            "bili-framework",
+            "bili-steps",
+            "bili-silent-mode",
+            "bili-takeover",
+            "bili-diary-push",
+            "bili-tools",
+            "bili-command-table",
+            "bili-boundary",
+            "backend-capabilities",
+            "bili-attack",
+            "bili-checklist",
+            "bili-alignment",
+            "memory-digest",
+            "bili-time",
+            "bili-token",
+            "bili-self",
+            "bili-admin",
+            "bili-orchestrator",
+            "bili-status",
+            "bili-silence",
+            "bili-event-skip-slot",
+            "bili-event-skip-night",
+            "bili-event-dm",
+            "bili-event-listen",
+            "bili-event-live",
+            "bili-event-dynamic-slot",
+            "bili-event-dynamic-catchup",
+            "bili-event-attack",
+            "bili-event-ta",
+            "bili-command-prompt",
+            "bili-command-content",
+            "bili-command-guide",
+            "spine-continue",
+            "bili-materials",
+            "spine-address-book"
+          ],
+          "work": [
+            "self-who",
+            "self-unity",
+            "work-head",
+            "spine-loop",
+            "spine-recovery",
+            "work-framework",
+            "work-tools",
+            "work-boundary",
+            "backend-capabilities",
+            "work-checklist",
+            "work-time",
+            "work-token",
+            "work-task",
+            "work-plan",
+            "work-dirs",
+            "work-code",
+            "work-outside-code",
+            "work-now",
+            "work-now-review",
+            "work-now-plan",
+            "work-now-code",
+            "work-now-waiting",
+            "spine-address-book"
+          ],
+          "paint": [
+            "self-who",
+            "self-unity",
+            "paint-head",
+            "spine-loop",
+            "spine-recovery",
+            "paint-framework",
+            "paint-tools",
+            "paint-boundary",
+            "backend-capabilities",
+            "paint-checklist",
+            "paint-time",
+            "paint-token",
+            "paint-task",
+            "paint-inbox",
+            "paint-now",
+            "spine-continue",
+            "spine-address-book"
+          ]
+        },
+        "segments": {},
+        "defaults": {},
+        "languageMode": {
+          "qq": "sim",
+          "bili": "sim"
+        },
+        "upgradeRequired": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "id": "local.audiocpp.asr",
+  "displayName": "本地听音·Fun-ASR-Nano 转写",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": {
+    "name": "audio.cpp",
+    "vendor": "audiocpp",
+    "implementation": "audiocpp_cli.exe（Vulkan）+ Fun-ASR-Nano-2512 q8_0 GGUF"
+  },
+  "description": "本机免费听写：audiocpp_cli 直调 Fun-ASR-Nano-2512，FireRedVAD 先判有无语音；支持本地音频/视频音轨（16k 单声道抽取）。只输出文本，不伪造时间码/分段。",
+  "capabilities": [
+    {
+      "id": "understand_audio",
+      "modes": [
+        "auto",
+        "transcribe"
+      ],
+      "models": [
+        {
+          "id": "fun-asr-nano-2512",
+          "label": "Fun-ASR-Nano-2512（本地）",
+          "input": [
+            "audio",
+            "video"
+          ],
+          "output": [
+            "text"
+          ],
+          "limits": {
+            "maxDurationSec": 3600
+          },
+          "params": {
+            "language": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "zh",
+                "en",
+                "ja"
+              ],
+              "default": "auto"
+            }
+          }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": {
+    "schema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "secrets": [],
+  "access": {
+    "callers": [
+      "main"
+    ],
+    "network": "none",
+    "readsLocalFiles": true,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "guards": [
+      "life",
+      "profile",
+      "selfWork",
+      "intent"
+    ]
+  },
+  "health": {
+    "checks": [
+      {
+        "id": "audiocpp-cli",
+        "kind": "binary",
+        "target": "audiocpp_cli.exe",
+        "hint": "需要 audiocpp_cli.exe（<本机路径>）"
+      },
+      {
+        "id": "asr-model",
+        "kind": "file",
+        "target": "<本机路径>",
+        "hint": "Fun-ASR-Nano GGUF 权重未安装；不自动下载"
+      }
+    ],
+    "timeoutMs": 1500,
+    "cacheTtlMs": 3000,
+    "fixHint": "本地转写需要 audiocpp_cli.exe、ffmpeg 与 Fun-ASR-Nano GGUF；缺项时显示未配置，不自动下载权重"
+  },
+  "cost": {
+    "billable": false,
+    "unit": "request",
+    "estimate": "exact_or_upper_bound",
+    "unknownPrice": "deny"
+  },
+  "tests": {
+    "offline": [
+      "scripts/test-audio-local-adapter.mjs"
+    ],
+    "liveChecklist": [
+      "S10 维护窗口：本地说一段 → 转写文本；视频音轨抽取后转写；静音返回空文本而不编造"
+    ]
+  },
+  "source": {
+    "license": "Apache-2.0（Fun-ASR-Nano-2512 权重）",
+    "licenseNote": "仅适配器清单与调用接线；不打包权重、不读凭据、不访问网络",
+    "verifiedAt": "2026-12-19",
+    "evidence": [
+      "_work/P76/s4/logs/smoke-local-models.log",
+      "_work/P76/s4/R9.md"
+    ]
+  }
+}
