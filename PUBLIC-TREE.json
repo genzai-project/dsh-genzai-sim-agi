@@ -2,17 +2,17 @@
   "schema": 2,
   "tool": "scripts/public-tree.mjs",
   "configVersion": 1,
-  "generatedAt": "2026-12-22T04:27:22.967Z",
+  "generatedAt": "2026-12-22T04:33:38.379Z",
   "source": {
-    "ref": "v2.1.0",
-    "commit": "6eba70042783b05ddc0105410893d1a20be74a8c",
+    "ref": "HEAD",
+    "commit": "a4e08df4809f1be01dd395f576da8841b0c0c170",
     "version": "2.1.0",
     "repo": "dsh-genzai-sim-agi"
   },
-  "out": "public-tree-2.1.0-publish2",
+  "out": "public-tree-2.1.0-publish3",
   "counts": {
     "files": 2649,
-    "totalBytes": 53471463,
+    "totalBytes": 53471428,
     "excluded": 429,
     "withManifest": 2650
   },
@@ -54,8 +54,8 @@
       "sha256": "5eada3975e93968e8fb217a0a1e5d6ff74c676118be4879839b299c461f728df"
     },
     "CHANGELOG.md": {
-      "bytes": 368171,
-      "sha256": "423409a2106b8b4bce8031f3f72f189cb19ea2554681ee0cbefb618f8f7bcb77"
+      "bytes": 368132,
+      "sha256": "bb0ae636adf9e1b3108b1e49d3e18ce797106cb0596f7ff481d80dacd30ce36a"
     },
     "CONTRIBUTING.md": {
       "bytes": 2367,
@@ -70,12 +70,12 @@
       "sha256": "517dd897b460f7474f28f3b168e91821b0c04e48c3716baa8b39c2f9994d01e7"
     },
     "README.en.md": {
-      "bytes": 12676,
-      "sha256": "70db298ae122725cfa9344e43225568443c8f549a622bf3733818595f01005fb"
+      "bytes": 12633,
+      "sha256": "a994685227a016731dd2d325409b2f0a839cb9fc9cd0fb9d152638868e2964b7"
     },
     "README.md": {
-      "bytes": 12227,
-      "sha256": "2287eae0de875dffcb9de2e65208ca96077646a7888cd621d19e8a2762fdf2ef"
+      "bytes": 12224,
+      "sha256": "b614d82f07572353487dfc322ab21d89e39cd4b22aa630939d54bbc584f308fb"
     },
     "RULES.md": {
       "bytes": 12731,
@@ -590,8 +590,8 @@
       "sha256": "e3328e66a5273aa22051de539baef5bfd1ded40e75af4e7c66e206323ab90398"
     },
     "docs/VERSIONS.md": {
-      "bytes": 51758,
-      "sha256": "1d3aa52bec120ef7d48b8f3398c25b87b90dd12236478ec96145eb8d26c7b80f"
+      "bytes": 51808,
+      "sha256": "4e579279c675a97a37c498d988071d8ec92cd9cb7fdcec3894f8b28a635b701c"
     },
     "docs/WECHAT-PROTOCOL.md": {
       "bytes": 81715,

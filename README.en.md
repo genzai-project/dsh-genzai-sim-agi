@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/genzai-project/dsh-genzai-sim-agi/releases/latest"><b>Download 2.0.1</b></a>
+  <a href="https://github.com/genzai-project/dsh-genzai-sim-agi/releases/latest"><b>Download 2.1.0</b></a>
   &nbsp;·&nbsp;
   <a href="docs/INSTALL.md"><b>Install guide</b></a>
   &nbsp;·&nbsp;
@@ -26,7 +26,7 @@
 
 > **Public beta · AI disclosure**: 2.0 is GENZAI's **first public release**. It is developed with heavy AI assistance and **has not been tested exhaustively**; bugs are expected. Green automation means those checks passed, not that every scenario was verified. Multiple characters, group chat and character-to-character chat land in 2.1+.
 >
-> **2.1.0 is a local release and has not been published to GitHub Releases; the download link above still points to the public 2.0.1.**
+> **2.1.0 is published as the latest GitHub Release; the download link above points to it.**
 >
 > **External capabilities are bring-your-own.** The project does not bundle models, platform runtimes, accounts, voice packs or skills. DSH, Node.js, SnowLuma (QQ), the WeChat client, Electron, ffmpeg, models/TTS, ComfyUI and Bilibili accounts are prepared and connected by you; see [acknowledgements](docs/ACKNOWLEDGEMENTS.md).
 
