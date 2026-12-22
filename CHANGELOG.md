@@ -1,10 +1,10 @@
 > 本文件保留 **1.x 发布记录**。0.x、`[Unreleased]`、`[未发布]` 的历史已归档到
 > `_work/archive-2026-11-28/CHANGELOG-surfcore-era.md`（P75-S8 起冷存到 `E 盘冷档 genzai-backup/P75/2026-12-19\_work\archive-2026-11-28\CHANGELOG-surfcore-era.md`，见工作区 `_work/ARCHIVED-P75-S8.md`）；需要追溯时去那里看。
 
-## 2.1.0（2026-12-22，P80；本地发布，仓库未配远端）
+## 2.1.0（2026-12-22，P80；GitHub **正式版（Latest）**）
 
 > 一句话：2.1.0 是「她多了一双手、一张嘴、一个游戏房」——**出片**（Tela H3 本地视频引擎）、**说话**（Mirli + 她自己的声音）、**唱歌**（ACE-Step 歌曲不再是「未配置」）、**游戏**（第七个子系统，默认关、标「实验」）。
-> **状态**：2026-12-22 本地发布：版本 2.1.0、全量 871/871、Windows zip 与本地 tag 已备；**仓库没有配置远端，未 push、未建 GitHub Release**。下面逐条只写「做到什么程度 + 证据在哪」，未验的如实标着，不写「通过」。
+> **状态**：2026-12-22 已发布为 GitHub **正式版（Latest）**：tag `v2.1.0` → 公开提交 `7665c05e`，Release 含 Windows zip / `.sha256` / `update-manifest.json`；全量 871/871。下面逐条只写「做到什么程度 + 证据在哪」，未验的如实标着，不写「通过」。
 
 - **出片：画画页加「视频引擎」**（Tela H3）——`paint_video` 增 `engine`（`auto` / `comfyui` / `tela`，默认 `auto`），页面可切、Tela 有状态卡（已就绪/未配置/不可达 + 原因 + 刷新）、任务与成片带引擎徽标。**同一个单队列 + 同一把 GPU 租约**，两个引擎不会同时抢 8GB 显存；排队时说清在等谁；`auto` 只在 Tela 就绪且 ComfyUI 不可达/忙时选 Tela。取消 = 结束**本次自有进程树**（不按进程名杀，不动主人开着的程序）；失败统一 `TELA_NOT_CONFIGURED`/`TELA_UNAVAILABLE`/`TELA_OOM`/`TELA_TIMEOUT`/`TELA_BAD_OUTPUT`。**未验**：经适配器/`paint_video` 的真机出片、取消、`auto` 选择（直接 CLI 已真机出 640×384/39 帧/带声，峰值 7.12 GiB）。
 - **说话：发声页接 Mirli**（`local.mirli.tts`）——`mirli-voxcpm2`（48kHz，默认音色）与 `mirli-cosyvoice3`（24kHz，参考音频克隆）；按需启动器（并发去重 → 探测 → spawn → 轮询 → 超时只清自有进程树；端口被非自有进程占用就 `MIRLI_PORT_BUSY`，**零 kill**）；两把请求头（回环 `host` + `x-soundbox`），错误映射成 `CAPABILITY_*` + 人话。**未验**：经适配器的 `speak`、取消、按需启动/停止（VoxCPM2 3.52s/48k 与 CosyVoice3 克隆 4.02s/24k 已由直接冒烟验过）。
@@ -13,7 +13,7 @@
 - **冒烟**：MOSS 分人**真跑通过**（合成双声线 16.11s → 2 个 speaker、4 段带时间码；`VERIFICATION.verified=true`，门禁要求「有真跑 pass 证据才许 ready」）；**真人分人准确率、长音频/噪声/重叠仍未验**。ComfyUI 真出图**已补跑**（共享模型路径接通后 `image-qwen21` 出 1024×1024 PNG）；Tela 出片已真机；**经画画子系统派单出图/出片仍未验**。
 - **第七子系统「游戏」（默认关、标「实验」）**——catalog 第七项 `game`，界面「游戏」页；MC（Numen MCP）与 Mindustry（伴生网关）各一个常驻会话 `subsystem:game:mc|mindustry`，**同一时间只活跃一局**；她是**队友/参谋/观赏**三档（默认队友），**不代打、不操控玩家本体、不模拟键鼠**；工具面第三种前缀 `mcp__game__*`（10 个工具，独立 `src/mcp-game-server.js`），`home_game` 只给主循环（起停/切换是主人的控制面）；额度从七桶到八桶；提示词加 game 面（12 段/20 段布局/4 场景，registry 版本 +1）；`TOOL_GENERATION` 16→17。**已落地**：真适配器（MC 走 Numen BRAIN MCP，运行时按 `tools/list` 的 inputSchema 自适应；Mindustry 走伴生网关 `/v1/*`，动作只放送资源/建小结构/维修/停止，永不调 takeover/resume）与游戏页（`16n-game.js`：状态头 + 两张对称游戏卡 + 折叠设置卡 + 事件流/复盘 + 三档身份，起停/切换/保存都走站内确认）。宿主接线（`lib/index.js`/`supervisor.js`）已合并；**未验**：MC/Mindustry 真机一局（MC 按主人选择跳过）、事件流/真人复盘；离线证据见 `_work/P80/s6|s7|s9/`。
 - **文档与门禁**：新增 `docs/TOOL-SURFACE.md`（三套工具前缀 + 每 profile 拿什么）；全站「六子系统」→「七子系统」（历史句标「当时」）；`docs/SUBSYSTEMS.md` 加 §14 游戏、`GENZAI-SETTINGS.md` 加 §4.2 游戏配置；`tests.manifest.json` 重生成（新测试纳入）；`test-capability-map` / `test-capability-tool-surface` 把 `home_game`、`mcp__game__*`、`game` profile 纳入合法面。
-- **发布形态**：**本地发布**。Windows zip / SHA-256 / update-manifest 已构建，隔离安装/升级/回滚与公开树扫描见 `_work/P80/release/2.1.0/`；仓库无远端，未 push、未建 GitHub Release、未出 APK。
+- **发布形态**：**GitHub 正式版（Latest）**。Release `v2.1.0` 提供 Windows zip / `.sha256` / `update-manifest.json`；公开树扫描 0 命中。APK 未构建。
 
 ## 2.0.1（2026-12-21，发布后收尾；GitHub **正式版（Latest）**；2.0.0 留作历史）
 
