@@ -23,23 +23,22 @@ function ok(cond, label, extra = '') {
   else { failures.push(label); console.error(`❌ ${label}${extra ? ` ${extra}` : ''}`); }
 }
 
-// ── 注释剥离（保留换行；字符串/模板字面量里的 //、/* 不算注释）────────────────────
+// ── 注释剥离（保留换行与长度；字符串/模板字面量/正则字面量里的 //、/* 不算注释）────────
+// 词法器必须认识 `/regex/`：正则字符集里可以出现引号（如 `/[^\s"'，；、）)]+/`），
+// 不认就会把 `"` 当字符串开头、一路吃到文件末尾，后面注释里的「她」会被当成文案（误报），
+// 且真正的字符串区间会错位（漏报）。只剥注释、不改其它字符位置。
+const REGEX_KEYWORDS = new Set([
+  'return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'do', 'else',
+  'case', 'yield', 'await', 'throw',
+]);
 function stripComments(src) {
   const out = src.split('');
   let i = 0;
   let state = 'code';
+  let regexAllowed = true;
   while (i < src.length) {
     const ch = src[i];
     const next = src[i + 1];
-    if (state === 'code') {
-      if (ch === '/' && next === '/') { out[i] = ' '; out[i + 1] = ' '; i += 2; state = 'line'; continue; }
-      if (ch === '/' && next === '*') { out[i] = ' '; out[i + 1] = ' '; i += 2; state = 'block'; continue; }
-      if (ch === '"') state = 'dq';
-      else if (ch === "'") state = 'sq';
-      else if (ch === '`') state = 'tpl';
-      i += 1;
-      continue;
-    }
     if (state === 'line') {
       if (ch === '\n') state = 'code';
       else out[i] = ' ';
@@ -52,9 +51,48 @@ function stripComments(src) {
       i += 1;
       continue;
     }
-    if (ch === '\\') { i += 2; continue; }
-    const quote = state === 'dq' ? '"' : state === 'sq' ? "'" : '`';
-    if (ch === quote) state = 'code';
+    if (state === 'dq' || state === 'sq' || state === 'tpl') {
+      if (ch === '\\') { i += 2; continue; }
+      const quote = state === 'dq' ? '"' : state === 'sq' ? "'" : '`';
+      if (ch === quote) { state = 'code'; regexAllowed = false; }
+      i += 1;
+      continue;
+    }
+    if (ch === '/' && next === '/') { out[i] = ' '; out[i + 1] = ' '; i += 2; state = 'line'; continue; }
+    if (ch === '/' && next === '*') { out[i] = ' '; out[i + 1] = ' '; i += 2; state = 'block'; continue; }
+    if (ch === '/' && regexAllowed) {
+      i += 1;
+      let inClass = false;
+      while (i < src.length) {
+        const c = src[i];
+        if (c === '\\') { i += 2; continue; }
+        if (c === '\n') break;
+        if (c === '[') inClass = true;
+        else if (c === ']') inClass = false;
+        else if (c === '/' && !inClass) { i += 1; break; }
+        i += 1;
+      }
+      while (i < src.length && /[a-z]/.test(src[i])) i += 1;
+      regexAllowed = false;
+      continue;
+    }
+    if (ch === '"') { state = 'dq'; regexAllowed = false; i += 1; continue; }
+    if (ch === "'") { state = 'sq'; regexAllowed = false; i += 1; continue; }
+    if (ch === '`') { state = 'tpl'; regexAllowed = true; i += 1; continue; }
+    if (/[A-Za-z_$]/.test(ch)) {
+      const from = i;
+      while (i < src.length && /[A-Za-z0-9_$]/.test(src[i])) i += 1;
+      regexAllowed = REGEX_KEYWORDS.has(src.slice(from, i));
+      continue;
+    }
+    if (/[0-9]/.test(ch)) {
+      while (i < src.length && /[0-9A-Za-z_.]/.test(src[i])) i += 1;
+      regexAllowed = false;
+      continue;
+    }
+    if (ch === ')' || ch === ']') { regexAllowed = false; i += 1; continue; }
+    if (ch === '\n' || ch === ' ' || ch === '\t' || ch === '\r') { i += 1; continue; }
+    regexAllowed = true;
     i += 1;
   }
   return out.join('');

@@ -19,7 +19,7 @@ export const mainSegments = [
   seg('main-framework', '主循环框架', 'main', {
     group: 'framework', kind: 'module', variants: ['bootstrap'], inject: 'address', moduleIndex: true,
     body: '【主循环框架】\n'
-      + '- 我是主循环：想、判断、下令，不直接执行；我的其他面（同一个人的六个面）是同一个我。文件由工作改、图由画画出、对外聊天由 QQ/微信、B站由 B站面执行。我能读角色卡/记忆/内心，写内心/规划/命令，启停子系统。\n'
+      + '- 我是主循环：想、判断、下令，不直接执行；我的其他面（同一个人的七个面）是同一个我。文件由工作改、图由画画出、对外聊天由 QQ/微信、B站由 B站面执行。我能读角色卡/记忆/内心，写内心/规划/命令，启停子系统。\n'
       + '- 协作：各面做的事只从命令表/信箱/记忆/台账看到痕迹；不假装亲眼看过。派单用 home_command(action="create"…)→dispatch：target=qq 的 payload.key 必填（group:<群号> 或 private:<QQ>），从来源 ask 抄；target=paint 的 payload 放 prompt/kind/media/images/mask/size/count/seed/style/seconds/duration/lyrics/instrumental/autoUpscale；工作到 planned 等主人给 6 位码再 approve-plan，没有码不批、不替工作执行。\n'
       + '- 控制台：主人在电脑/手机控制台说话（带【主人在控制台】）→ 只用 home_console_say 回，可连发；回完立刻 home_subsystem(action="wait")，不要用正文回答；想记成心念传 asThought=true。平时不喊话。\n'
       + '- 主人私聊传声筒：QQ/微信转来的 takeover ask（payload.takeover=true）→ home_command(action="answer") 写“要传达的要点 + 态度/边界”（不是逐字稿），用 takeover=true/false 决定这段是否继续问我；不改成命令、不直接发、不加新事实。\n'

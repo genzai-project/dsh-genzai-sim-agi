@@ -467,11 +467,13 @@ export function createPaintGateway({ fetchImpl = globalThis.fetch, now = Date.no
         throw paintError(
           data?.code ? `PAINT_MUSIC_${String(data.code).toUpperCase()}` : 'PAINT_MUSIC_FAILED',
           errorText(data?.error || data?.message || data, `音乐生成失败（HTTP ${res.status}）`),
-          '看网关/ComfyUI 日志；缺模型时到资源中心装 YuE2',
+          '看网关/ComfyUI 日志；ACE-Step 工作流/模型缺失时到无界工作台资源中心确认后再试',
         );
       }
       let buffer;
       let mime = 'audio/flac';
+      // P80-S5：网关用 X-Audio-Engine 告诉我们这首歌到底是 ACE-Step 还是 YuE2 回退出的（作品库不再一律写 yue2）。
+      const engine = String(res.headers?.get?.('x-audio-engine') || '').trim().slice(0, 40);
       if (type.includes('json')) {
         const data = await res.json().catch(() => ({}));
         const b64 = data?.data?.[0]?.b64_json;
@@ -483,7 +485,7 @@ export function createPaintGateway({ fetchImpl = globalThis.fetch, now = Date.no
         mime = type.split(';')[0].trim() || mime;
       }
       if (!buffer?.length) throw paintError('PAINT_MUSIC_EMPTY', '音乐是空的', '换短一点/纯音乐再试');
-      return { buffer, mime };
+      return { buffer, mime, ...(engine ? { engine } : {}) };
     } catch (error) {
       if (error?.code && String(error.code).startsWith('PAINT_')) throw error;
       throw mapPaintGatewayError(error);

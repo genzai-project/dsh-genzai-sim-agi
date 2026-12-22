@@ -18,11 +18,13 @@ import path from 'node:path';
 import { PROMPT_SEGMENTS } from './prompt-segments/index.js';
 import { defaultLayoutFor } from './prompt-segments/layouts.js';
 
-export const PLATFORMS = Object.freeze(['main', 'qq', 'wechat', 'bili', 'work', 'paint']);
+export const PLATFORMS = Object.freeze(['main', 'qq', 'wechat', 'bili', 'work', 'paint', 'game']);
 export const STORE_VERSION = 4;
 // P73-S2：39 → 40：新增微信面 18 段 + 默认布局（26 段）；旧 store 自动补 wechat 布局、保留全部覆盖/定制。
 // P74-S7 R21：registry 40 → 41（六面默认手册重写 + 当前角色旧自定义迁移；结构只补 wechat 布局，无新段）。
-export const REGISTRY_VERSION = 41;
+// P80-S6：41 → 42：新增第七面「游戏」12 段 + 默认布局（20 段）；旧 store 自动补 game 布局，
+//           既有段/覆盖/自定义/门禁/语言模式一概不动（写盘前仍留 prompt-modules.v<旧版本>.bak）。
+export const REGISTRY_VERSION = 42;
 export const LANGUAGE_MODE_IDS = Object.freeze(['min', 'sim', 'scene']);
 export const MAX_BODY = 8000;
 export const MAX_GUIDE = 400;
@@ -400,6 +402,14 @@ function normalizeStore(raw) {
     const current = layout.wechat;
     if (!Array.isArray(current) || current.length === 0) {
       layout.wechat = defaultLayoutFor('wechat').filter((id) => isVisibleId(id, 'wechat', { segments }));
+    }
+  }
+  // P80-S6（41 → 42）：老角色没有游戏面 — 补 game 默认版面。旧 store 里不可能有主人刻意留空的
+  // game 布局（那时还没有这一面），所以缺省/空数组都按默认版面补齐；其它面一概不动。
+  if (registryVersion >= 30 && registryVersion < 42) {
+    const current = layout.game;
+    if (!Array.isArray(current) || current.length === 0) {
+      layout.game = defaultLayoutFor('game').filter((id) => isVisibleId(id, 'game', { segments }));
     }
   }
 

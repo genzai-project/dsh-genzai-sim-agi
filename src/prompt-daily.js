@@ -7,14 +7,14 @@
  * @note 账本只记日期/面/会话 id/哈希/时间，不记提示词正文/令牌/路径；每个面只保留最近一次手册记录。
  *       同一自然日同一面第一次启动投完整手册；之后（续接/同日新会话）只走精简开场。
  *       睡眠由各运行时在进入本模块前拦住；本模块自身不判断生命状态（纯持久层）。
- * @ai 面清单只认 P74 拍板的五个常驻面；工作仍一任务一会话，不记每日手册。
+ * @ai 面清单只认常驻面（P74 五个 + P80-S6 游戏）；工作仍一任务一会话，不记每日手册。
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { localDay } from './local-time.js';
 
-export const DAILY_PROMPT_SURFACES = Object.freeze(['main', 'qq', 'wechat', 'bili', 'paint']);
+export const DAILY_PROMPT_SURFACES = Object.freeze(['main', 'qq', 'wechat', 'bili', 'paint', 'game']);
 export const DAILY_LEDGER_VERSION = 1;
 
 function cleanSurface(surface) {

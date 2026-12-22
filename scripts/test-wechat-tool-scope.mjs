@@ -42,11 +42,11 @@ const HOME_DENIED_RAW = [
   eq(WX_TOOL_NAMES.map((n) => n.slice(MCP_PREFIX.length)).join(','), WX_RAW.join(','), 'WX_TOOL_NAMES 逐名与计划一致');
   ok(WX_TOOL_NAMES.every((n) => n.startsWith('mcp__genzai__wx_')), 'wx_* 全名前缀 mcp__genzai__');
   ok(HOME_TOOL_NAMES.includes('mcp__genzai__home_wechat_note'), 'HOME_TOOL_NAMES 加入 home_wechat_note');
-eq(HOME_TOOL_NAMES.length, 22, 'HOME_TOOL_NAMES 22 个（P76-S2 新增 home_capability）');
+eq(HOME_TOOL_NAMES.length, 23, 'HOME_TOOL_NAMES 23 个（P80-S6 第七子系统「游戏」新增 home_game；上代 22 为 P76-S2 home_capability）');
   eq(WECHAT_ALLOWED_HOME_TOOL_NAMES.map((n) => n.slice(MCP_PREFIX.length)).join(','), HOME_ALLOWED_RAW.join(','), '微信允许的 home_* 12 个（R4 加 home_memory_access）');
-  eq(PROFILES.length, 8, 'PROFILES 8 个（含 wechat）');
+eq(PROFILES.length, 9, 'PROFILES 9 个（P80-S6 新增 game；含 wechat）');
   ok(PROFILES.includes('wechat'), 'PROFILES 含 wechat');
-  eq(TOOL_GENERATION, 16, 'P74-S7 R22 工具面最小化：代际 14→15');
+eq(TOOL_GENERATION, 17, 'P80-S6 工具面：代际 16→17（第七子系统「游戏」新增 home_game + 独立 mcp__game__*）');
 }
 
 // ── 2. 每个 profile 对 wx_* 与 home_wechat_note 的隐藏/允许 ──────────────────
@@ -241,7 +241,10 @@ eq(HOME_TOOL_NAMES.length, 22, 'HOME_TOOL_NAMES 22 个（P76-S2 新增 home_capa
   ok(main.tools.some((t) => t.name === 'home_wechat_note'), 'main 可见 home_wechat_note');
   const qq = view.profiles.find((p) => p.id === 'qq');
   ok(!qq.tools.some((t) => t.name.startsWith('wx_') || t.name === 'home_wechat_note'), 'QQ 看不到 wx_* 与 home_wechat_note');
-  ok(view.profiles.map((p) => p.id).join(',') === 'main,qq,wechat,bili,paint,work,work-safe,work-danger,dev', '工具页 profile 顺序稳定（微信紧跟 QQ）');
+  // 顺序口径：工具页按 PROFILES 顺序列，QQ 紧跟 main（P74-S7 加微信时定的）。P80-S6 起 PROFILES 含 game，
+  // 所以期望值从 PROFILES 派生，不再手写一串（否则每加一个 profile 都要改这里）。
+  const expectedProfileOrder = ['main', 'qq', ...PROFILES.filter((id) => id !== 'main')].join(',');
+  ok(view.profiles.map((p) => p.id).join(',') === expectedProfileOrder, `工具页 profile 顺序稳定（QQ 紧跟 main，其余按 PROFILES：${expectedProfileOrder}）`);
 }
 
 if (failed) {

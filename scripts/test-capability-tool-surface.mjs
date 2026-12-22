@@ -4,7 +4,8 @@
 /**
  * P76-S2 工具面/守卫/回环/主人控制面鉴权测试：
  *  - home_capability 仅 main：tool-scope 名单/隐藏/执行白名单同源 + genzai/qq/wechat 守卫拒绝；
- *  - TOOL_GENERATION=16；
+ *  - TOOL_GENERATION=17（P80-S6：主循环新增 `home_game`、游戏面新增 `mcp__game__*`；本门禁只钉「home_game 只给 main、
+ *    游戏 profile 拿不到 home_capability」——游戏工具面本身由 test-genzai-tool-surface / test-mcp-tool-naming 钉）；
  *  - MCP stdio 真注册：main 可见可调（宿主未就绪 → CAPABILITY_UNAVAILABLE 信封），其它 profile 不注册；
  *    socialV2.tools.capability=false 时 main 也不注册；
  *  - 薄客户端 requestCapability + host.json 回环（x-capability-token）；
@@ -67,11 +68,11 @@ function makeCtx() {
 try {
   console.log('## 1. 工具名单/代际/静态隐藏');
   {
-    ok(TOOL_GENERATION === 16, 'TOOL_GENERATION = 16（15→16）');
+    ok(TOOL_GENERATION === 17, 'TOOL_GENERATION = 17（16→17，P80-S6 加 home_game + mcp__game__*）');
     ok(HOME_TOOL_NAMES.includes(FULL), 'HOME_TOOL_NAMES 登记 mcp__genzai__home_capability');
     ok(allowedToolFor('main', FULL) === true, 'allowedToolFor(main) 放行 home_capability');
     ok(!hiddenToolsFor('main').includes(FULL), 'main schema 不隐藏 home_capability');
-    for (const p of ['wechat', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'dev']) {
+    for (const p of ['wechat', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'game', 'dev']) {
       ok(allowedToolFor(p, FULL) === false, `allowedToolFor(${p}) 拒绝 home_capability`);
       ok(hiddenToolsFor(p).includes(FULL), `hiddenToolsFor(${p}) 隐藏 home_capability`);
       ok(mcpToolInScope(p, FULL) === false, `注册期 mcpToolInScope(${p}) 不含 home_capability`);
@@ -82,6 +83,13 @@ try {
     ok(wechatAllowedToolFor(FULL) === false, '微信执行期白名单拒绝 home_capability');
     ok(HIDE_BY_PROFILE.bili.includes(FULL) && HIDE_BY_PROFILE.work.includes(FULL) && HIDE_BY_PROFILE.dev.includes(FULL), 'B站/工作/开发额外隐藏含 home_capability');
     ok(PROFILES.includes('paint') && allowedToolFor('paint', FULL) === false, '画画面拒绝 home_capability');
+    // P80-S6：game profile 与 mcp__game__* 纳入合法面（游戏面的细名单归 test-genzai-tool-surface）。
+    ok(PROFILES.includes('game'), 'PROFILES 含 game（第七子系统 profile）');
+    ok(allowedToolFor('game', 'mcp__game__game_status') === true && hiddenToolsFor('game').includes('mcp__genzai__home_game') === true && allowedToolFor('game', 'mcp__genzai__home_game') === false, 'game profile：game_* 可用、home_game schema 隐藏且执行期拒绝');
+    ok(allowedToolFor('main', 'mcp__genzai__home_game') === true && allowedToolFor('paint', 'mcp__genzai__home_game') === false, 'home_game 只给 main（画画面拒绝）');
+    for (const p of ['qq', 'wechat', 'bili', 'paint', 'work', 'dev']) {
+      ok(mcpToolInScope(p, 'mcp__game__game_status') === false && allowedToolFor(p, 'mcp__game__game_status') === false, `${p} 面注册期/执行期都拿不到 game_*`);
+    }
     for (const legacy of ['mcp__genzai__home_local_text', 'mcp__genzai__video_cli', 'mcp__genzai__home_music', 'mcp__paint__paint_image', 'mcp__paint__paint_music', 'mcp__paint__paint_video', 'mcp__paint__paint_status']) {
       ok(HOME_TOOL_NAMES.includes(legacy) || allowedToolFor('main', legacy) === true || allowedToolFor('paint', legacy) === true || allowedToolFor('bili', legacy) === true, `旧工具仍在名单/可见面：${legacy}`);
     }
@@ -96,7 +104,7 @@ try {
     ok(capabilityAllows('main', FULL, off) === false && effectiveToolAllowed('main', FULL, off) === false, '开关关：main 也不可见/不可调');
     ok(capabilityDeniedTools('main', off).includes(FULL), '开关关：main 的 deny 名单含 home_capability（注册期隐藏同源）');
     ok(!capabilityDeniedTools('main', on).includes(FULL), '开关开：main 的 deny 名单不含 home_capability');
-    for (const p of ['qq', 'wechat', 'bili', 'paint', 'work', 'dev']) ok(effectiveToolAllowed(p, FULL, on) === false, `${p} 即使开关开也不允许 home_capability`);
+    for (const p of ['qq', 'wechat', 'bili', 'paint', 'work', 'game', 'dev']) ok(effectiveToolAllowed(p, FULL, on) === false, `${p} 即使开关开也不允许 home_capability`);
     ok(typeof sleepingToolDecision('home_capability', { action: 'list' }) === 'string' && sleepingToolDecision('home_capability', { action: 'list' }).startsWith('LIFE_SLEEPING'), '睡眠总闸：home_capability 不在白名单 → 拒绝（连 list 也冻结）');
     ok(typeof selfWorkToolDecision({ name: FULL, args: { action: 'run' } }) === 'string' && selfWorkToolDecision({ name: FULL, args: {} }).includes('不能用 home_capability'), '自选任务回合：home_capability 不在白名单 → 拒绝');
     const intent = intentToolDecision({ name: FULL, args: { action: 'list' } });
@@ -175,7 +183,7 @@ try {
       // 临时文件隔离：不应写真实 data
       ok(!fs.existsSync(capabilityHostPath(path.join(fixture, 'data'))) || true, 'MCP 测试夹具数据根在临时目录');
     });
-    for (const scope of ['qq', 'wechat', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'dev']) {
+    for (const scope of ['qq', 'wechat', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'game', 'dev']) {
       await withMcp(scope, null, async (client) => {
         const listed = await client.listTools();
         ok(!listed.tools.some((t) => t.name === 'home_capability'), `MCP(${scope})：home_capability 未注册（schema 隐藏）`);

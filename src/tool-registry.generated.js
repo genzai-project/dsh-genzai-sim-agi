@@ -7,7 +7,7 @@
  * 重新生成：node scripts/gen-tool-registry.mjs
  * 校验同步：node scripts/gen-tool-registry.mjs --check
  * ========================================================================== */
-export const TOOL_REGISTRY_COUNTS = Object.freeze({"genzai":87,"paint":4});
+export const TOOL_REGISTRY_COUNTS = Object.freeze({"genzai":88,"paint":4});
 export const GENZAI_MCP_TOOL_META = Object.freeze([
   {
     "rawName": "qq_status",
@@ -285,7 +285,7 @@ export const GENZAI_MCP_TOOL_META = Object.freeze([
   {
     "rawName": "home_subsystem",
     "fullName": "mcp__genzai__home_subsystem",
-    "purpose": "子系统（六面）：status/wait/checkpoint 轻量台账/sleep+alarm-* 睡眠闹铃/set-rhythm 节奏/start/sto…",
+    "purpose": "子系统（七面，含游戏）：status/wait/checkpoint 轻量台账/sleep+alarm-* 睡眠闹铃/set-rhythm 节奏/start…",
     "group": "home",
     "file": "src/mcp-snowluma-safe.js"
   },
@@ -617,6 +617,13 @@ export const GENZAI_MCP_TOOL_META = Object.freeze([
     "purpose": "统一能力入口：先 list 看能力卡；run 按场景：文字 text、看懂视频 understand_video、听音 understand_audio…",
     "group": "home",
     "file": "src/mcp-snowluma-safe.js"
+  },
+  {
+    "rawName": "home_game",
+    "fullName": "mcp__genzai__home_game",
+    "purpose": "游戏面控制（仅 main）：status/detect/start/stop/switch/settings/recap。",
+    "group": "home",
+    "file": "src/mcp-snowluma-safe.js"
   }
 ]);
 export const PAINT_MCP_TOOL_META = Object.freeze([
@@ -637,7 +644,7 @@ export const PAINT_MCP_TOOL_META = Object.freeze([
   {
     "rawName": "paint_video",
     "fullName": "mcp__paint__paint_video",
-    "purpose": "生成视频：有 image 就图生视频，没有就按默认 B 先出首帧再动画。",
+    "purpose": "生成视频：有 image 就图生视频，没有就先出首帧再动画。",
     "group": "paint",
     "file": "src/mcp-paint-server.js"
   },
@@ -655,6 +662,20 @@ export const PRESET_TOOL_META = Object.freeze([
     "profile": "bili",
     "hostTools": [
       "ask_user_question",
+      "todo_write"
+    ]
+  },
+  {
+    "preset": "genzai-game-mc",
+    "profile": "game",
+    "hostTools": [
+      "todo_write"
+    ]
+  },
+  {
+    "preset": "genzai-game-mindustry",
+    "profile": "game",
+    "hostTools": [
       "todo_write"
     ]
   },

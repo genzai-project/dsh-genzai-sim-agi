@@ -37,8 +37,8 @@ ok((architecture.includes('六个面') || architecture.includes('五个面')) &&
 ok(/全量门禁（口径与最新实测见 PROJECT-STATE\.md/.test(architecture), 'ARCHITECTURE 不写死门禁数字，指向 PROJECT-STATE');
 
 const fileMap = read('docs/FILE-MAP.md');
-// P73-S2：registry 40 / 118 段（P73 之前是 39 / 100 段；P55 之前是 38 / 111 段）。
-ok(fileMap.includes('registry **40**') && fileMap.includes('**118 段**'), 'FILE-MAP 写 registry 40 / 118 段');
+  // P80：registry 42 / 130 段（P73 是 40 / 118；P55 之前是 38 / 111）。
+  ok(fileMap.includes('registry **42**') && fileMap.includes('**130 段**'), 'FILE-MAP 写 registry 42 / 130 段');
 ok(fileMap.includes('relay-policy.js') && fileMap.includes('integrity.js'), 'FILE-MAP 写 relay 与完整性模块');
 ok(fileMap.includes('check-legacy-runtime.mjs'), 'FILE-MAP 写同机检查脚本');
 

@@ -64,6 +64,8 @@
 | B站 平台接口 | “当前” | 动态/评论/直播/观看历史 | 🟡 | `tools/bili.mjs` 44 条命令 + help；真机登录/发布未全跑 |
 | 本地语音 | GPT-SoVITS / voxd / Piper | 可选本地 TTS | ❓ | 版本由语音包决定；本机当前未启动（8765 不在） |
 | 云端语音 | 火山「声音复刻 2.0」 | 可选云端 TTS | ❓ | 端点/资源 id 预置；未配/未验 |
+| Numen BRAIN（MC 模组 MCP，P80） | 本机安装 `127.0.0.1:8765/mcp`，协议 `2025-03-26` | 游戏子系统 MC 面的手和眼 | 🟡 代码级，真机未验 | 只用 MCP Streamable HTTP（`initialize` → `notifications/initialized` → `tools/list` → `tools/call`，维护 `Mcp-Session-Id`，JSON/SSE 双解析，会话过期重连一次）；**15 个工具名只在账本里见过 7 个**，适配器按 `tools/list` 的 inputSchema 运行时自适应，名字对不上回 `GAME_ACTION_UNSUPPORTED` 不乱调；BRAIN token 只从 env/本机加密配置读（磁盘只有 hash）；世界/坐标/背包没有就不填、画面没有就 `available:false`；**真机一局未跑**（`_work/P80/s7/REPORT.md` §3） |
+| Mindustry 伴生模组网关（P80） | v0.4.5 协议 `/v1/*` | 游戏子系统 Mindustry 面的手和眼 | 🟡 仅离线 mock | `GET /v1/{health,state,brief?delta=1,detail,recap,catalog,screenshot}` + `POST /v1/{action,mode}` + `GET /v1/events/recent` 长轮询；动作只放 transfer（`deposit`）/ build（方块白名单，不含核心/处理器/大型武器）/ `repair`（`repair_buildings`）/ stop（`hold`），**永不调用 `/v1/takeover`、`/v1/resume`**（会抢主人操作）；截图在无头下 501 → `available:false` 不伪装画面；**动作语义/截图/`task_done` 结算/建造成本/坐标校验全部只有 mock 证据，真机未验**（`_work/P80/s7/REPORT.md` §4） |
 | tiny-pinyin | `1.3.2` | 已入库搜索库 | ✅ | `src/vendor/tiny-pinyin.js`；MIT |
 
 > 桌宠 P67 补充：本机 **Win11 x64 / 175% DPI** 真机运行（内容区固定 300×340，按 DPI 背板放大）；

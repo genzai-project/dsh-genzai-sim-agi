@@ -571,6 +571,10 @@ F("toolsPath", "B站 工具路径", "留空 = 用合体插件自带的 tools/", 
         F("subsystems.paint.handoffEnabled", "画画到线交接", "默认开；关掉只提醒不换会话", "switch"),
         F("context.toolResultDetail", "工具返回详细程度", "精简（默认，省上下文）/ 详细（排障用，旧形状）", "select", { options: [["compact", "精简（推荐）"], ["full", "详细（排障）"]] }),
       ]},
+      // ── P80-S8：视频引擎（画画页那张「视频引擎」卡读写的同一个键）──
+      { group: "画画 · 视频引擎", note: "只决定派视频单时先试哪个本地引擎；两个都不可用会明确报错，不会静默换另一个。", fields: [
+        F("subsystems.paint.videoEngine", "视频引擎", "auto = 空闲本地引擎优先（ComfyUI 可达且不忙就用它，否则 Tela）；也可以固定 ComfyUI 或 Tela", "select", { options: [["auto", "自动（空闲的本地引擎优先）"], ["comfyui", "ComfyUI（2–5 秒短片）"], ["tela", "Tela H3（本地免费，可带声音）"]] }),
+      ]},
       // ── P62-R12：自选任务（默认关；开关页也有一张小卡）──
       { group: "主循环 · 自选任务（默认关）", note: "ta 自己排的活：整理记忆草稿/写日记/准备第二天话题/本地画画·视频·音乐。打开后到点用「自选任务」理由唤醒，睡着不叫；只做白名单，不对外发 QQ/B站、不改配置、不删文件、不读密钥；早上 reportHour 后汇报。", fields: [
         F("subsystems.main.selfWork.enabled", "自选任务", "默认关；主人打开后 ta 才会给自己排活", "switch"),
@@ -624,6 +628,21 @@ F("toolsPath", "B站 工具路径", "留空 = 用合体插件自带的 tools/", 
       ]},
       { group: "注入", fields: [
         F("subsystems.work.includeSecretCard", "把私密角色卡也给工作", "默认关；工作默认只看任务相关的角色卡内容", "switch"),
+      ]},
+    ];
+
+    // ── 游戏子系统（P80-S9）：第七个面、实验、默认关 ─────────────────────────
+    // 开关/优先顺序/时间上限在「游戏」页也能改；两处写的是同一份 subsystems.game，
+    // 归一化只有 src/subsystems/config.js 一处（这里只写标签/说明/范围，不复制默认值）。
+    const GAME_FIELDS = [
+      { group: "游戏（实验 · 默认关）", note: "默认关：关着不检测端口、不起游戏。打开后 MC / Mindustry 各一个常驻会话，同一时间只活跃一局；ta 是队友/参谋/观赏三档，不代打、不操控玩家本体。", fields: [
+        F("subsystems.game.enabled", "打开游戏面", "默认关（实验）；关着时不会检测 8765 / 17800、不会启动任何游戏", "switch"),
+        F("subsystems.game.autoStartOnDetect", "探到就自动起", "默认开；只在总开关打开时生效，两个游戏都在线时不猜、按优先顺序等你点", "switch"),
+        F("subsystems.game.allowedGames", "允许的游戏", "逗号分隔：mc / mindustry；没勾的游戏不会起会话", "list", { inlineHint: "mc, mindustry" }),
+        F("subsystems.game.activePriority", "先玩哪个", "逗号分隔：两个都在线时先保谁（顺序即优先）；同一时间仍只活跃一局", "list", { inlineHint: "mc, mindustry" }),
+        F("subsystems.game.maxSessionMinutes", "单局最多多久（分钟）", "默认 180；范围 15–720，到点由运行时就停", "number", { min: 15, max: 720 }),
+        F("subsystems.game.idleStopMinutes", "空闲多久就停（分钟）", "默认 10；范围 1–120；没人说话、ta 也没动作才算空闲", "number", { min: 1, max: 120 }),
+        F("subsystems.game.recapOnClose", "结束时写复盘", "默认开；关会话时写一条摘要进记忆（复盘接口还没实现时会如实报未实现）", "switch"),
       ]},
     ];
 

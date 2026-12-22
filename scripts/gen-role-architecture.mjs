@@ -79,7 +79,7 @@ const PAGE_EVIDENCE = Object.freeze(['scripts/test-p74-s8-ui.mjs', 'scripts/test
 export const INVARIANTS = Object.freeze([
   {
     id: 'inv-life-gate',
-    title: '生命总闸：sleeping 时六面冻结；仅闹铃到点 / 主人立刻唤醒能叫醒；同会话续接',
+    title: '生命总闸：sleeping 时七面冻结；仅闹铃到点 / 主人立刻唤醒能叫醒；同会话续接',
     guard: 'src/role-runtime/life.js · plugins/dsh-genzai-sim-agi/lib/role-runtime/life-service.js · life-store.js · src/life-gate.js · plugins/dsh-genzai-sim-agi/lib/subsystems/supervisor/main-control.js · reconcile.js · src/bridge/wechat/runtime.js · src/bridge/routes/subsystems.js',
     tests: ['scripts/test-role-life.mjs', 'scripts/test-life-service.mjs', 'scripts/test-life-freeze.mjs', 'scripts/test-life-r9.mjs'],
   },
@@ -320,7 +320,7 @@ function memoryClassGate(c) {
   if (c.id === 'outer.other-external-chats') return '普通会话=真空；主循环/主人本人管理员私聊按需；普通私聊 approved-once；群 never';
   if (c.id === 'outer.public') return '所有已知读者 on-demand；不自动灌；默认注入不含公开外围';
   if (c.id === 'outer.work-progress') return '只本人 surface 默认可读；主循环/管理员按需摘要；聊天面不自动灌/不直读';
-  if (c.id === 'inner.mobile-room') return '内围特例：手机私聊/手机群与主循环共享；外部 QQ/微信普通会话不可见；不是第七子系统';
+  if (c.id === 'inner.mobile-room') return '内围特例：手机私聊/手机群与主循环共享；外部 QQ/微信普通会话不可见；不是第八子系统';
   if (c.id === 'session.external-private') return '只当前普通私聊 key；别的私聊/群不可见；主循环/管理员按需；普通私聊跨会话 approved-once；群永远拿不到任何私聊';
   if (c.id === 'session.external-group') return '只当前普通群 key 的公开消息/称呼/小抄；私聊/别的群/内心/控制台不可见；外部群套外部隔离；手机群是内围特例';
   if (c.id === 'inner.main-console-control') return '主循环默认；主人本人管理员私聊按需；普通会话 approved-once；群 never；子系统不读聊天内围';
@@ -516,7 +516,7 @@ export function buildRelations(facts) {
   lines.push('');
   lines.push('> 开关/守卫同源：`tool-visibility.js#capabilityAllows/effectiveToolAllowed/visibleToolNames` 由 `src/tool-scope.js`、MCP 注册期（`mcp-snowluma-safe.js` toolInScope、`mcp-wechat-tools.js`）、执行期守卫（`genzai/qq/wechat-tool-restrict.mjs`）与预设指纹共用；服务端拒绝保留，不只靠隐藏 schema。');
   lines.push('');
-  lines.push('## 4. 提示词类（prompt · 四层 + 六面 + 永不省）');
+  lines.push('## 4. 提示词类（prompt · 四层 + 七面 + 永不省）');
   lines.push('');
   lines.push('### prompt-layers · 注入层级（4 层）');
   lines.push('');
@@ -535,7 +535,7 @@ export function buildRelations(facts) {
   lines.push('');
   lines.push(`永不省的硬段（PROMPT_NEVER_OMIT，${facts.promptNeverOmit.length} 项）：${facts.promptNeverOmit.map((n) => '`' + n.id + '`（' + n.label + '）').join('；')}。`);
   lines.push('');
-  lines.push('### prompt-surfaces · 提示词面（6 面）');
+  lines.push(`### prompt-surfaces · 提示词面（${facts.promptSurfaces.length} 面）`);
   lines.push('');
   lines.push('| id | 面（label） | 关系：面 → 四层 | 上下文策略（contextPolicy） | 边界段（boundarySegments，在默认布局里） | 门控 / 不变量 | 对应测试 / 证据 |');
   lines.push('| --- | --- | --- | --- | --- | --- | --- |');
@@ -566,7 +566,7 @@ export function buildRelations(facts) {
       ? `子系统面 \`${s.id}\` 的电脑页；lifeGated=${s.lifeGated}（页面是主人控制面不受总闸拦，模型行动受 life 总闸）；mainOwned=${s.mainOwned}；sessionFamily=${s.sessionFamily}；memoryRole=${s.memoryRole}`
       : s.kind === 'capability'
         ? `能力页：不是子系统、无独立会话/生命/提示词面；ownerControlOnly=${s.ownerControlOnly}；角色经工具调用仍走工具守卫与生命层`
-        : `第二窗口/内围特例：sessionFamily=${s.sessionFamily}；memoryRole=${s.memoryRole}；lifeGated=${s.lifeGated}；不是第七个子系统；只允许主人设备 + 角色接入（公网 403）`;
+        : `第二窗口/内围特例：sessionFamily=${s.sessionFamily}；memoryRole=${s.memoryRole}；lifeGated=${s.lifeGated}；不是第八个子系统；只允许主人设备 + 角色接入（公网 403）`;
     lines.push(row([
       code(s.id), s.kind, pageText, '`' + s.statusSource + '`', '`' + s.controlSource + '`', relation,
       PAGE_EVIDENCE.map((p) => '`' + p + '`').join(' · '),
@@ -629,9 +629,9 @@ export function nodeSpecs(facts) {
     'S8：桌宠 16p-pet.js · 安全与隐私 16-security.js · QQ 09-qq.js · 微信 09b-wechat.js',
     '开关页 07-overview.js：ta 的状态 / 剩余倒计时 / 闹铃 / 立刻唤醒 / 排队数',
     '记忆页：跨会话记忆审批（只元数据；点名条目或限定文本）；安全页：结论条 + 待处理 + 记录',
-    '页面注册表 ROLE_SURFACES：子系统 6 + 能力页（text / video / music → 16z-capabilities 通用渲染）+ 手机电脑页 16l-mobile + 手机 PWA mobile/index.html',
+    '页面注册表 ROLE_SURFACES：子系统 7 + 能力页（text / video / music → 16z-capabilities 通用渲染）+ 手机电脑页 16l-mobile + 手机 PWA mobile/index.html',
   ] };
-  specs.ctl_phone = { tone: 'owner', title: '手机端「ta 的房间」PWA · 内围特例（不是第七个子系统）', lines: [
+  specs.ctl_phone = { tone: 'owner', title: '手机端「ta 的房间」PWA · 内围特例（不是第八个子系统）', lines: [
     'mobile/index.html + 电脑页 16l-mobile.js；仅配对主人设备（加密信封）',
     '聊天首屏：生命条 / 倒计时 / 立刻唤醒 / 闹铃管理 / 对方正在输入…',
     '群设置：逐群 called|online、称呼/暗号、主动时段与次数；工具抽屉：记忆审批',
@@ -648,7 +648,7 @@ export function nodeSpecs(facts) {
     'life.js 纯底座 + life-store.js 唯一写（备份 + 原子写）+ life-service.js 多角色 2s tick',
     'awake|sleeping · 多闹铃 once|daily · 睡眠仅两类唤醒：alarm.due / owner.wake-now',
     '错过补醒一次（catchUp）· 可无闹铃无限睡 · 主人没有强制入睡入口',
-    'sleeping：六面新回合 / 对外发送 / 新动作 / 派单冻结；在途到安全点收住；只结束当前回合、同会话续接',
+    'sleeping：七面新回合 / 对外发送 / 新动作 / 派单冻结；在途到安全点收住；只结束当前回合、同会话续接',
     '醒来：mainWakeQueue 重放 → 原会话；wait 返回 alarm|owner-wake',
   ] };
   specs.rt_rhythm = { tone: 'rhythm', title: '节律器 Rhythm · 仅主循环自驱', lines: [
@@ -703,6 +703,7 @@ export function nodeSpecs(facts) {
     bili: ['生物钟 + 主循环命令；工具：bili_cli + 受限 home_*', '事件优先于生物钟；无本地执行'],
     work: ['工具按三级：genzai-work / -safe / -danger；一任务一会话', '工作审批 6 阶段 + 6/12 位码；只做被批准的事；记忆只读自己任务进度'],
     paint: ['只按主循环派单；工具：mcp__paint__* + home_*', '常驻但空闲不烧 token；单队列'],
+    game: ['每个游戏一个常驻会话（subsystem:game:<gameId>），同一时间只活跃一个', '工具：mcp__game__game_* + 受限 home_*（无 home_game：那是主循环控制面）', '队友/参谋/观赏三档；不代打、不操控玩家本体、不模拟键鼠'],
   };
   for (const s of facts.subsystems) {
     specs['s_' + s.id] = { tone: 'session', title: `${s.label} · ${s.id}`, lines: [
@@ -795,7 +796,11 @@ export function laneSpecs(facts) {
   return [
     { id: 'control', title: '① 控制面 · 仅主人（电脑四页 + 手机端 ta 的房间；受权 API；不受总闸拦）', rows: [['ctl_desktop', 'ctl_phone', 'ctl_auth']] },
     { id: 'runtime', title: '② 角色运行层 · 纯注册表 src/role-runtime/* + 宿主服务 lib/role-runtime/* + 桥接运行时', rows: [['rt_life', 'rt_rhythm', 'rt_router', 'rt_chat'], ['rt_mem', 'rt_tools', 'rt_prompt']] },
-    { id: 'sessions', title: '③ DSH 会话族 · 同一个 ta，六个面（src/subsystems/catalog.js 唯一名单；能力页不是子系统）', rows: [['s_main', 's_qq', 's_wechat', 's_bili', 's_work', 's_paint']] },
+    {
+      id: 'sessions',
+      title: '③ DSH 会话族 · 同一个 ta，七个面（src/subsystems/catalog.js 唯一名单；能力页不是子系统）',
+      rows: [['s_main', 's_qq', 's_wechat', 's_bili'], ['s_work', 's_paint', 's_game']],
+    },
     { id: 'world', title: '④ 通道 / 外部世界 · 入站 → 桥接（去重 / 白名单 / 群策略）；出站只走工具（受总闸 / 节奏 / 草稿守卫）', rows: [['w_qq', 'w_wx', 'w_mobile', 'w_adapters']] },
     { id: 'events', title: '⑤ 事件源 · event-catalog.js 注册表（清醒/睡眠策略 · merge/retire 不再唤醒；逐组投递目标与标签见 Mermaid 源）', cols: 4, nodes: eventNodeIds },
     { id: 'state', title: '⑥ 状态 / 持久化 · 唯一写者 + 写前备份 + 原子写（事件 → 状态机；状态恢复后重放；睡眠只排队、醒后重放不丢不重）', rows: [['st_life', 'st_rhythm', 'st_chat'], ['st_policy', 'st_prompt', 'st_dsh'], ['st_queue', 'st_mem', 'st_typing']] },
@@ -982,7 +987,7 @@ export function buildLayout(facts) {
   const laneOf = Object.fromEntries(lanes.map((l) => [l.id, l]));
   const connectors = [
     { from: 'control', to: 'runtime', x1: 1420, x2: 1420, label: '主人受权控制面：console-token · /api/life · /api/chat-policies · /api/memory-access（手机仅配对设备加密信封；主人控制面不受总闸拦）' },
-    { from: 'runtime', to: 'sessions', x1: 780, x2: 780, label: '总闸：sleeping 冻结六面 · 唤醒/派单同会话续接 · 节律仅主循环 · 按面按日提示词 + 提前压缩/台账 · 工具按角色/场景/能力' },
+    { from: 'runtime', to: 'sessions', x1: 780, x2: 780, label: '总闸：sleeping 冻结七面 · 唤醒/派单同会话续接 · 节律仅主循环 · 按面按日提示词 + 提前压缩/台账 · 工具按角色/场景/能力' },
     { from: 'world', to: 'sessions', x1: 2620, x2: 2620, label: '入站：通道轮询/WS → 桥接（去重/白名单/群策略）→ 事件源　｜　出站：只走工具（受总闸/节奏/草稿守卫）', both: true },
     { from: 'world', to: 'events', x1: 1120, x2: 1120, label: '入站事件 → 事件源（真实消息 / 群触发 / 补发 / 闹铃 / 主人立刻唤醒 / 自驱节律 / 工作 / mailbox / 控制台 …）' },
     { from: 'events', to: 'state', x1: 2300, x2: 2300, label: '事件推进状态机 与 状态恢复后重放/评估（不丢不重；每个状态的唯一写者见卡片）', both: true },
@@ -992,7 +997,7 @@ export function buildLayout(facts) {
   const statLine = `统计（来自注册表，实时计算）：事件 ${facts.events.length} · 记忆分类 ${facts.memoryClasses.length} + 读者 ${facts.memoryReaders.length} · 工具能力 ${facts.toolCapabilities.length} · 提示词层 ${facts.promptLayers.length} + 面 ${facts.promptSurfaces.length} · 页面 ${facts.surfaces.length} · 状态 ${STATE_IDS.length} · 横切铁律 ${INVARIANTS.length}`;
   const legendTop = cursorY - laneGap + 30 + 14;
   const legendLines = [
-    '读图：控制面（仅主人）→ 运行层（总闸/节律/聊天/记忆/工具/提示词）→ 六个 DSH 会话族 与 外部通道；事件源按 awake/sleeping 策略投到目标面或只观察；merge/retire 的旧源不再唤醒。',
+    '读图：控制面（仅主人）→ 运行层（总闸/节律/聊天/记忆/工具/提示词）→ 七个 DSH 会话族 与 外部通道；事件源按 awake/sleeping 策略投到目标面或只观察；merge/retire 的旧源不再唤醒。',
     '本图为注册表驱动的海报（SVG/PNG 同一布局）；逐组事件的源→目标连线标签、完整关系表与证据见 docs/architecture/P74-role-runtime.mmd 与 docs/ROLE-RUNTIME-RELATIONS.md；校验 node scripts/test-role-architecture-delivery.mjs。',
     '颜色：红=生命总闸/睡眠 · 橙=节律 · 青=聊天/群策略 · 紫=记忆围栏 · 蓝=工具/外部适配 · 绿=提示词/上下文/台账 · 靛=主人控制面 · 灰=（默认关/退役/旧源）。',
     statLine,
@@ -1190,17 +1195,17 @@ export function buildMermaid(facts) {
   add('rt_prompt', 'rt_router', '按面按日注入 / 精简开场 / 失败安全兜底');
   add('rt_chat', 'rt_tools', '统一节奏（pacing）与草稿占位开关 → 发送链');
 
-  // 总闸 → 六面；路由 → 六面；提示词/工具/记忆 → 六面
-  out.push('  %% ── 总闸 → 六个面：sleeping 冻结新回合/发送/新动作；醒来同会话续接');
+  // 总闸 → 七面；路由 → 七面；提示词/工具/记忆 → 七面
+  out.push('  %% ── 总闸 → 七个面：sleeping 冻结新回合/发送/新动作；醒来同会话续接');
   for (const s of facts.subsystems) add('rt_life', 's_' + s.id, '总闸：sleeping → 冻结（新回合/对外发送/新动作/派单）；醒来同会话续接');
   out.push('  %% ── 节律仅主循环');
   add('rt_rhythm', 's_main', '仅主循环：自驱心跳（self 30min / active 5–10min）经 wait 返回 rhythm 帧或同会话 tick prompt');
-  out.push('  %% ── 路由 → 六个面：唤醒 / 派单 / 同会话续接');
+  out.push('  %% ── 路由 → 七个面：唤醒 / 派单 / 同会话续接');
   for (const s of facts.subsystems) add('rt_router', 's_' + s.id, `事件路由与调度：wakeMain / wait 事件帧 / 派单 → ${s.label}`);
   add('rt_router', 's_main', 'R30 修复：旧自动 safe steer / 2h 软提醒退场；wait 与真实活动刷新进展时钟');
-  out.push('  %% ── 工具可见面 → 六个面（profile 同源；服务端守卫保留）');
+  out.push('  %% ── 工具可见面 → 七个面（profile 同源；服务端守卫保留）');
   for (const s of facts.subsystems) add('rt_tools', 's_' + s.id, `可见工具面（按 profile=${s.profiles.join('/')} × 能力开关；注册期/守卫同源）`);
-  out.push('  %% ── 提示词按面按日 → 六个面');
+  out.push('  %% ── 提示词按面按日 → 七个面');
   for (const s of facts.subsystems) add('rt_prompt', 's_' + s.id, `按日四层注入 + 永不省边界（${s.promptPlatform}）；上下文策略 ${facts.promptSurfaces.find((p) => p.id === s.id)?.contextPolicy || ''}`);
   out.push('  %% ── 记忆读者关系');
   add('rt_mem', 's_main', '读者 main：默认内围 + 规则；全部非真空可按需直查');

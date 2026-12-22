@@ -69,6 +69,54 @@
       "line": 105,
       "fragment": "小肥鱼|我|她",
       "reason": "内部正则：剥离开头发言人标签（我/她/小肥鱼），不面向用户"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/src-ui/11-persona-memory.js",
+      "line": 40,
+      "fragment": "她的声音",
+      "reason": "主人 P80 拍板的产品名「她的声音」（音色档案卡/文案/按钮），只放行这一个词所在的行，不改产品名"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/lib/capabilities/mirli-hooks.js",
+      "line": 175,
+      "fragment": "她的声音",
+      "reason": "产品名「她的声音」出现在报错 hint 里（指路到发声页那张卡），只放行这个词所在的行"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/lib/capabilities/mirli-voice.js",
+      "line": 553,
+      "fragment": "她的声音",
+      "reason": "产品名「她的声音」出现在缺参考音频的报错 hint 里，只放行这个词所在的行"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/lib/capabilities/voice-profile.js",
+      "line": 418,
+      "fragment": "她的声音",
+      "reason": "音色档案的错误/状态文案指路「发声页 → 她的声音」，产品名只放行该词所在的行"
+    },
+    {
+      "file": "plugins/dsh-genzai-sim-agi/lib/routes/voice-profile.js",
+      "line": 67,
+      "fragment": "她的声音",
+      "reason": "仅主人控制台的 403 文案与产品名一致（管理「她的声音」），只放行该词所在的行"
+    },
+    {
+      "file": "docs/CAPABILITY-MAP.md",
+      "line": 180,
+      "fragment": "她的声音",
+      "reason": "能力地图里的能力名就是主人拍板的产品名「她的声音（音色档案，P80）」，只放行该词所在的行"
+    },
+    {
+      "file": "docs/SESSION-BRIEF.md",
+      "line": 10,
+      "fragment": "她的声音",
+      "reason": "当前阶段目标里用产品名「她的声音」指 Mirli 音色档案，只放行该词所在的行"
+    },
+    {
+      "file": "docs/UI-GEN3-DESIGN.md",
+      "line": 238,
+      "fragment": "她的声音",
+      "reason": "UI 设计稿里那张卡的名字就是产品名「她的声音」，只放行该词所在的行"
     }
   ],
   "debt": [

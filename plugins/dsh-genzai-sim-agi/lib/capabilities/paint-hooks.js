@@ -25,6 +25,9 @@ import {
   buildDshVideoGenerateArgs, extractDshArtifactPath, classifyDshFailureMessage, sanitizeDshMessage,
   dshVideoEstimate, dshVideoSettle,
 } from './paint-dsh.js';
+// P80-S5：本地歌曲生成（ACE-Step 1.5 走 ComfyUI）复用同一个画画队列/GPU 租约，所以并进 paintHooks 一起装配，
+// 不新增 adapterHooks 的第 4 个 key（见 P80 计划 §5.3）。
+import { createSongHooks } from './song-hooks.js';
 
 export const PAINT_ADAPTER_IDS = Object.freeze({ local: PAINT_LOCAL_ADAPTER_ID, dshVideo: DSH_VIDEO_ADAPTER_ID });
 
@@ -518,6 +521,9 @@ export function createPaintHooks(options = {}) {
   const dshVideoEstimateHook = async ({ model, params, pricingRule } = {}) => dshVideoEstimate({ model, params, pricingRule });
   const dshVideoSettleHook = async ({ task, outcome, providerUsage, estimateMicros } = {}) => dshVideoSettle({ task, outcome, providerUsage, estimateMicros });
 
+  // P80-S5：song（ACE-Step 1.5 / ComfyUI）与画画共用单队列、同一 GPU 租约，挂在这里即随 paintHooks 一起装配。
+  const songHooks = createSongHooks({ dataHome, workspaceRoot, getPaint, getConfig, now });
+
   return {
     [PAINT_LOCAL_ADAPTER_ID]: {
       health: healthLocal, estimate: localEstimate, execute: localExecute, poll: localPoll, cancel: localCancel, settle: localSettle,
@@ -525,5 +531,6 @@ export function createPaintHooks(options = {}) {
     [DSH_VIDEO_ADAPTER_ID]: {
       health: healthDshVideo, estimate: dshVideoEstimateHook, execute: dshVideoExecute, poll: dshVideoPoll, settle: dshVideoSettleHook,
     },
+    ...songHooks,
   };
 }

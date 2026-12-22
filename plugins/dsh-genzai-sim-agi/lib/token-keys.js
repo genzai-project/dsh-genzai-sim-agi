@@ -23,6 +23,7 @@ import {
 } from '../../../src/token-official.js';
 import {
   SUBSYSTEM_ROUTE_IDS,
+  SUBSYSTEM_KEY_REFS,
   SUBSYSTEM_LABELS,
   hasRouteBlock,
   providerIdFor,
@@ -32,6 +33,16 @@ import {
 
 export const TOKEN_KEY_META_FILE = 'token-keys.json';
 export const TOKEN_KEY_ACCOUNT_NOTE = '同一个 DeepSeek 账号下的多把 key 共用同一个余额；要真正各花各的钱包，得用不同账号的 key。';
+
+/**
+ * 旧分系统路由块里「当年真的会写进去」的 provider id。
+ * 只认 `SUBSYSTEM_KEY_REFS` 里有对应 `GENZAI_*_KEY` 的子系统：写块的那套路由（P76-FIX-S1 已退役）
+ * 只给这些子系统建过 `genzai-<id>`；P80 起新增的游戏（以及以后任何没有旧密钥引用的新子系统）
+ * 从来没被写进过旧块，拿它当必需项会让真正残留的旧块永远识别不出来。
+ */
+const LEGACY_ROUTE_PROVIDER_IDS = Object.freeze(
+  Object.keys(SUBSYSTEM_KEY_REFS).filter((id) => SUBSYSTEM_ROUTE_IDS.includes(id)),
+);
 
 const MAX_KEY_CHARS = 300;
 const MIN_KEY_CHARS = 8;
@@ -203,13 +214,15 @@ export function createTokenKeysService({
         let text = '';
         try { text = fs.readFileSync(profile.patchFile, 'utf8'); } catch { return false; }
         if (!hasRouteBlock(text)) return false;
-        // 只看标记不够：必须确认补丁里真的覆盖了 `llm-pi-ai` 的 providers，并且四个 genzai-* 都在。
+        // 只看标记不够：必须确认补丁里真的覆盖了 `llm-pi-ai` 的 providers，并且当年会写的 genzai-* 都在。
+        // 锚点是 LEGACY_ROUTE_PROVIDER_IDS（有旧 GENZAI_*_KEY 引用的六个子系统），不是 SUBSYSTEM_ROUTE_IDS：
+        // 后者随子系统目录增长（P80 加 game），而旧写块器早已退役、从没写过 genzai-game。
         try {
           const parsed = loadYaml(text);
           if (!Array.isArray(parsed)) return false;
           return parsed.some((entry) => entry?.id === ROUTE_ENTRY_ID
             && entry?.config?.providers
-            && SUBSYSTEM_ROUTE_IDS.every((id) => entry.config.providers[`genzai-${id}`]?.apiKeyEnv));
+            && LEGACY_ROUTE_PROVIDER_IDS.every((id) => entry.config.providers[`genzai-${id}`]?.apiKeyEnv));
         } catch { return false; }
       });
     } catch { return false; }

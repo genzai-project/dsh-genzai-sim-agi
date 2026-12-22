@@ -8,7 +8,7 @@
  *   · 启用 + 运行中 + 无 error → 绿 good；
  *   · 启用 + 已开但没跑起来 → 黄 warn（提示色，不是失败）；
  *   · 启用 + 真实失败（error 非空 / 确认的链路断开）→ 红 bad，只有这一档 countsAsIssue=true。
- * 顶栏六子系统药丸（17-app.js）、开关页（07-overview.js / 07b-processes.js / 07c-life-status.js）、
+ * 顶栏七子系统药丸（17-app.js）、开关页（07-overview.js / 07b-processes.js / 07c-life-status.js）、
  * 健康横幅（07a-health-banner.js）、诊断页（12-tabs-memory.js）都消费这一份，禁止各写一套。
  * ========================================================================== */
     /** good|ok→good，warn→warn，bad→bad；其余（off/idle/unknown/missing/none/空）→ ""（中性灰）。 */

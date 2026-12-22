@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // @domain ui
 // @gate
+// @timeout 300 无头 Edge 全矩阵（三平台 on/off/error × 浅/深 × 三种宽度）离线串行实测 100s，90s 会误判超时
 /**
  * @file scripts/test-p77-s9-platform-parity.mjs
  * @role P77-S9 三平台首屏统一 / 三名单统一（离线真实 lib/client.js + 极小 React 运行时 + 无头 Edge；不连 DSH、不写真实 data/config/~/.dsh、不发消息）：

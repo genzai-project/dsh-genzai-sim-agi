@@ -46,7 +46,8 @@ function tempDir(tag) {
   }
   const endpoints = [...voiceSrc.matchAll(/api\(\s*"([^"]+)"/g)].map((m) => m[1].split('?')[0]);
   const uniq = [...new Set(endpoints)].sort();
-  ok(JSON.stringify(uniq) === JSON.stringify(['/capabilities/budget', '/voice/capabilities', '/voice/providers/cloud.volcengine.tts/config']), '发声页只调用三个新接口：能力状态（只读）、额度只读、火山备选配置', JSON.stringify(uniq));
+  // P80-S8：发光页新增两个只读接口（Mirli 健康来自 /capabilities/status；「她的声音」档案走 /voice/profile GET）。
+  ok(JSON.stringify(uniq) === JSON.stringify(['/capabilities/budget', '/capabilities/status', '/voice/capabilities', '/voice/profile', '/voice/providers/cloud.volcengine.tts/config']), '发声页只调用新接口：能力状态（只读）、额度只读、火山备选配置、Mirli 状态（只读）、她的声音档案（只读）', JSON.stringify(uniq));
   ok(voiceSrc.includes('function VoiceVolcConfigForm(') && voiceSrc.includes('function VoiceTab({ toast, goTab })'), '新组件 VoiceVolcConfigForm + VoiceTab({ toast, goTab }) 存在');
   ok(!/fontSize\s*:/.test(voiceSrc), '发声页源码不使用内联字号（全部走样式类与 token）');
   ok(voiceSrc.includes('data-voice-refresh') && voiceSrc.includes('data-voice-go-budget') && voiceSrc.includes('data-voice-volc-save') && voiceSrc.includes('data-voice-volc-check') && voiceSrc.includes('data-voice-volc-clear'), '新交互钩子（刷新/去额度/保存/本地检查/清除 AccessKey）都在源码中');
@@ -207,6 +208,18 @@ async function fetchStub(url, init = {}) {
     return mkResp(out);
   }
   if (u.includes('/api/capabilities/budget')) return mkResp({ ok: true, budget: JSON.parse(JSON.stringify(world.budget)) });
+  // P80-S8：发声页的 Mirli 只读健康（/capabilities/status 过滤 local.mirli.tts）。
+  if (u.includes('/api/capabilities/status')) {
+    return mkResp({ ok: true, adapters: [
+      { id: 'local.audiocpp.tts', displayName: '本地说话（VoxCPM2）', kind: 'model', origin: 'local', billable: false, enabled: true, cost: { billable: false }, health: { state: 'ready', reasons: [] } },
+      { id: 'local.mirli.tts', displayName: '本地说话 · Mirli（VoxCPM2 / CosyVoice3 克隆）', kind: 'model', origin: 'local', billable: false, enabled: true, cost: { billable: false }, capabilities: [{ id: 'speak', models: [{ id: 'mirli-voxcpm2' }, { id: 'mirli-cosyvoice3' }] }], health: { state: 'ready', reasons: [] } },
+    ] });
+  }
+  // P80-S8：「她的声音」只读档案（GET /voice/profile）；本测试只关心它不打乱白名单。
+  if (u.includes('/api/voice/profile')) {
+    if (method !== 'GET') { world.unexpected.push({ url: u, method }); return mkResp({ ok: false, error: 'unexpected write' }, 404); }
+    return mkResp({ ok: true, characterId: 'c1', engine: 'mirli-cosyvoice3', profile: { state: 'missing', engine: 'mirli-cosyvoice3', configured: false, hasReference: false, format: '', durationMs: 0, bytes: 0, referenceText: '', voiceIdBound: false, createdAt: '', updatedAt: '', reason: '还没有配置她的声音（没有音色档案）' }, recycled: [], limits: { maxBytes: 10485760, maxDurationMs: 60000 }, hint: '' });
+  }
   if (u.includes('/api/voice/providers/cloud.volcengine.tts/config')) {
     if (method === 'GET') {
       if (world.failConfigGet) return mkResp({ ok: false, code: 'VOICE_PROVIDER_CONFIG_UNAVAILABLE', error: '发声配置存储未装配', hint: '重启 DSH 后再试' }, 500);
@@ -370,7 +383,8 @@ async function clickAttr(tree, attr, value) {
 
   // 请求白名单：首屏只有 GET /voice/capabilities、GET /capabilities/budget、GET 配置
   const urls = world.requests.map((r) => `${r.method} ${r.url}`);
-  ok(urls.every((u) => /^GET \/dsh-genzai-sim-agi\/api\/(voice\/capabilities(\?force=1)?|capabilities\/budget|voice\/providers\/cloud\.volcengine\.tts\/config)$/.test(u)), '首屏/刷新只发本机白名单 GET（能力状态、额度只读、火山配置只读），无任何外部 URL/试音请求', JSON.stringify(urls));
+  // P80-S8：白名单加两个只读 GET（/capabilities/status 过滤 Mirli、/voice/profile 读档案）。
+  ok(urls.every((u) => /^GET \/dsh-genzai-sim-agi\/api\/(voice\/capabilities(\?force=1)?|capabilities\/budget|capabilities\/status|voice\/profile|voice\/providers\/cloud\.volcengine\.tts\/config)$/.test(u)), '首屏/刷新只发本机白名单 GET（能力状态、额度只读、Mirli 状态只读、她的声音档案只读、火山配置只读），无任何外部 URL/试音请求', JSON.stringify(urls));
   ok(world.unexpected.length === 0, '没有意外的网络请求');
 }
 
@@ -396,7 +410,7 @@ async function clickAttr(tree, attr, value) {
   ok(post1 && post1.appId === 'app-123' && post1.speaker === 'S_test_voice' && post1.resource === 'seed-icl-2.0' && post1.accessKey === 'AK-FIRST-SECRET-123456', 'POST 带 appId/speaker/resource/accessKey（首次填写）');
   ok(Object.keys(post1).sort().join(',') === 'accessKey,appId,resource,speaker', 'POST 只带四个配置字段（不带 updatedBy/角色等）');
   const newReqs = world.requests.slice(reqBefore);
-  ok(newReqs.every((r) => r.url.startsWith('/dsh-genzai-sim-agi/api/voice/providers/cloud.volcengine.tts/config') || r.url.includes('/voice/capabilities?force=1') || r.url.includes('/capabilities/budget')), '保存后只刷新状态（/voice/capabilities?force=1）与配置，无外部请求');
+  ok(newReqs.every((r) => r.url.startsWith('/dsh-genzai-sim-agi/api/voice/providers/cloud.volcengine.tts/config') || r.url.includes('/voice/capabilities?force=1') || r.url.includes('/capabilities/budget') || r.url.includes('/capabilities/status') || r.url.includes('/voice/profile')), '保存后只刷新状态（/voice/capabilities?force=1）与配置，无外部请求');
   ok(newReqs.some((r) => r.method === 'GET' && r.url.includes('/voice/capabilities?force=1')), '保存成功后 onSaved 触发 voiceCenter 强制刷新');
   ok(world.secret === 'AK-FIRST-SECRET-123456' && world.disk.startsWith('dpapi:test:') && !world.disk.includes('AK-FIRST-SECRET-123456'), '（mock 后端）新 AccessKey 以密文信封落盘，明文不落盘');
   ok(volcInput(tree, 'accessKey').props.value === '', '保存后密码框清空（不回显 AccessKey）');

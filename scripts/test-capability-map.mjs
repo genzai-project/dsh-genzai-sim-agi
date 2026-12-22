@@ -21,7 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOME_TOOL_NAMES, QQ_TOOL_NAMES } from '../src/tool-scope.js';
+import { GAME_TOOL_NAMES, HOME_TOOL_NAMES, QQ_TOOL_NAMES } from '../src/tool-scope.js';
 import { CAPABILITY_CATALOG } from '../src/capabilities/catalog.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -216,6 +216,21 @@ ok(mapText.includes('mcp__paint__*'), {
   code: 'CAPABILITY_MAP_PAINT_GROUP_MISSING',
   error: '地图里找不到 mcp__paint__* 组标记',
   hint: '画画工具按前缀组登记：paint_status / paint_image / paint_video / paint_music。',
+});
+
+// P80-S10：游戏是第三套前缀（独立 mcp-game 服务），按组登记即可，不要求 10 个逐个一行。
+ok(mapText.includes('mcp__game__*'), {
+  label: `地图有 mcp__game__* 组标记（${GAME_TOOL_NAMES.length} 个按组登记）`,
+  code: 'CAPABILITY_MAP_GAME_GROUP_MISSING',
+  error: '地图里找不到 mcp__game__* 组标记',
+  hint: '游戏工具按前缀组登记：game_status/brief/state/events/say/look/action/mode/recap/call（入口 src/mcp-game-server.js）。',
+});
+const gameCounts = [...mapText.matchAll(/(\d+)\s*个\s*`?mcp__game__\*`?/g)].map((match) => Number(match[1]));
+ok(gameCounts.length > 0 && gameCounts.every((count) => count === GAME_TOOL_NAMES.length), {
+  label: `mcp__game__* 数量与 tool-scope 一致（${GAME_TOOL_NAMES.length} 个）`,
+  code: 'CAPABILITY_MAP_GAME_COUNT_DRIFT',
+  error: gameCounts.length ? `地图写 ${[...new Set(gameCounts)].join('/')}，代码是 ${GAME_TOOL_NAMES.length}` : '地图没写 mcp__game__* 数量',
+  hint: `写「${GAME_TOOL_NAMES.length} 个 mcp__game__*」；工具增减时同步地图这一个数字。`,
 });
 
 // ── 5. 每个 ### 域有真源路径，且具体路径都存在 ─────────────────────────────

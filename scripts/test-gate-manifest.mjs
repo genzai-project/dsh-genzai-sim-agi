@@ -66,6 +66,17 @@ for (const entry of tests) {
     problems.push(`${label}: isolated 缺理由`);
   }
   if (entry.isolated && entry.fast) problems.push(`${label}: 同时 isolated 与 fast`);
+  // 逐条超时（文件头 `// @timeout <秒> <理由>`）：只许「离线也超过 90s」的门禁自己申请，必须带理由。
+  if (entry.timeoutSec !== undefined) {
+    const sec = entry.timeoutSec;
+    if (!Number.isInteger(sec) || sec < 30 || sec > 600) problems.push(`${label}: timeoutSec 要在 30–600 之间（${sec}）`);
+    else if (sec <= 90) problems.push(`${label}: timeoutSec ${sec}s 没有比默认 90s 更宽，别声明`);
+    if (!(typeof entry.timeoutReason === 'string' && entry.timeoutReason.trim().length >= 8)) {
+      problems.push(`${label}: timeoutSec 缺理由（文件头 // @timeout <秒> <理由>）`);
+    }
+  } else if (entry.timeoutReason !== undefined) {
+    problems.push(`${label}: 只写了 timeoutReason 没有 timeoutSec`);
+  }
 }
 ok(problems.length === 0, `每条 gate 的字段合法（${tests.length} 条）`, problems.slice(0, 8).join('；'));
 for (const problem of problems.slice(0, 20)) console.error(`   - ${problem}`);

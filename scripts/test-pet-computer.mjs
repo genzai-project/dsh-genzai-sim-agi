@@ -396,7 +396,7 @@ try {
 
   console.log('## 8. 工具面：CUA 只给主循环；QQ/B站/工作/画画/开发永远隐藏；代际 +1');
   {
-    eq(toolScope.TOOL_GENERATION, 16, 'TOOL_GENERATION = 13（P74-R11；上代 12 为 P74-R7）');
+eq(toolScope.TOOL_GENERATION, 17, 'TOOL_GENERATION = 17（P80-S6 第七子系统「游戏」新增 home_game + 独立 mcp__game__*）');
     ok(toolScope.CUA_TOOL_NAMES.includes('cua_run_code') && toolScope.CUA_TOOL_NAMES.includes('cua'), 'CUA_TOOL_NAMES 含 cua_run_code/cua');
     eq(toolScope.allowedToolFor('main', 'cua_run_code'), false, 'allowedToolFor 静态判断不直接放行 CUA（租约在 guard 里判）');
     for (const profile of ['bili', 'paint', 'work', 'work-safe', 'work-danger', 'dev']) {

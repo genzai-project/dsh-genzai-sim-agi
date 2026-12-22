@@ -125,8 +125,9 @@ try {
       ids.add(item.id);
       assert.ok(PLATFORMS.includes(item.scope) || item.scope === 'global', `段 scope 非法：${item.id}`);
     }
-    // P73-S2：追加微信面 18 段（100 → 118）；既有 100 段的字段/正文/顺序仍由上面的等价快照逐段钉死。
-    ok(PROMPT_SEGMENTS.length === 118, `段数量 118（${PROMPT_SEGMENTS.length}）`);
+    // P73-S2：追加微信面 18 段（100 → 118）；P80-S6：追加游戏面 12 段（118 → 130）。
+    // 既有段的字段/正文/顺序仍由上面的等价快照逐段钉死（游戏段只追加在末尾）。
+    ok(PROMPT_SEGMENTS.length === 130, `段数量 130（${PROMPT_SEGMENTS.length}）`);
     ok(PROMPT_SEGMENTS.every((item) => ['first', 'continue', 'both'].includes(item.turn)), '每段都有 turn（first/continue/both）');
     ok(PROMPT_SEGMENTS.find((item) => item.id === 'spine-continue')?.turn === 'continue', 'spine-continue 仅续接');
     ok(PROMPT_SEGMENTS.find((item) => item.id === 'qq-framework')?.turn === 'first', '框架段仅首次');

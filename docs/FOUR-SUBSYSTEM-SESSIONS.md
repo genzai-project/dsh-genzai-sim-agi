@@ -1,7 +1,7 @@
-# GENZAI 六子系统会话地图
+# GENZAI 七子系统会话地图（文件名保留历史：FOUR-）
 
 > 快照：P73（2026-12-18）补微信面；会话细分以本文 §1.6/§2.7 与 `docs/WECHAT.md` 为准；真实微信待主人真机验收，不称通过。
-> **P73**：第六个子系统 `wechat`（微信）接入——每会话独立 DSH 会话（预设 `genzai-wechat`，工作区 `data/state/wechat-agents`，标题 `GENZAI-微信`；sessionId 由 DSH `sessions.create` 返回并持久化在 `data/state/wechat-sessions.json`，不自己拼 id）；提示词 registry **40 / 118 段**（微信专属 18 段、默认布局 26 段）、场景 **30**（微信 5：`wechat:first/continue/called/command/catchup`，默认闭合到被叫）、技能读者独立 `wechat-group`/`wechat-private`；详见 §1.6（会话/交接/派单）与 §2.7（唤醒/续接/状态）。
+> **P73**：当时第六个子系统 `wechat`（微信）接入——每会话独立 DSH 会话（预设 `genzai-wechat`，工作区 `data/state/wechat-agents`，标题 `GENZAI-微信`；sessionId 由 DSH `sessions.create` 返回并持久化在 `data/state/wechat-sessions.json`，不自己拼 id）；提示词 registry **40 / 118 段**（微信专属 18 段、默认布局 26 段）、场景 **30**（微信 5：`wechat:first/continue/called/command/catchup`，默认闭合到被叫）、技能读者独立 `wechat-group`/`wechat-private`；详见 §1.6（会话/交接/派单）与 §2.7（唤醒/续接/状态）。
 > 快照：2026-12-02（P46 收口）· 版本 1.7.0（P45 R10 真机仍标未验）
 > **P46（2026-12-02，1.7.0）**：主循环多了一条控制台通道——主人从「记忆 → 瞬时」发消息，经 `console-inbox` 由 `home_subsystem(wait)` 的 `console` 事件取走；主循环用 `home_console_say` 回话。控制台记录在 `memory-v2/console-log.jsonl`，短时 `key=console` 场景「主循环」；主循环/QQ 主人私聊可见，群聊/普通私聊/B站/工作不可见。没有新增会话类型。
 > 提示词段数以 [PROMPT-SPEC](PROMPT-SPEC.md) / [PROMPT-TYPES](PROMPT-TYPES.md) 为准：

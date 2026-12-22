@@ -98,6 +98,13 @@ const ALLOWED_CONFIG_ONLY = new Set([
 // 新默认只写模板、旧用户 config 还没写：允许，等保存时补。
 const ALLOWED_TEMPLATE_ONLY = new Set([
   'subsystems.main.singleSession', 'subsystems.qq.singleSession', 'subsystems.wechat.singleSession', 'subsystems.bili.singleSession', 'subsystems.paint.singleSession',
+  // P80：游戏第七面与 Tela 视频引擎是新增默认；旧 config.json 没有，normalizeSubsystemsConfig/paint-config 会补默认。
+  'subsystems.game.enabled', 'subsystems.game.mode', 'subsystems.game.model', 'subsystems.game.effort',
+  'subsystems.game.preset', 'subsystems.game.presetByGame.mc', 'subsystems.game.presetByGame.mindustry',
+  'subsystems.game.allowedGames', 'subsystems.game.activePriority', 'subsystems.game.autoStartOnDetect',
+  'subsystems.game.maxSessionMinutes', 'subsystems.game.idleStopMinutes', 'subsystems.game.recapOnClose',
+  'subsystems.game.contextBudgetTokens', 'subsystems.game.forceAtTokens', 'subsystems.game.handoffEnabled',
+  'subsystems.game.singleSession', 'subsystems.paint.videoEngine',
   // P60-R3：看护探针默认值写进模板（与 src/health-watch.js 的 DEFAULT_HEALTH 同源）；
   // 旧 config.json 没有这个块也能用，host 侧 normalizeHealthConfig 会补默认。
   'health.enabled',

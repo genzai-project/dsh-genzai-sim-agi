@@ -1110,8 +1110,9 @@ for (const pillName of ['主循环', 'QQ', '微信', 'B站', '工作', '画画']
 }
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 for (const [pillName, amount] of [['主循环', '¥0.10'], ['QQ', '¥1.20'], ['微信', '—'], ['B站', '¥0.30'], ['工作', '¥0.00'], ['画画', '—']]) {
-  const pillRe = new RegExp(`<span>${reEsc(pillName)}</span><span>关</span><span>${reEsc(amount)}</span>`)
-  ok(pillRe.test(shellHtml), `顶栏胶囊「${pillName}」缺少 关 + 今日用量 ${amount}`)
+  // P80-FIX：关闭态不再渲染「关」字，胶囊只留名称 + 今日用量；开态才多一个「开」chip。
+  const pillRe = new RegExp(`<span>${reEsc(pillName)}</span>(?:<span>开</span>)?<span>${reEsc(amount)}</span>`)
+  ok(pillRe.test(shellHtml), `顶栏胶囊「${pillName}」缺少今日用量 ${amount}`)
 }
 ok(source.includes('pill.stateText === "开" ? " on" : ""'), '顶栏胶囊缺少开/关 chip 的选中样式切换')
 ok(source.includes('SUBSYS_PILLS') && source.includes('budget?.usage?.[item.id]'), '顶栏胶囊没有读六子系统/今日用量')
@@ -1126,7 +1127,8 @@ ok(source.includes('function PetTab') && source.includes('tab === "pet"'), '独�
 ok(!source.includes('function PetModuleSection') && !source.includes('第三方模块 · 桌宠'), '技巧库第三方桌宠卡应已退役')
 
 const expectations = {
-  OverviewTab: ['总控 · 六个子系统', '主循环', '微信', '画画', '工作', '角色之家上下文', '启动所选', '停止所选', '勾选后点启动/停止', '进程启动', '进程层 · 不是角色开关', '随 DSH 启动', '本地语音', '桌宠', '运行参数', '待执行', '待派单', '参数 →', '状态 · 参数 · 上下文', '此刻'],
+  // P80-S9：第七个子系统「游戏」——总控七格 + 顶栏七胶囊 + 额度八桶。
+  OverviewTab: ['总控 · 七个子系统', '主循环', '微信', '画画', '工作', '游戏', '角色之家上下文', '启动所选', '停止所选', '勾选后点启动/停止', '进程启动', '进程层 · 不是角色开关', '随 DSH 启动', '本地语音', '桌宠', '运行参数', '待执行', '待派单', '参数 →', '状态 · 参数 · 上下文', '此刻'],
   // P59-R19：六维改成 6 个折叠组、默认全收起；字段面板的文案用 initialDim 单独渲染验证。
   CharactersTab: ['运行身份', '切换运行身份（会重启 QQ/B站）', '新建角色', '际', '形', '喜', '识', '业', '神', '最终提示词预览', '提示词注入', '存档与回档', '没有改动', '撤销', '从记忆生成', '重命名', '设为模板', '套用内置模板', '立即存档', '运行态'],
   // P77-S4：安全页 = 一条安全结论 + 2×2 四张固定高度卡片（检查与风险 / 留下的记录 / 我的数据 / 高级工具）。
@@ -1495,16 +1497,16 @@ ok(source.includes('"favorite"') && source.includes('"trash"') && source.include
 
 // P66-R1：第三方桌宠模块卡已整体退役（P66-R4 起由独立「桌宠」页接管）。
 
-// P12-R3 用量与额度：一个系统一张卡（七张同构卡 + 7 天迷你柱 + 历史 + 每卡保存）。
-// P48-R6：总额拆成顶部 hero；P73-S5 加微信桶后网格为七张分系统卡。
+// P12-R3 用量与额度：一个系统一张卡（八张同构卡 + 7 天迷你柱 + 历史 + 每卡保存）。
+// P48-R6：总额拆成顶部 hero；P73-S5 加微信桶、P80-S9 加游戏桶后网格为八张分系统卡。
 const tokenHtml = rendered.TokenTab ?? ''
 ok(source.includes('function SystemCard') && source.includes('function HistoryCard') && source.includes('function MiniBars'), '额度页缺少一系统一卡/历史/迷你柱组件')
-ok(source.includes('qbw-budget-grid-auto'), '额度页七卡网格缺少 3 列自适应 class')
+ok(source.includes('qbw-budget-grid-auto'), '额度页八卡网格缺少自适应 class')
 ok(!source.includes('qbw-budget-grid-3') && !source.includes('qbw-token-breakdown'), '额度页仍保留旧的三列小计结构')
-ok((tokenHtml.match(/保存这张卡/g) ?? []).length === 7, `七张分系统卡各自保存（实得 ${(tokenHtml.match(/保存这张卡/g) ?? []).length}）`)
+ok((tokenHtml.match(/保存这张卡/g) ?? []).length === 8, `八张分系统卡各自保存（实得 ${(tokenHtml.match(/保存这张卡/g) ?? []).length}）`)
 ok((tokenHtml.match(/保存总额/g) ?? []).length === 1, `hero 只能有一个「保存总额」（实得 ${(tokenHtml.match(/保存总额/g) ?? []).length}）`)
 ok(tokenHtml.includes('今日总额') && tokenHtml.includes('总额度'), 'hero 缺少「今日总额」/「总额度」')
-ok(tokenHtml.includes('主循环') && tokenHtml.includes('微信') && tokenHtml.includes('后台其他') && tokenHtml.includes('总额'), '额度页缺少七类标题')
+ok(tokenHtml.includes('主循环') && tokenHtml.includes('微信') && tokenHtml.includes('游戏') && tokenHtml.includes('后台其他') && tokenHtml.includes('总额'), '额度页缺少八类标题')
 ok(!tokenHtml.includes('qbw-token-summary'), '总额不应再渲染成旧 summary 块（P48-R6 换成 hero）')
 ok(source.includes('qbw-budget-mini') && source.includes('近 7 天用量'), '额度页缺少 7 天迷你柱')
 ok(tokenHtml.includes('保留 90 天') && tokenHtml.includes('90 天') && tokenHtml.includes('今天'), '额度页历史卡缺少保留天数 / 7·30·90 切换 / 今天标记')
@@ -1631,7 +1633,7 @@ const noPeakHtml = await renderWithEffects(React.createElement(pages.TokenTab, {
   },
 }))
 ok(!noPeakHtml.includes('当前：'), 'P62-R7：没有 provider 规则时不应渲染峰谷行')
-ok((noPeakHtml.match(/保存这张卡/g) ?? []).length === 7, 'P62-R7：峰谷行不影响七卡布局')
+ok((noPeakHtml.match(/保存这张卡/g) ?? []).length === 8, 'P62-R7：峰谷行不影响八卡布局')
 hookStore.clear()
 
 // 开关页 R10.1：只保留“四子系统 + 进程启动”两层；主编排不再单独占卡。
@@ -1798,7 +1800,7 @@ ok(source.includes('其他段（') && source.includes('qbw-pi-others'), '未启�
 hookStore.clear()
 const mainPromptHtml = await renderWithEffects(React.createElement(pages.PromptInjectionCard, { ...common, initialOpen: true, defaultPlatform: 'main' }))
 ok(mainPromptHtml.includes('身份与边界') && mainPromptHtml.includes('行为规则'), '主循环板块也按分组渲染')
-ok(source.includes('分组对六个板块一视同仁'), '分组逻辑不再按板块分叉（P73-S7：六个板块）')
+  ok(source.includes('分组对七个板块一视同仁'), '分组逻辑不再按板块分叉（P80：七个板块）')
 ok(source.includes('改成本板块独立') && source.includes('恢复继承共享'), '板块独立/恢复继承入口在')
 ok(source.includes('页面自定义段只支持纯文本'), '自定义段纯文本校验在')
 
@@ -2133,7 +2135,7 @@ ok(healthUi.includes('const HEALTH_WARN_EVENTS = ["probe-degraded"]') && !/HEALT
 ok(healthUi.includes('function healthBannerTone(events, applicability)') && healthUi.includes('healthEventApplicable(event, applicability)'), 'P77-S7：看护横幅按当前适用性过滤（healthBannerTone(events, applicability)）')
 ok(innerUi.includes('最近触发 · 显示最近 6 条') && !innerUi.includes('最近 30 次触发'), 'P69-S4 FE-12：触发记录标题与 6 条列表对齐')
 ok(!innerUi.includes('embedded ? null : "qbw-card"') && !innerUi.includes('QQ 同类账号保护 · 最近触发'), 'P69-S4 FE-11：未嵌入死分支已删')
-ok(promptUi.includes('六个板块（主循环 / QQ / 微信 / B站 / 工作 / 画画）') && !promptUi.includes('四个板块'), 'P69-S4 FE-13：提示词注入注释与六平台一致（P73-S7 加微信）')
+  ok(promptUi.includes('七个板块（主循环 / QQ / 微信 / B站 / 工作 / 画画 / 游戏）') && !promptUi.includes('四个板块'), 'P69-S4 FE-13：提示词注入注释与七平台一致（P80 加游戏）')
 ok(!coreUi.includes('opacity: 0.82') && coreUi.includes('fontSize: "var(--qbw-font-md)"'), 'P69-S4 FE-14：01-core 进度条走 token')
 ok(!promptUi.includes('padding: "12px"') && !promptUi.includes('margin: "0 0 10px"') && !promptUi.includes('margin: "0 12px 10px"'), 'P69-S4 FE-14：08c 内联 px 走 token')
 ok(qqUi.includes('把选中的文件发给主人私聊？') && qqUi.includes('confirmText: "发送"'), 'P69-S4 FE-16：手动选文件直发有二次确认')

@@ -22,7 +22,8 @@ const u = (cost, tokens) => ({ cost, tokens });
 /** 本地时间构造（不依赖机器时区的 UTC 字符串）。 */
 const at = (y, m, d, h = 12, mi = 0, s = 0, ms = 0) => new Date(y, m - 1, d, h, mi, s, ms);
 const zeroScopes = () => ({
-  main: u(0, 0), qq: u(0, 0), bili: u(0, 0), work: u(0, 0), paint: u(0, 0), other: u(0, 0),
+  // P80-S6：多一个 game（游戏）桶；零值样本也要带上，保证 byScope 顺序/占比口径完整。
+  main: u(0, 0), qq: u(0, 0), wechat: u(0, 0), bili: u(0, 0), work: u(0, 0), paint: u(0, 0), game: u(0, 0), other: u(0, 0),
 });
 const rec = (day, extra = {}) => ({ day, ...zeroScopes(), ...extra });
 const report = (input) => buildTokenReport(input);
@@ -86,15 +87,19 @@ const weekDays = [
   ok(item.dayCount === 3, `周报：已过 3 天（实得 ${item.dayCount}）`);
   ok(near(item.total.cost, 6) && item.total.tokens === 6000, `周报：合计 = 七项之和（${item.total.cost} / ${item.total.tokens}）`);
   ok(item.byScope.main.cost === 1 && item.byScope.qq.cost === 2 && item.byScope.bili.cost === 3, '周报：七项按项归属');
-  ok(item.byScope.wechat.cost === 0 && item.byScope.work.cost === 0 && item.byScope.paint.cost === 0 && item.byScope.other.cost === 0, '周报：本期未用到的项为 0（含微信桶）');
+  ok(item.byScope.wechat.cost === 0 && item.byScope.work.cost === 0 && item.byScope.paint.cost === 0
+    && item.byScope.game.cost === 0 && item.byScope.other.cost === 0, '周报：本期未用到的项为 0（含微信/游戏桶）');
   ok(near(item.prevTotal.cost, 1.5) && item.prevTotal.tokens === 1500, `周报：上期只取前 3 天（${item.prevTotal.cost} / ${item.prevTotal.tokens}）`);
   ok(near(deltaOf(item).cost, 3) && near(deltaOf(item).tokens, 3), '周报：较上期 = (6-1.5)/1.5 = +300%');
   ok(near(item.dailyAvg.cost, 2) && near(item.dailyAvg.tokens, 2000), '周报：日均 = 合计 / 已过 3 天');
   ok(item.bestDay?.day === '2026-12-09' && near(item.bestDay.cost, 3), '周报：最贵一天按金额取 12-09');
   ok(item.scopeShare === 'cost', '周报：有金额时占比按金额');
-  ok(item.scopeRows.length === 7 && item.scopeRows[0].id === 'main' && item.scopeRows[2].id === 'wechat' && item.scopeRows[6].id === 'other', '周报：七项顺序固定（主循环/QQ/微信…后台其他）');
-  ok(item.scopeRows[0].label === '主循环' && item.scopeRows[2].label === '微信' && item.scopeRows[6].label === '后台其他', '周报：七项标签与页面一致');
-  ok(near(item.scopeRows.reduce((sum, row) => sum + row.share, 0), 1), '周报：七项占比相加 = 100%');
+  // P80-S6：八项（加游戏桶：paint 之后、other 之前）。
+  ok(item.scopeRows.length === 8 && item.scopeRows[0].id === 'main' && item.scopeRows[2].id === 'wechat'
+    && item.scopeRows[6].id === 'game' && item.scopeRows[7].id === 'other', '周报：八项顺序固定（主循环/QQ/微信…游戏/后台其他）');
+  ok(item.scopeRows[0].label === '主循环' && item.scopeRows[2].label === '微信' && item.scopeRows[6].label === '游戏'
+    && item.scopeRows[7].label === '后台其他', '周报：八项标签与页面一致');
+  ok(near(item.scopeRows.reduce((sum, row) => sum + row.share, 0), 1), '周报：八项占比相加 = 100%');
   ok(item.partial === true && item.partialReasons.includes('period'), '周报：本期没走完 → partial（period）');
   ok(!item.partialReasons.includes('history'), '周报：历史覆盖到本期起点前 → 不算历史不足');
   ok(JSON.stringify(weekDays) === before, '周报：不修改传入的 days');

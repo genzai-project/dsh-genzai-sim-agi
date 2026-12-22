@@ -87,7 +87,7 @@ try {
     'wx_like_moment', 'wx_list_chats', 'wx_list_moments', 'wx_list_stickers', 'wx_mark_read', 'wx_publish_moment',
     'wx_reply', 'wx_send_image', 'wx_send_message', 'wx_send_sticker', 'wx_send_voice', 'wx_status', 'wx_transcribe_voice', 'wx_wait_for_messages',
   ].join(','), '19 个 wx_* 工具名单逐名（P74-S5 R14 新增 wx_wait_for_messages）');
- eq(TOOL_GENERATION, 16, 'P74-S7 R22 工具面最小化：TOOL_GENERATION 15');
+eq(TOOL_GENERATION, 17, 'P80-S6 工具面：TOOL_GENERATION 17（第七子系统「游戏」新增 home_game + 独立 mcp__game__*）');
   for (const name of WECHAT_ALL_TOOL_NAMES) {
     ok(mcpToolInScope('wechat', name) === true, `wechat scope 放行 ${name}`);
     for (const scope of ['main', 'qq', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'dev']) {

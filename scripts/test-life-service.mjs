@@ -498,7 +498,7 @@ try {
   realLife.stop(); life.stop();
 
   // 工具代际：旧主循环会话按代际退役
-  eq(TOOL_GENERATION, 16, '工具代际 = 14（P74-S5 R14 微信新增 wx_wait_for_messages → 旧微信会话按代际退役）');
+eq(TOOL_GENERATION, 17, '工具代际 = 17（P80-S6 第七子系统「游戏」新增 home_game + 独立 mcp__game__*；旧主循环/微信会话仍按代际退役）');
 } finally {
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
 }

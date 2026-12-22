@@ -281,13 +281,13 @@ ok(typeof Workspace === 'function', '构建产物导出 __test.PromptWorkspace')
   ok(html.includes('qbw-pi-scenario'), '渲染出场景下拉');
   const optgroups = [];
   walk(tree, (node) => { if (node && node.tag === 'optgroup') optgroups.push(node); });
-  ok(optgroups.length === 6, `六个 optgroup（P73-S2 加微信；实际 ${optgroups.length}）`);
-  ok(optgroups.map((node) => node.props.label).join(',') === '主循环,QQ,微信,B站,工作,画画', 'optgroup 按面分组且中文');
+  ok(optgroups.length === SCENARIO_GROUPS.length, `每个面板一个 optgroup（${SCENARIO_GROUPS.length} 个；P80-S6 末尾加游戏；实际 ${optgroups.length}）`);
+  ok(optgroups.map((node) => node.props.label).join(',') === '主循环,QQ,微信,B站,工作,画画,游戏', 'optgroup 按面分组且中文（P80-S6 末尾加游戏）');
   const optionLabels = [];
   walk(tree, (node) => {
     if (node && node.tag === 'option' && String(node.props.value || '').includes(':')) optionLabels.push(textOf(node));
   });
-  ok(optionLabels.length === 30, `30 个中文场景 option（P73-S2 加微信 5 个；实际 ${optionLabels.length}）`);
+  ok(optionLabels.length === SCENARIOS.length, `${SCENARIOS.length} 个中文场景 option（= SCENARIOS 条数；实际 ${optionLabels.length}）`);
   for (const label of ['被叫醒', '定时醒来', '补历史', '首次唤醒', '生物钟醒来（含换段续接）', '画画任务']) {
     ok(optionLabels.includes(label), `场景 option 含「${label}」`);
   }

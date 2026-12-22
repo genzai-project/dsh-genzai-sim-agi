@@ -31,6 +31,76 @@
       return parts.length ? `?${parts.join("&")}` : "";
     }
 
+    // ── P80-S8：视频引擎（auto / ComfyUI / Tela H3）──────────────────────────
+    // 只读页面：选择写 subsystems.paint.videoEngine（和「画画设置」同一份配置、同一个保存接口）；
+    // Tela 的健康/原因直接读 GET /paint 已有的 capabilities.lanes（paintCenter 聚合 /capabilities/status），
+    // 页面不新开后端、不探活、不启动 Tela/ComfyUI。
+    const PAINT_VIDEO_ENGINES = [
+      { id: "auto", label: "自动", short: "空闲本地引擎优先" },
+      { id: "comfyui", label: "ComfyUI", short: "2–5 秒短片" },
+      { id: "tela", label: "Tela H3", short: "本地免费，可带声音" },
+    ];
+    const PAINT_ENGINE_LABELS = { comfyui: "ComfyUI", tela: "Tela", dsh: "DSH H3" };
+    function paintVideoEngineId(value) {
+      const raw = String(value ?? "").trim().toLowerCase();
+      return PAINT_VIDEO_ENGINES.some((row) => row.id === raw) ? raw : "auto";
+    }
+    function paintVideoEngineLabel(value) {
+      const hit = PAINT_VIDEO_ENGINES.find((row) => row.id === paintVideoEngineId(value));
+      return hit ? hit.label : "自动";
+    }
+    /** 这台成片/任务是哪个引擎出的：优先 engine 字段；Tela 成片的模型名是 tela-h3-*。 */
+    function paintEngineTagOf(item) {
+      const raw = String(item?.engine || item?.params?.engine || "").trim().toLowerCase();
+      if (raw === "tela" || raw === "comfyui") return raw;
+      if (raw === "dsh" || raw === "h3" || raw === "minimax") return "dsh";
+      const model = String(item?.model || "").trim().toLowerCase();
+      if (model.startsWith("tela")) return "tela";
+      if (model.includes("minimax") || model.includes("hailuo")) return "dsh";
+      return "";
+    }
+    function paintEngineLabel(tag) {
+      return PAINT_ENGINE_LABELS[String(tag || "")] || "";
+    }
+    /** 错误原因要能上页面：抹掉绝对路径/Bearer/sk- 这类东西，再截断。 */
+    function paintSafeText(text, max = 80) {
+      let out = String(text ?? "")
+        .replace(/[A-Za-z]:\\[^\s"'，；、）)]+/g, "<本机路径>")
+        .replace(/\/(?:Users|home)\/[^\s"'，；、）)]+/g, "<本机路径>")
+        .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer ***")
+        .replace(/\bsk-[A-Za-z0-9._-]+/g, "sk-***")
+        .replace(/\s+/g, " ")
+        .trim();
+      const limit = Math.max(8, Number(max) || 80);
+      if (out.length > limit) out = `${out.slice(0, limit - 1)}…`;
+      return out;
+    }
+    /** Tela 健康三态 + 原因（只读；未装配/没读到也要说人话）。 */
+    function paintTelaStatus(data) {
+      const lanes = Array.isArray(data?.capabilities?.lanes) ? data.capabilities.lanes : [];
+      let adapter = null;
+      for (const lane of lanes) {
+        for (const row of (Array.isArray(lane?.adapters) ? lane.adapters : [])) {
+          if (String(row?.id || "") === "local.tela.h3") adapter = row;
+        }
+      }
+      const models = adapter && Array.isArray(adapter.models) ? adapter.models.join(" / ") : "";
+      if (adapter) {
+        const state = String(adapter.health?.state || "unconfigured");
+        const reasons = Array.isArray(adapter.health?.reasons) ? adapter.health.reasons : [];
+        const reason = paintSafeText(reasons.map((row) => (row && (row.hint || row.code)) || "").filter(Boolean).join("；"), 80);
+        if (state === "ready") return { level: "ready", label: "已就绪", tone: "ok", reason: "", models };
+        if (state === "unconfigured") {
+          return { level: "unconfigured", label: "未配置", tone: "", reason: reason || "本机没找到 Tela 程序或权重；不自动下载", models };
+        }
+        return { level: "unavailable", label: "不可达", tone: "warn", reason: reason || "Tela 自检没通过；不自动启动", models };
+      }
+      if (data?.telaAssembled === false) {
+        return { level: "not-assembled", label: "未装配", tone: "", reason: "宿主还没接上 Tela 引擎；重启 DSH 后再看", models: "" };
+      }
+      return { level: "unknown", label: "未读取", tone: "", reason: "这一轮没拿到 Tela 状态；点「刷新」再看一次", models: "" };
+    }
+
     // P59-R14：「看谁的作品」筛选（默认自己；可选未归属/全部/某个角色）。
     // 只认 characterId，不按名字硬塞；旧作品没有 characterId 就落在「未归属」。
     function PaintOwnerFilter({ value = "", unassigned = false, currentName = "", options = [], onChange = null }) {
@@ -65,6 +135,7 @@
       const [starting, setStarting] = useState(false);
       const [uploading, setUploading] = useState(false);
       const [cancelling, setCancelling] = useState("");
+      const [engineSaving, setEngineSaving] = useState("");
       const [dirty, setDirty] = useState(false);
       const [workflowOpen, setWorkflowOpen] = useState(false);
       const [lastUpload, setLastUpload] = useState(null);
@@ -91,10 +162,11 @@
 
       const notify = (text) => { try { toast?.(text); } catch {} };
       const markDirty = () => { dirtyRef.current = true; setDirty(true); };
-      const load = useCallback(async (silent = false) => {
+      const load = useCallback(async (silent = false, force = false) => {
         if (!silent) setLoading(true);
         try {
-          const r = await api("/paint");
+          // P80-S8：Tela 状态卡点「刷新」时带 force=1，让 paint.status 跳过 30 秒缓存。
+          const r = await api(force ? "/paint?force=1" : "/paint");
           setData(r);
           if (!dirtyRef.current) setDraft(r.config ?? null);
           if (paintIsDefaultWallQuery(wallQueryRef.current)) setWall(r.library ?? null);
@@ -277,6 +349,32 @@
           } else notify(`✗ ${e.message}`);
         } finally {
           setSaving(false);
+        }
+      };
+
+      /**
+       * P80-S8：切换视频引擎 → 立刻走既有配置保存（action:"settings"）只落 subsystems.paint.videoEngine。
+       * 只提交「服务端当前配置 + 新引擎」，不会顺手把页面上别的未保存草稿一起写盘。
+       */
+      const applyVideoEngine = async (next) => {
+        const value = paintVideoEngineId(next);
+        const saved = paintVideoEngineId(data?.config?.videoEngine ?? data?.videoEngine);
+        if (value === saved || engineSaving) return;
+        setEngineSaving(value);
+        setDraft((prev) => ({ ...(prev ?? {}), videoEngine: value }));
+        try {
+          const payload = { ...(data?.config ?? {}), videoEngine: value };
+          const r = await api("/paint", { method: "POST", body: { action: "settings", settings: payload, baseStamp: data?.stamps } });
+          if (r?.ok === false) throw new Error(r.error || "保存失败");
+          setData((prev) => ({ ...(prev ?? {}), config: r.config ?? payload, stamps: r.stamps ?? prev?.stamps }));
+          notify(`✓ 视频引擎：${paintVideoEngineLabel(value)}`);
+        } catch (e) {
+          // 失败不静默改回；页面仍显示服务端已保存的那个引擎。
+          setDraft((prev) => ({ ...(prev ?? {}), videoEngine: saved }));
+          if (e.code === "CONFIG_STALE") notify("✗ 配置已被别处修改；先点「重新读取」再切引擎");
+          else notify(`✗ ${e.message}`);
+        } finally {
+          setEngineSaving("");
         }
       };
 
@@ -535,8 +633,13 @@
                 onClick: (e) => { e.stopPropagation(); toggleCompare(item); },
               }, compare.some((row) => row.id === item.id) ? "已选对比" : "对比")
               : null,
-            h("div", { className: "qbw-hint qbw-paint-card-meta" },
-              [item.width && item.height ? `${item.width}×${item.height}` : "", fmtDuration(item.durationSec), fmtSize(item.bytes)].filter(Boolean).join(" · ")))));
+            // P80-S8：引擎徽标放在卡底一行（卡头右上被收藏键占用，别叠上去）。
+            h("div", { className: "qbw-paint-card-foot" },
+              paintEngineTagOf(item)
+                ? h("span", { className: "qbw-badge qbw-paint-engine", "data-wall-engine": paintEngineTagOf(item), title: `引擎：${paintEngineLabel(paintEngineTagOf(item))}` }, paintEngineLabel(paintEngineTagOf(item)))
+                : null,
+              h("div", { className: "qbw-hint qbw-paint-card-meta" },
+                [item.width && item.height ? `${item.width}×${item.height}` : "", fmtDuration(item.durationSec), fmtSize(item.bytes)].filter(Boolean).join(" · "))))));
 
       const wallPager = wall ? h("div", { className: "qbw-paint-pager" },
         h(Btn, { kind: "qbw-btn2", disabled: wallPage <= 1 || wallLoading, onClick: () => fetchWall({ page: wallPage - 1 }) }, "上一页"),
@@ -587,6 +690,7 @@
       const detailMeta = detail ? [
         ["类型", `${mediaLabel(detail.mediaType)} · ${kindLabel(detail.kind)}`],
         ["模型", detail.model || "—"],
+        ["引擎", paintEngineLabel(paintEngineTagOf(detail)) || "—"],
         ["角色", detail.characterId ? (detail.character || detail.characterName || detail.characterId) : "未归属"],
         ["时间", fmtTime(detail.at)],
         ["大小", fmtSize(detail.bytes)],
@@ -687,6 +791,44 @@
             "额度只约束 GENZAI 受控能力通道，不等于 DSH 自带或你在其他软件里自己消费的上限。"));
       })();
 
+      // ── P80-S8：视频引擎选择 + Tela 状态（只读；写的是既有的 subsystems.paint.videoEngine）──
+      const engineId = paintVideoEngineId(draft?.videoEngine ?? data?.config?.videoEngine ?? data?.videoEngine);
+      const engineSavedId = paintVideoEngineId(data?.config?.videoEngine ?? data?.videoEngine);
+      const engineMeta = PAINT_VIDEO_ENGINES.find((row) => row.id === engineId) || PAINT_VIDEO_ENGINES[0];
+      const tela = paintTelaStatus(data);
+      // P80-S8：失败原样显示 code/error（后台只存这两个字段；hint 由页面给人话，不猜）。
+      const failedJobs = (Array.isArray(data?.jobs) ? data.jobs : [])
+        .filter((row) => row && row.status === "failed")
+        .slice(0, 3);
+      const engineBoard = h(CardGrid, { cols: 2, className: "qbw-paint-engines", id: "paint-engines" },
+        h(InfoCard, {
+          id: "paint-video-engine", title: "视频引擎",
+          summary: `当前：${engineMeta.label}`,
+          actions: engineSaving ? h("span", { className: "qbw-hint" }, "保存中…") : null,
+          help: "视频单默认用哪台本机引擎：自动 = 空闲的本地引擎优先（ComfyUI 可达且不忙就用它，否则 Tela）；也可以固定 ComfyUI 或 Tela。两个都不可用会明确报错，不会静默换另一个引擎。这里只写 subsystems.paint.videoEngine，不启动、不下载、不装 ComfyUI/Tela。",
+        },
+          h("div", { className: "qbw-seg qbw-paint-engine-seg", "data-paint-engine": "1" },
+            PAINT_VIDEO_ENGINES.map((row) => h("button", {
+              key: row.id, type: "button", "data-engine": row.id, title: row.short,
+              className: row.id === engineId ? "on" : "",
+              "aria-pressed": row.id === engineId ? "true" : "false",
+              disabled: engineSaving !== "",
+              onClick: () => { void applyVideoEngine(row.id); },
+            }, engineSaving === row.id ? "保存中…" : row.label))),
+          h("div", { className: "qbw-hint qbw-paint-engine-note" }, "auto：空闲本地引擎优先；两个都不可用会明确报错。"),
+          engineId !== engineSavedId ? h("div", { className: "qbw-hint" }, "有改动还没保存") : null),
+        h(InfoCard, {
+          id: "paint-tela", title: "Tela H3",
+          summary: tela.models || "本机免费 · 可带声音",
+          actions: [h("span", { key: "state", className: `qbw-badge ${tela.tone}`.trim() }, tela.label),
+            h(Btn, { key: "refresh", kind: "qbw-btn2", disabled: loading, onClick: () => { void load(true, true); } }, loading ? "刷新中…" : "刷新")],
+          help: "Tela 是本机免费的视频引擎，能出带声音的短片（默认 640×384、39 帧、24fps）；8GB 显存一次只跑一个重模型，出片前让 ComfyUI 空出显存。健康状态只读：缺程序/权重显示「未配置」，自检不过显示「不可达」，绝不自动启动或下载。",
+        },
+          h("div", { className: "qbw-paint-tela-state", "data-tela-state": tela.level },
+            h("b", null, "状态："), tela.label),
+          tela.reason ? h("div", { className: "qbw-hint", title: tela.reason }, tela.reason) : null,
+          h("div", { className: "qbw-hint" }, "本机免费；8GB 显存一次只跑一个重模型。")));
+
       return h("div", { className: "qbw-page qbw-paint-page" },
         h("input", {
           ref: fileRef, type: "file", accept: "image/png,image/jpeg,image/webp",
@@ -717,6 +859,9 @@
             sub: `任务 ${usage.total.jobs || 0} · 失败 ${usage.total.failed || 0} · 平均 ${fmtMs((usage.total.ms || 0) / Math.max(1, usage.total.ok || 0))}`,
             tone: usage.total.failed ? "warn" : "",
           })),
+
+        // P80-S8：视频引擎（auto / ComfyUI / Tela）+ Tela 只读状态；1100/760 单列。
+        engineBoard,
 
         // ①.5 五面骨架：我在做什么 / 我需要什么 / 最近事件；空块不渲染。
         paintFaceBoard,
@@ -757,11 +902,15 @@
                 h("span", { className: "qbw-badge " + (running ? "ok" : pendingCount ? "warn" : "") },
                   running ? "执行中" : pendingCount ? `${pendingCount} 个在排` : "空闲")),
               h("div", { className: "qbw-hint", style: { margin: "var(--qbw-space-1) 0 var(--qbw-space-2)" } },
-                "一次只跑 1 个；排队中可取消，运行中只能放弃（跑完仍会落盘）。"),
+                `一次只跑 1 个；排队中可取消，运行中只能放弃（跑完仍会落盘）。视频单默认引擎：${paintVideoEngineLabel(data?.videoEngine)}`),
               running
                 ? h("div", { className: "qbw-paint-queue-row" },
                   h("div", { className: "qbw-paint-queue-main" },
-                    h("div", { style: { fontWeight: 600 } }, `${mediaLabel(running.mediaType)} · ${kindLabel(running.kind)}`),
+                    h("div", { style: { fontWeight: 600 } },
+                      `${mediaLabel(running.mediaType)} · ${kindLabel(running.kind)}`,
+                      paintEngineTagOf(running)
+                        ? h("span", { className: "qbw-badge qbw-paint-engine-inline", "data-job-engine": paintEngineTagOf(running) }, paintEngineLabel(paintEngineTagOf(running)))
+                        : null),
                     h("div", { className: "qbw-hint" }, `已用时 ${fmtElapsed(running.startedAt)}${running.abandoned ? " · 已标放弃" : ""}${running.progress != null ? ` · ${Math.round(Number(running.progress) * 100)}%` : ""}`),
                     running.mediaType === "video"
                       ? h("div", { className: "qbw-progress" + (Number(running.progress) > 0 ? "" : " indet") },
@@ -773,11 +922,22 @@
               pendingItems.length
                 ? h("div", { className: "qbw-paint-queue-list" }, pendingItems.slice(0, 4).map((item) => h("div", { className: "qbw-paint-queue-pending", key: item.id },
                   h("span", { className: "qbw-paint-queue-pending-name" }, `${mediaLabel(item.mediaType)} · ${kindLabel(item.kind)}`),
+                  paintEngineTagOf(item)
+                    ? h("span", { className: "qbw-badge qbw-paint-engine-inline", "data-job-engine": paintEngineTagOf(item) }, paintEngineLabel(paintEngineTagOf(item)))
+                    : null,
                   h("span", { className: "qbw-hint" }, item.enqueuedAt ? fmtTime(new Date(item.enqueuedAt).toISOString()) : ""),
                   h(Btn, { kind: "qbw-btn2", onClick: () => cancelQueue(item.id), disabled: cancelling === item.id },
                     cancelling === item.id ? "取消中…" : "取消"))) )
                 : null,
               pendingItems.length > 4 ? h("div", { className: "qbw-hint", style: { marginTop: "var(--qbw-space-2)" } }, `还有 ${pendingItems.length - 4} 个在排队`) : null),
+
+              // P80-S8：最近失败原样给 code/error，不静默改写、不自动重试。
+              failedJobs.length ? h("div", { className: "qbw-paint-failed", "data-paint-failed": "1" },
+                h("div", { className: "qbw-hint" }, "最近失败（原样）"),
+                ...failedJobs.map((row) => h("div", {
+                  className: "qbw-hint qbw-paint-failed-row", key: row.id,
+                  title: `${row.code || ""} ${row.error || ""}`.trim(),
+                }, `${mediaLabel(row.mediaType)} · ${row.code || "PAINT_FAILED"}${row.error ? ` · ${paintSafeText(row.error, 60)}` : ""}`))) : null,
 
             capSources,
 

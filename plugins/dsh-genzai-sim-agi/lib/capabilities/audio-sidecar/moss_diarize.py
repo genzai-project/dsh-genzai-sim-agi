@@ -102,6 +102,21 @@ def main():
         emit({"ok": False, "code": "SIDECAR_IMPORT_FAILED", "error": "隔离 venv 缺 torch/transformers/soundfile：" + type(e).__name__})
         return 0
 
+    # P80-S5：模型 remote code 依赖较新 transformers 的 torch_compilable_check（4.57.6 没有）。
+    # 缺它时给出可诊断的失败码，而不是让加载阶段抛一个看不出原因的 ImportError；升级 transformers 属装包，需主人批准。
+    try:
+        from transformers.utils import torch_compilable_check  # noqa: F401
+    except Exception:  # noqa: BLE001
+        import transformers
+
+        emit({
+            "ok": False,
+            "code": "SIDECAR_TRANSFORMERS_TOO_OLD",
+            "error": "隔离 venv 的 transformers " + str(getattr(transformers, "__version__", "?"))
+            + " 缺 torch_compilable_check：MOSS remote code 需要更新版本的 transformers；升级属装包，未擅自执行",
+        })
+        return 0
+
     try:
         if not os.path.isdir(args.model) or not os.path.isfile(args.audio):
             emit({"ok": False, "code": "INPUT_MISSING", "error": "模型目录或音频文件不存在"})
@@ -147,7 +162,9 @@ def main():
     except MemoryError:
         emit({"ok": False, "code": "OUT_OF_MEMORY", "error": "本地分人模型内存不足"})
     except Exception as e:  # noqa: BLE001
-        emit({"ok": False, "code": "MOSS_SIDECAR_FAILED", "error": "本地分人模型运行失败：" + type(e).__name__})
+        # 带上异常文本（截断、去换行）：否则只剩一个类型名，排查要重跑一遍才知道是权限/路径/版本问题。
+        detail = " ".join(str(e).split())[:160]
+        emit({"ok": False, "code": "MOSS_SIDECAR_FAILED", "error": "本地分人模型运行失败：" + type(e).__name__ + (("：" + detail) if detail else "")})
     return 0
 
 

@@ -22,6 +22,9 @@
  *   · `fast`     —— 文件头 `// @slow <理由>` 强制不进快层；`// @fast` 强制进；
  *                   否则按静态特征：不含 spawn/spawnSync/child_process、createServer/listen/http、
  *                   fetch(、真实 data/ 路径。R6 会按实测裁剪，**不许把慢测试塞进快层充数**；
+ *   · `timeoutSec`/`timeoutReason` —— 文件头 `// @timeout <秒> <理由>`：单条硬超时的**逐条**上调
+ *                   （默认 90s 不动）。只给「离线、串行跑仍然 >90s」的门禁（如无头 Edge 全矩阵渲染），
+ *                   必须带理由；上限 600s，防止拿它盖住卡死。
  *   · `asserts`  —— 静态计数 `assert.*(` / `ok(` / `eq(`（口径与 `PROJECT-STATE` 一致）；
  *   · `sources`  —— 合并测试时记录来源文件与断言数（R7 合并用）。
  *
@@ -121,7 +124,23 @@ function readHeader(text) {
     const match = new RegExp(`^\\s*//\\s*@${name}\\s+(.+)$`, 'm').exec(head);
     return match ? match[1].trim() : '';
   };
-  return { domain: grab('domain'), isolated: grab('isolated'), fast: grab('fast'), slow: grab('slow') };
+  return { domain: grab('domain'), isolated: grab('isolated'), fast: grab('fast'), slow: grab('slow'), timeout: grab('timeout') };
+}
+
+/**
+ * 逐条超时（`// @timeout <秒> <理由>`）。默认 90s 不变；这里只允许「实测就超过 90s 的离线门禁」上调。
+ * @returns {{sec:number, reason:string}|null}
+ */
+function timeoutOf(file, header) {
+  const raw = String(header.timeout ?? '').trim();
+  if (!raw) return null;
+  const match = /^(\d{1,3})\s+(.+)$/.exec(raw);
+  if (!match) throw new Error(`${file} 的 @timeout 要写成「<秒> <理由>」：${raw}`);
+  const sec = Number(match[1]);
+  const reason = match[2].trim();
+  if (!Number.isInteger(sec) || sec < 30 || sec > 600) throw new Error(`${file} 的 @timeout 秒数要在 30–600 之间：${sec}`);
+  if (reason.length < 8) throw new Error(`${file} 的 @timeout 必须写清理由（≥8 字）：${reason}`);
+  return { sec, reason };
 }
 
 /** 静态断言计数（口径：`assert.*(` / `ok(` / `eq(` 的调用数，由 `PROJECT-STATE` 固化）。 */
@@ -186,11 +205,13 @@ export function buildManifest() {
     const header = readHeader(text);
     const domain = domainOf(file, text, header);
     const isolated = isolationOf(file, text, header);
+    const timeout = timeoutOf(file, header);
     tests.push({
       file,
       domain,
       tags: ['gate'],
       ...(isolated ? { isolated } : {}),
+      ...(timeout ? { timeoutSec: timeout.sec, timeoutReason: timeout.reason } : {}),
       fast: fastOf(text, header, Boolean(isolated)),
       asserts: countAsserts(text),
     });
@@ -202,11 +223,13 @@ export function buildManifest() {
     const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
     const header = readHeader(text);
     const isolated = isolationOf(file, text, header);
+    const timeout = timeoutOf(file, header);
     tests.push({
       file,
       domain: domainOf(file, text, header),
       tags: ['gate'],
       ...(isolated ? { isolated } : {}),
+      ...(timeout ? { timeoutSec: timeout.sec, timeoutReason: timeout.reason } : {}),
       fast: false,
       asserts: countAsserts(text),
     });

@@ -183,7 +183,8 @@ ok(uiFile.includes('MOBILE_PRIVACY_SUMMARY') && uiFile.includes('MOBILE_PRIVACY_
     'CSS：1100 单列');
   ok(cssBlock.includes('.qbw-mobile-explain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))') &&
     /@media\(max-width:1100px\)\{[\s\S]{0,600}\.qbw-mobile-explain/.test(cssBlock), 'CSS：说明块 1440 两列、1100 单列');
-  ok(!cssBlock.includes('height:100%'), 'CSS：无 height:100%');
+  // 只看真正生效的声明：CSS 注释里的「子卡不写 height:100%」这类规矩说明不是规则，不该被当成违规。
+  ok(!cssBlock.replace(/\/\*[\s\S]*?\*\//g, '').includes('height:100%'), 'CSS：无 height:100%（注释已剥离，只查声明）');
   ok(!/#[0-9a-fA-F]{3,8}\b/.test(cssBlock) && !/rgba?\(/.test(cssBlock), 'CSS：不写死颜色（全变量）');
   ok(cssBlock.includes('var(--qbw-surface)') && cssBlock.includes('var(--qbw-line-soft)'), 'CSS：浅深色语义变量');
   ok(cssBlock.includes('overflow-wrap:anywhere'), 'CSS：URL/名称可换行（0 横向溢出）');

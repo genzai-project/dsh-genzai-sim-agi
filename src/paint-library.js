@@ -99,6 +99,8 @@ export function buildPaintLibraryItem({ file, stat, sidecar = null, scope = 'out
     mediaType,
     kind: text(sidecar?.kind || mediaType, 40),
     model: text(sidecar?.model || '', 80),
+    // P80-S8：Tela 成片 sidecar 写 params.engine='tela'；旧作品没有就不写，页面不猜。
+    ...(sidecar?.params?.engine ? { engine: text(sidecar.params.engine, 16) } : {}),
     // P59-R14：作品归属两处都写——sidecar 的 characterId/characterName 落到库条目；
     // 旧作品没有 characterId → 未归属（ownerUnassigned），不按文件名猜。
     character: characterName,

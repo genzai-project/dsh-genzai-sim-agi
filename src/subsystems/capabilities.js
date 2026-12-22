@@ -50,6 +50,9 @@ export const CAPABILITIES = Object.freeze({
   WECHAT_READ: 'wechat.read',
   WECHAT_SEND: 'wechat.send',
   LANGUAGE_READ: 'language.read',
+  // P80-S6：游戏面。read = 读状态/简报/事件/画面；play = 在游戏内自己的单位/建筑上动手（不代打）。
+  GAME_READ: 'game.read',
+  GAME_PLAY: 'game.play',
 });
 
 const ALL = Object.values(CAPABILITIES);
@@ -82,6 +85,8 @@ export const CAPABILITY_MATRIX = Object.freeze({
     CAPABILITIES.SUBSYSTEM_STATUS, CAPABILITIES.SUBSYSTEM_START, CAPABILITIES.SUBSYSTEM_STOP,
     CAPABILITIES.SUBSYSTEM_HANDOFF, CAPABILITIES.SUBSYSTEM_TAKEOVER,
     CAPABILITIES.APPROVAL_SUBMIT,
+    // P80-S6：主循环能读游戏面状态、也能让游戏面起停/切档（真正动手仍在 game 会话里按边界做）。
+    CAPABILITIES.GAME_READ, CAPABILITIES.GAME_PLAY,
   ]),
   qq: Object.freeze([
     CAPABILITIES.INNER_READ, CAPABILITIES.INNER_REQUEST,
@@ -113,6 +118,12 @@ export const CAPABILITY_MATRIX = Object.freeze({
   ]),
   paint: Object.freeze([
     ...STANDARD_SUBSYSTEM_CAPABILITIES,
+  ]),
+  // P80-S6：游戏面 = 标准只读/申请 + 游戏读写（read 看状态/简报/画面，play 动自己的单位/建筑）。
+  game: Object.freeze([
+    ...STANDARD_SUBSYSTEM_CAPABILITIES,
+    CAPABILITIES.GAME_READ,
+    CAPABILITIES.GAME_PLAY,
   ]),
   work: Object.freeze([
     CAPABILITIES.INNER_READ, CAPABILITIES.INNER_REQUEST,

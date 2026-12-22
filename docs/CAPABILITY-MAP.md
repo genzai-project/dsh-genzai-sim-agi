@@ -12,7 +12,7 @@
 4. 缺口看「已知缺口」；标「未验」的是没真机/没外部服务的，不写「通过」。
 5. 路径都相对仓库根；`data/` 位置只由 `src/data-home.js` 解析，不要在别处拼。
 
-## 1. 六子系统
+## 1. 七子系统
 
 > 角色之家四页（这里不单独成域）：角色卡（`characters`，`plugins/dsh-genzai-sim-agi/src-ui/13-characters.js`）、内心活动（`inner`，`plugins/dsh-genzai-sim-agi/src-ui/08-inner.js`）、技巧（`skills`，`plugins/dsh-genzai-sim-agi/src-ui/13b-skills.js`）、记忆（`memory`，见下「记忆」域）。
 >
@@ -55,7 +55,7 @@
 | 数据位置 | `data/wechat/`（helper 运行态/media/moments/outbox/audit/voice-transcripts/logs；默认关、真机运行才创建）、`data/state/wechat-sessions.json`、`wechat-runtime.json`、`wechat-tool-tokens.json`、`wechat-moments.json`、`data/characters/<id>/wechat-notes/`、`config.json` 的 `wechat` 块；全部不进 git；[`DATA-HOME.md`](DATA-HOME.md) |
 | 代表门禁 | `test-wechat-*.mjs`（19 个，在 `scripts/`：config/key/policy/split/limits/protocol/contract-fixtures/helper-mock/tool-scope/seat/tools/send-chain/runtime/notes/token-bucket/prompt/rich-tools/voice/moments）、`plugins/dsh-genzai-sim-agi/scripts/test-wechat-routes.mjs`、`wechat-helper/tests/`（Python 96 单测）、`test-p23-doc-sync.mjs`；真机验收 `_work/P73/ACCEPT.md`（☐ 待主人） |
 | 已知缺口 / 未验 | **真实微信 4.2.0.53 / 真实小助手 / 真实 DSH API 与 GUI / 重启恢复 / 媒体读取 / 真实 ASR-TTS 全部未真机验收**（只离线/mock/stub/假 DSH/静态截图）。真实适配层只有 UIA 发送且 `foregroundTouched:true`（无已验证后台通道）；带引用文字、sticker/voice 发送、mark_read、朋友圈 like/comment/publish 仍 `FEATURE_DISABLED`；真实入站 `mentionedMe=false`、`quote=null`（@/引用识别弱，名字兜底）；`.silk` 不能直接 ASR；自动朋友圈无生产 decider；微信页「提示词模块」只给入口；手动发布纯文字（带图暂不提供）；子系统默认关。详见 [`WECHAT.md`](WECHAT.md) §13 |
-| P73 做了什么 | S1 策略内核/契约（config/key/policy/split/limits/protocol）；S2 第六子系统接线（catalog/config/capabilities/commands/mailbox/handoff/workspace/tool-scope/wechat profile/MCP scope）、提示词面（18 段/26 布局/5 场景/独立读者/registry 40）、`genzai-wechat` 预设+守卫；S3 `wechat-helper/` 回环 HTTP + 真实/假适配层 + vendor 固定；S4 7 个核心 `wx_*` + 会话令牌 + `/api/wechat/tool` + 发送链/outbox/审计；S5 入站运行时/DSH 会话唤醒与续接/交接/token 桶/小抄 `home_wechat_note`/主循环 `target=wechat` 派单/小助手托管/脱敏 overview；S6 剩余 11 个工具、受控媒体/表情语义、ASR/TTS 默认关、朋友圈快照+手动门控+自动三项默认关；S7 `lib/routes/wechat.js`/`lib/services/wechat.js`/`09b-wechat.js` + 30 张离线截图；S9 夜间 QA（回放/回滚演练）+ 角色卡微信小号输入框 + 用量页微信卡。**R24–R27 真机与 R31–R32 验收待主人** |
+| P73 做了什么 | S1 策略内核/契约（config/key/policy/split/limits/protocol）；S2 当时第六个子系统接线（catalog/config/capabilities/commands/mailbox/handoff/workspace/tool-scope/wechat profile/MCP scope）、提示词面（18 段/26 布局/5 场景/独立读者/registry 40）、`genzai-wechat` 预设+守卫；S3 `wechat-helper/` 回环 HTTP + 真实/假适配层 + vendor 固定；S4 7 个核心 `wx_*` + 会话令牌 + `/api/wechat/tool` + 发送链/outbox/审计；S5 入站运行时/DSH 会话唤醒与续接/交接/token 桶/小抄 `home_wechat_note`/主循环 `target=wechat` 派单/小助手托管/脱敏 overview；S6 剩余 11 个工具、受控媒体/表情语义、ASR/TTS 默认关、朋友圈快照+手动门控+自动三项默认关；S7 `lib/routes/wechat.js`/`lib/services/wechat.js`/`09b-wechat.js` + 30 张离线截图；S9 夜间 QA（回放/回滚演练）+ 角色卡微信小号输入框 + 用量页微信卡。**R24–R27 真机与 R31–R32 验收待主人** |
 
 ### B站
 
@@ -86,12 +86,24 @@
 | 项 | 内容 |
 | --- | --- |
 | 入口页面 | 画画页（`paint`，`plugins/dsh-genzai-sim-agi/src-ui/16g-paint.js`） |
-| 工具 | `mcp__paint__*` 4 个（`paint_status` / `paint_image` / `paint_video` / `paint_music`）加 `home_command`；主循环可经统一入口 `home_capability` 调 `image`/`video`（P76-S6：`local.comfyui.paint` 本地免费图片+视频、`dsh.video.minimax` DSH MiniMax H3 按秒付费默认不启用） |
-| 配置真源 | `subsystems.paint.*`（提醒/强制线/交接）加 paint 服务设置（`src/config-defaults.js` + `plugins/dsh-genzai-sim-agi/src-ui/05-schema.js`）；适配器能力/参数/价目在 `src/capabilities/adapters/local.comfyui.paint/manifest.json` 与 `dsh.video.minimax/manifest.json` |
+| 工具 | `mcp__paint__*` 4 个（`paint_status` / `paint_image` / `paint_video` / `paint_music`）加 `home_command`；主循环可经统一入口 `home_capability` 调 `image`/`video`（P76-S6：`local.comfyui.paint` 本地免费图片+视频、`dsh.video.minimax` DSH MiniMax H3 按秒付费默认不启用）；**P80 出片**：`paint_video` 增 `engine`=auto/comfyui/tela（默认 auto），Tela 走 `local.tela.h3`（640×384、带声音、1–8 秒；与 ComfyUI 共用同一单队列 + 同一把 GPU 租约，等待时写明在等谁） |
+| 配置真源 | `subsystems.paint.*`（提醒/强制线/交接）加 paint 服务设置（`src/config-defaults.js` + `plugins/dsh-genzai-sim-agi/src-ui/05-schema.js`）；`subsystems.paint.videoEngine`（auto/comfyui/tela）由 `src/paint-config.js` 归一、页面在 `16g-paint.js` 的「视频引擎」选择器写回；适配器能力/参数/价目在 `src/capabilities/adapters/local.comfyui.paint/manifest.json`、`dsh.video.minimax/manifest.json`、`local.tela.h3/manifest.json` |
 | 数据位置 | `data/paint/`（索引/收藏/回收站/缩略图）、`chengping/GENZAI/<日期>`；能力产物副本 `<DATA_HOME>/capabilities/media/YYYYMM/` + 统一索引 `capabilities/media/index.json`（本地/DSH/云共表，`source`/`originTaskId` 溯源，不重写旧作品文件） |
 | 代表门禁 | `scripts/test-paint-queue.mjs`、`scripts/test-paint-status.mjs`、`plugins/dsh-genzai-sim-agi/scripts/test-gpu-lease.mjs`、`scripts/test-paint-local-adapter.mjs`（145）、`scripts/test-paint-dsh-adapters.mjs`（152） |
-| 已知缺口 | 旧作品归属回填默认 dry-run（未 `--apply`）；显存租约单份、队列串行；自选任务的本地创作默认关（主人开 `subsystems.main.selfWork.enabled` 才排得进来）；P76-S6：本地 ComfyUI 真出图/出片、GENZAI 宿主→`ctx.tools.execute`→DSH H3 真调用/扣费未做（S10 主人维护窗口）；DSH MuzeAI 生图价格未核实（未注册、PRICE_UNKNOWN，零请求）；火山 Seedance / 通义万相备选无凭据未核价（未注册、unconfigured）；本地视频沿用既有仅生成首帧（i2v 首帧）与运行中不可中断 |
+| 已知缺口 | 旧作品归属回填默认 dry-run（未 `--apply`）；显存租约单份、队列串行；自选任务的本地创作默认关（主人开 `subsystems.main.selfWork.enabled` 才排得进来）；P80：网关已真出图（`image-qwen21`），**经画画子系统派单/出片仍未验**；P76-S6：GENZAI 宿主→`ctx.tools.execute`→DSH H3 真调用/扣费未做（S10 主人维护窗口）；DSH MuzeAI 生图价格未核实（未注册、PRICE_UNKNOWN，零请求）；火山 Seedance / 通义万相备选无凭据未核价（未注册、unconfigured）；本地视频沿用既有仅生成首帧（i2v 首帧）与运行中不可中断；**P80 Tela**：直接 CLI 已真机出片（640×384/39 帧/带声，峰值 7.12 GiB），**经适配器/`paint_video engine=tela`/取消/auto 选择仍未真机验**；Tela 引擎 BUSL-1.1、权重另有许可，不随包/不下载；`paint_status` 任务条目暂不带 `engine` 字段（页面徽标靠模型名/sidecar） |
 | P62 复用它做什么 | R12 本地创作出口：自选回合只允许 `home_command(action=create, target=paint)`（列表/状态只读），仍走现有画画子系统/命令表/`gpu-lease`，产物进 `chengping/GENZAI/<日期>`、不自动发布；GPU 分钟按任务预算记窗口（默认 20 分钟/窗口），失败最多重试一次 |
+
+### 游戏（第七子系统，P80；默认关、实验）
+
+| 项 | 内容 |
+| --- | --- |
+| 入口页面 | 游戏页（`game`，`plugins/dsh-genzai-sim-agi/src-ui/16n-game.js`，P80-S9 落盘）：状态头 + MC/Mindustry 两张对称卡 + 默认折叠的设置卡（7 个 `subsystems.game.*` 字段）+ 事件流/简报 + 复盘列表 + 三档身份；起停/切换/保存都走站内确认。**宿主未接线时页面如实显示 `GAME_NOT_WIRED`**（不假装可用） |
+| 工具 | 两个前缀各管一段：`mcp__genzai__home_game`（**只给 main**，主人控制面的薄客户端：`<数据根>/game/host.json` + `x-game-token`）+ **10 个 `mcp__game__*`**（`game_status/brief/state/events/say/look/action/mode/recap/call`，**只给 `game` profile**，入口 `src/mcp-game-server.js`，`GENZAI_GAME=mc|mindustry`）。另见 [`TOOL-SURFACE.md`](TOOL-SURFACE.md) §3 |
+| 配置真源 | `src/subsystems/config.js` 的 `DEFAULT_SUBSYSTEMS_CONFIG.game`：`enabled:false`、`mode:'off'`、`singleSession:true`、`presetByGame:{mc,mindustry}`、`allowedGames`、`activePriority`、`autoStartOnDetect:true`（仅 enabled 时生效）、`maxSessionMinutes:180`、`idleStopMinutes:10`、`recapOnClose:true`、`contextBudgetTokens`/`forceAtTokens`/`handoffEnabled`；清单条目 `src/subsystems/catalog.js` 的 `game` |
+| 数据位置 | `data/state/game-agents`（会话工作区，canonical）；`data/characters/<id>/subsystems/game/`（复盘摘要/历史）；Numen/Mindustry 令牌只存本机加密配置（`data/game/`）或环境变量，**页面只显示已配置/未配置** |
+| 代表门禁 | `scripts/test-game-core.mjs`（catalog/config/额度/工具面/提示词/两个 preset/假服务/`/api/game`/`enabled=false` 三闸）、`scripts/test-game-adapters.mjs`（MC Numen MCP + Mindustry `/v1/*` 的离线 mock：白名单/越界/档位/超时/取消/重连/错误映射/复盘事实/token 不泄漏）、`scripts/test-p80-game-ui.mjs`（游戏页渲染 + 起停/切换/设置/403/501/七胶囊/八卡/脱敏）、`scripts/test-subsystems-catalog.mjs`、`scripts/test-genzai-tool-surface.mjs`、`scripts/test-mcp-tool-naming.mjs`、`scripts/test-token-budget.mjs` |
+| 能力 | `src/subsystems/capabilities.js` 的 `game.read`/`game.play`：ta 能看简报/画面、说话、给建议、在允许范围内动 **ta 自己的**单位/建筑；`game_action` 只放行白名单动作，`game_call` 只放行只读/低危工具 |
+| 已知缺口 / 未验 | 真游戏适配（MC=Numen MCP、Mindustry=伴生网关）在 S7；游戏页与七胶囊/八卡在 S9；宿主接线（`supervisor.js`、`lib/index.js`、`config.example.json`）由 lead 合并；**真机一局未跑**——`guide`/`brief`/画面/说话/复盘都只有离线假服务证据。不代打、不模拟键鼠、不操控玩家本体（写进工具白名单，不靠提示词） |
 
 ## 2. 第二窗口与陪伴
 
@@ -162,9 +174,12 @@
 | 项 | 内容 |
 | --- | --- |
 | 真源/落点 | 适配器清单 `src/capabilities/adapters/local.audiocpp.tts/manifest.json`、`src/capabilities/adapters/local.audiocpp.song/manifest.json`、`src/capabilities/adapters/cloud.minimax.tts/manifest.json`、`src/capabilities/adapters/cloud.volcengine.tts/manifest.json`；hooks 与状态 `plugins/dsh-genzai-sim-agi/lib/capabilities/voice-hooks.js`、`voice-local.js`、`voice-song.js`、`voice-center.js`；**新主人配置模块 `lib/capabilities/voice-volc-config.js`**；页面 `plugins/dsh-genzai-sim-agi/src-ui/11-persona-memory.js`（`VoiceTab` 只读 `voiceCenter` / `/voice/capabilities` + `GET /capabilities/budget`；`VoiceVolcConfigForm` 只调新主人接口） |
-| 入口 | `home_capability`（仅 main，代际 16 不变）的 `speak` / `song` / `sing`；发声页 `VoiceTab` 读 `voiceCenter`（`plugins/dsh-genzai-sim-agi/lib/capabilities/voice-center.js`，经 `/voice/capabilities` 只读）；火山备选配置 = `GET/POST /dsh-genzai-sim-agi/api/voice/providers/cloud.volcengine.tts/config`（仅主人控制台；回环 + 同源 + JSON + DSH 鉴权由路由层，`isOwnerRequest` 拒绝角色/渠道令牌 403） |
+| 入口 | `home_capability`（仅 main，代际 17 不变）的 `speak` / `song` / `sing`；发声页 `VoiceTab` 读 `voiceCenter`（`plugins/dsh-genzai-sim-agi/lib/capabilities/voice-center.js`，经 `/voice/capabilities` 只读）；火山备选配置 = `GET/POST /dsh-genzai-sim-agi/api/voice/providers/cloud.volcengine.tts/config`（仅主人控制台；回环 + 同源 + JSON + DSH 鉴权由路由层，`isOwnerRequest` 拒绝角色/渠道令牌 403） |
 | 本地说话 `speak`（ready） | `local.audiocpp.tts` / `audiocpp-voxcpm2`（VoxCPM2，本机 `audiocpp_cli --task tts --family voxcpm2`，免费，默认音色，≤300 字，48kHz 单声道 WAV）；真实本地冒烟通过（4.32s / 414,764B，统一入口 7.6s）；产物 MediaRef 落 `<DATA_HOME>/capabilities/media/` |
-| 本地歌曲 `song`（unconfigured，不注册可用） | `local.audiocpp.song` / `audiocpp-ace-step` 代码与清单已写（只声明 song、不声明 sing；免费/只 main）；主人 2026-12-20 批准的 ACE-Step 1.5 Turbo q8_0 权重已下载校验（6,185,468,096B，sha256 与 HF 元数据一致，保留本机）；但真实本地冒烟失败：audio.cpp 0.9.8-mr3 加载阶段 0xC0000409（Vulkan 约 4.7–6.2s/峰值 2.29–2.34GB，CPU 约 1s；`--text`/`--task-route`/ASCII 歌词/纯音乐/`mem_saver` 等变体同样），无音频产出 → `SONG_VERIFICATION.verified=false`、health=unconfigured（ACESTEP_SMOKE_FAILED）、`home_capability run capability=song` → `CAPABILITY_NOT_CONFIGURED`；能力卡/发声页自动显示未配置原因，不冒充 ready |
+| **本地说话 · Mirli（P80，新主路径）** | 适配器 `src/capabilities/adapters/local.mirli.tts/manifest.json`：`mirli-voxcpm2`（48kHz，默认音色）/ `mirli-cosyvoice3`（24kHz，克隆）；客户端 `plugins/dsh-genzai-sim-agi/lib/capabilities/mirli-voice.js`（`POST /api/speak` 202 → `GET /api/jobs/{id}` → `GET /api/sounds/{id}` → `/files/<name>` 校验 WAV）；按需启动 `mirli-launcher.js`（`autoStart` 开、`keepAlive` 关、端口被非自有进程占用就 `MIRLI_PORT_BUSY` 且**零 kill**）；两把请求头（`host` + `x-soundbox`），只允许回环；错误统一 `MIRLI_*` → `CAPABILITY_*` + 人话。**真机**：VoxCPM2 3.52s/48k、CosyVoice3 克隆 4.02s/24k（`qa.verdict=pass`）已由 lead 冒烟；**经适配器的 `speak`、取消、按需启动仍未验** |
+| **她的声音（音色档案，P80）** | `plugins/dsh-genzai-sim-agi/lib/capabilities/voice-profile.js`：`data/characters/<id>/voice-profile.json` + `voice/ref-*.wav`（只存相对路径、不存绝对路径）；≤60 秒/≤10MB、WAV 优先（Mirli 入库只吃 WAV，MP3 明确要求换）；替换/删除都进 `voice/recycle/`（可恢复）；`reference_text` 必填（Mirli `/api/voices` 契约），缺就直接明确失败、不硬建 clone；主人路由 `GET/POST/DELETE /voice/profile`（回环 + 同源 + DSH 鉴权 + `isOwnerRequest`，角色/渠道令牌 403 `CONSOLE_ONLY`）；页面卡在发声页 `VoiceTab`（S8），**试听地址后端还没返回时页面显示「试听接口待接」不放假按钮** |
+| 本地歌曲 `song`（P80 起 ready，走 ACE-Step） | 适配器 `src/capabilities/adapters/local.comfyui.song/manifest.json`（`song`，免费，loopback，`requiresLease`，prompt/lyrics/instrumental/durationSec 30–120），钩子 `song-hooks.js` 委托画画服务 `kind=music`（同一单队列/GPU 租约）；网关侧 ACE-Step 1.5 工作流优先、YuE2 缺失自动切（外部补丁 `_work/P80/s5/gateway-patch.diff`，可一键还原）。**真机**：lead 出歌 20.04s/48kHz/双声道 mp3；**人工听感未验**；`subsystems.paint.enabled=false` 时 `song` 仍不健康（同一道主人闸口） |
+| 旧本地歌曲 `local.audiocpp.song`（保留为未配置备选） | `audiocpp-ace-step` 清单仍在（只声明 song、不声明 sing）；audio.cpp 0.9.8-mr3 加载阶段 `0xC0000409`，无音频产出 → `SONG_VERIFICATION.verified=false`、health=unconfigured；**不冒充 ready、不删、不拿它顶替 ACE-Step** |
 | 唱歌 `sing` | 仍未配置（无适配器）→ `CAPABILITY_NOT_CONFIGURED` + hint；ACE-Step 是 text2music 歌曲生成，不是指定话语/音色的歌声合成/克隆，不用 speak 或 song 冒充 |
 | 云端 `speak`（代码就绪，未真实调用） | 主 `cloud.minimax.tts`（T2A v2，DSH 凭据引用 `MINIMAX_API_KEY`，官方价 hd 350 / turbo 200 微元每计费字符，2026-12-20 核价；发声页只显示凭据是否已配置的布尔值 + 价目已知/未核价 + 付费是否已启用 + 去额度页入口）；备 `cloud.volcengine.tts`（火山引擎声音复刻 2.0，300 微元/字符；凭据 AppID/AccessKey/音色 ID 现由发声页「云端发声 · 火山引擎备选」新架构表单管理，DPAPI 加密存 `<DATA_HOME>/state/voice-cloud.json`，与新架构适配器 hooks、QQ/微信发送语音读同一份）。**P76-FIX S3**：`voice-volc-config.js` 统一字段校验/脱敏视图/落盘（保存只写本机加密文件，不联网、不试音；没有“测试连接”按钮，只有纯本地「检查填写（不发送请求）」；AccessKey 密码框留空=不改、显式清除才清；不回显 AccessKey、打码值或密文）；`voiceCenter` 默认读取同一文件并注入 `readVolcSettings`，保存后 `ready` 只表示凭据齐全（不表示余额/音质已验）。付费仍默认禁用、仅显式+owner+启用+额度足才请求；未真实调用留 S10 |
 | 旧兼容/内部后端边界 | 旧 `paint_music` 仍走原画画单队列/GPU 租约/旧数据（未改，`test-paint-music` 通过）；`home_music speak`、旧本地语音包（voice-local）仅保留为 QQ/微信发送语音/旧朗读入口的内部后端（目录/状态/启停接口不迁移、不删除，不在发声页展示）；旧云端语音包（voice-cloud pack）不再作为云端发声路径；旧桥接 UI 专用接口 `/api/voice/cloud/{config,usage,test}` 已退役（410 `VOICE_CLOUD_ENDPOINT_RETIRED`；`/test` 真实合成试音入口一并下线），仅 `/api/voice/cloud/activate` 留给旧发送链路内部切路由。发声页不自动发送（结果只回 MediaRef） |
@@ -181,7 +196,7 @@
 | 同源两处 | ① `home_capability(action="list")` 返回 `card`（+ `declared`/`enabled`/`unit`/`paidReady`/`paid.capsSet`）；② 宿主能力服务 `capabilityCard()` 经 `ctx.capabilityCardFor` 传入主循环 `buildMainBootstrapPrompt`/`buildMainTickPrompt`/`buildMainResumePrompt` 的旁路 `capabilityCard`（启动/恢复/换段/每日首次完整手册与同日精简开场带卡；普通同日 tick/resume 不带；不新增 prompt-modules 段、registry 41 不变） |
 | 静态引导（不写死供应商/价格） | `src/prompt-segments/main.js`（main-tools“能力/技巧”两条 + main-checklist 第 10 条：按场景选能力、未配置如实说并请主人设置/批准、不冒充、不偷偷上云、先查技巧再读按需保存、旧工具兼容）；`genzai-main` persona 源 + 生成 patch（能力路由段）；`home_capability` MCP 描述（≤180 字：先 list 看能力卡，run 按场景，本地优先/云端需主人明确且受额度） |
 | 未注册声明来源（真实状态） | `PAINT_DECLARED_SOURCES`（MuzeAI 生图 `PRICE_UNKNOWN`、火山 Seedance/通义万相未配置）+ 云听音骨架（未核价 `PRICE_UNKNOWN`）只在能力卡 `declared` 里如实列为“未注册来源…不调用”，不注册适配器、零请求 |
-| 场景工作流（docs/cases） | ① 看视频→观影提要点→听音转写/分离→文字整理；② 配音/唱歌/歌曲（本地说话 `speak` 可用；`song` 本地 ACE-Step 权重已装但真机冒烟失败→unconfigured，`sing` 仍未配置；不用 speak 冒充）；③ 出图/出片（本地优先/云端需主人明确且受额度/H3 类不可取消只能等/MediaRef 入库）；④ 新软件先查技巧→桌宠授权→通用操作→回报→成功后保存技巧（不存密码/验证码/原文）；⑤ 文字整理（Qwen4 不可连接如实报因、不偷偷上云） |
+| 场景工作流（docs/cases） | ① 看视频→观影提要点→听音转写/分离→文字整理；② 配音/唱歌/歌曲（本地说话 `speak` 可用；`song` 走 ComfyUI ACE-Step，P80 已真出 20s 歌；旧 `local.audiocpp.song` 仍因 audio.cpp 加载崩溃保持未注册，不冒充；`sing` 仍未配置；不用 speak 冒充）；③ 出图/出片（本地优先/云端需主人明确且受额度/H3 类不可取消只能等/MediaRef 入库）；④ 新软件先查技巧→桌宠授权→通用操作→回报→成功后保存技巧（不存密码/验证码/原文）；⑤ 文字整理（Qwen4 不可连接如实报因、不偷偷上云） |
 | 测试/门禁 | `scripts/test-capability-cards.mjs`（能力卡纯函数/同源 list/主循环提示注入与预算/静态路由不写死供应商）、`scripts/test-s9-scenarios.mjs`（跨能力端到端与权限/额度/隔离回归） |
 | 已知缺口/未验 | 未重启真实 DSH：新提示/能力卡只在离线 fake ctx/临时根验证，真机生效留 S10；真实 provider 调用/桌宠 CUA/技巧 MCP 透传仍未真机验；旧角色已自定义的 prompt-modules 静态正文不自动迁移（动态能力卡与 list.card 不受影响） |
 
@@ -190,11 +205,11 @@
 | 项 | 内容 |
 | --- | --- |
 | 入口页面 | 技能 → 视频（`video`，`plugins/dsh-genzai-sim-agi/src-ui/16z-capability-video.js` 接线 + `plugins/dsh-genzai-sim-agi/src-ui/16z-capabilities.js` 通用渲染器）；页面元信息/状态卡在 `src/capabilities/catalog.js` |
-| 工具 | `video_cli`（旧入口兼容保留）；主循环可经统一入口 `home_capability` 调 `understand_video`（`local.video.pipeline`：summarize/ask/transcript/frames）；`home_command`（`target=paint` 的 `paint_video`）、`home_music`（部分） |
+| 工具 | `video_cli`（旧入口兼容保留）；主循环可经统一入口 `home_capability` 调 `understand_video`（`local.video.pipeline`：summarize/ask/transcript/frames）与 `video`（`local.tela.h3` / `local.comfyui.paint` 出片）；`home_command`（`target=paint` 的 `paint_video`，可带 `engine`）、`home_music`（部分） |
 | 配置真源 | `plugins/dsh-genzai-sim-agi/lib/video-config.js` 的 `DEFAULT_VIDEO` 加 `video.*`（`plugins/dsh-genzai-sim-agi/src-ui/05-schema.js`） |
 | 数据位置 | `data/video/`（shots/videos/asr/subs/qa/clips/library.json/usage.json） |
 | 代表门禁 | `plugins/dsh-genzai-sim-agi/scripts/test-video-route.mjs`、`scripts/test-video-pipeline.mjs`、`scripts/test-video-library.mjs`、`scripts/test-p54-video-ui.mjs`、`scripts/test-audio-video-adapter.mjs` |
-| 已知缺口 | P76-S4：`local.video.pipeline` 已接统一入口，summarize/ask 为**抽取式**（同名字幕分段优先，否则本地 Fun-ASR 转写；不调用生成式 LLM、不编造时间码/答案；ask 抽真实关键帧为 MediaRef）；真实长视频/旧 B站观看/旧栈边车真模型未逐项复验；满数据观感未逐像素对照；页面显示名/文案 S8 统一 |
+| 已知缺口 | P76-S4：`local.video.pipeline` 已接统一入口，summarize/ask 为**抽取式**（同名字幕分段优先，否则本地 Fun-ASR 转写；不调用生成式 LLM、不编造时间码/答案；ask 抽真实关键帧为 MediaRef）；真实长视频/旧 B站观看/旧栈边车真模型未逐项复验；满数据观感未逐像素对照；页面显示名/文案 S8 统一；**P80 出片**：`local.tela.h3` 走 `paint_video engine=tela`（640×384、带声音、1–8 秒、与 ComfyUI 共用 GPU 租约），经能力入口时参数用规范名 `durationSec/resolution/generateAudio`（native 名 `size/seconds/audio` 只在 Tela 适配器内部认）；直接 CLI 已真机出片，适配器路径/取消/auto 仍未真机验 |
 | P62 复用它做什么 | 不改；R12 可选本地视频（复用 GPU/时间预算） |
 
 ### 音乐
@@ -206,7 +221,7 @@
 | 配置真源 | `plugins/dsh-genzai-sim-agi/lib/music-config.js` 的 `DEFAULT_MUSIC` 加 `music.*`（`plugins/dsh-genzai-sim-agi/src-ui/05-schema.js`）；旧 `video.music.*` 只读回退 |
 | 数据位置 | `data/music/`（tags/notes/usage/tts）；旧 `data/video/music` |
 | 代表门禁 | `scripts/test-music-config.mjs`、`scripts/test-music-route.mjs`、`scripts/test-home-music-tool.mjs`、`scripts/test-p54-music-ui.mjs`、`scripts/test-audio-local-adapter.mjs`、`scripts/test-audio-cloud.mjs`、`scripts/test-audio-legacy-compat.mjs` |
-| 已知缺口 | P76-S4：本地 Fun-ASR-Nano 转写 / FireRedVAD / Mel-Band RoFormer 分离 / ffmpeg 抽音轨已真机冒烟；MOSS 分人转写与 HeartTranscriptor 音乐转写仅在真机验证通过后才启用（否则健康 `unconfigured`、回退旧栈）；云端 DashScope/火山一主一备未核价/未配置→不注册、不调用；`.silk` 当前无可解码器；旧 CLAP/深度听懂权重可选，未逐项复验。页面显示名仍「音乐」（S8 统一改文案） |
+| 已知缺口 | P76-S4：本地 Fun-ASR-Nano 转写 / FireRedVAD / Mel-Band RoFormer 分离 / ffmpeg 抽音轨已真机冒烟。**P80 S5：MOSS 分人已真跑**——合成双声线 16.11s → `speakers=[S01,S02]`、4 段带时间码，`VERIFICATION['moss-transcribe-diarize'].verified=true`（证据 `_work/P80/s5/logs/moss-smoke-*.json`，门禁 `scripts/test-p80-moss-flag.mjs` 钉住「verified 必须有真跑 pass 证据」）；隔离运行时耐久目录在本机数据盘的 `audio-models/pydeps/moss-transformers-5.6`（重启不带 env 也可）。**仍未验**：真人分人准确率（样本是合成）、长音频/噪声/重叠；HeartTranscriptor 音乐转写按既有 VERIFICATION 放行；云端 DashScope/火山一主一备未核价/未配置→不注册、不调用；`.silk` 当前无可解码器；旧 CLAP/深度听懂权重可选，未逐项复验。页面显示名仍「音乐」（S8 统一改文案） |
 | P62 复用它做什么 | 不改；R12 本地创作可选 |
 
 ### 文字

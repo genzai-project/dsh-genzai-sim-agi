@@ -565,6 +565,12 @@ export const SCAN_ALLOW = [
   { rule: 'email-address', file: 'scripts/test-public-tree.mjs', reason: '公开树规则自测夹具：假邮箱，证明规则会命中' },
   { rule: 'wxid-truncated', file: 'scripts/test-public-tree.mjs', reason: '公开树规则自测夹具：截断 wxid 占位，证明规则会命中' },
   { rule: 'chatroom-truncated', file: 'scripts/test-public-tree.mjs', reason: '公开树规则自测夹具：截断群 id 占位，证明规则会命中' },
+  // P80：以下测试只用假盘符/假文件验证参数解析与错误映射，不指向真实数据；逐文件放行，不放开目录。
+  { rule: 'local-abs-path', file: 'scripts/test-game-adapters.mjs', reason: '测试夹具：X:/E: 假 token、假截图路径，不指向真实文件' },
+  { rule: 'local-abs-path', file: 'scripts/test-mirli-voice.mjs', reason: '测试夹具：C:/AI/... 假参考音频路径，不指向真实文件' },
+  { rule: 'local-abs-path', file: 'scripts/test-mirli-launcher.mjs', reason: '测试夹具：假 Mirli 启动脚本路径，只用于 spawn 参数断言' },
+  { rule: 'local-abs-path', file: 'scripts/test-tela-adapter.mjs', reason: '测试夹具：C:/fake/tela.mp4 假产物路径，不指向真实文件' },
+  { rule: 'local-abs-path', file: 'scripts/test-p80-paint-ui.mjs', reason: '测试夹具：假画画输入/输出目录，不指向真实数据' },
   {
     rule: 'email-address',
     file: 'LICENSE',

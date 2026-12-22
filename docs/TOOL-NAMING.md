@@ -1,8 +1,8 @@
 # 工具命名与工具面（TOOL-NAMING）
 
-> 状态：**已生效（2026-11-29 完全重启后实测）**：新会话工具名 `mcp__genzai__*` / `mcp__paint__*`，无旧名。
+> 状态：**已生效（2026-11-29 完全重启后实测）**：新会话工具名 `mcp__genzai__*` / `mcp__paint__*`，无旧名；**P80 起第三种前缀 `mcp__game__*`**（游戏子系统，独立服务）。
 > 真源：`src/tool-scope.js`（名单、隐藏、白名单）；本页只解释规矩，不复制名单。
-> **当前工具代际 16**（P76-S2 新增主循环唯一统一能力入口 `home_capability`，仅 `main`，受 `socialV2.tools.capability` 开关：关=注册期不注册+守卫拒绝、旧工具照常；上一代 15 为 P74-R11 `home_subsystem` 动作/schema 变化（set-rhythm 取代 set-heartbeat；旧定时心跳退场）；上一代 12 为 P74-R7 sleep 新语义 + alarm-*，去 wake；P73-S5 新增主循环/微信面可用的 `home_wechat_note` 时 11；P71-S8 新增 DSH 原生 `cua_run_code` 时 10（主循环，仅电脑权限租约有效时可见/可调）；P67-S3 新增 `home_eye` 时 9；P66-R21 新增 `home_pet` 时定 8，之前 P56-R6b 定 7。
+> **当前工具代际 17**（P80-S6 新增主循环可用的 `home_game` + 游戏子系统的 `mcp__game__*` 10 个工具；P76-S2 新增主循环唯一统一能力入口 `home_capability`，仅 `main`，受 `socialV2.tools.capability` 开关：关=注册期不注册+守卫拒绝、旧工具照常；上一代 16 为 P76-S2 `home_capability`；15 为 P74-R11 `home_subsystem` 动作/schema 变化（set-rhythm 取代 set-heartbeat；旧定时心跳退场）；12 为 P74-R7 sleep 新语义 + alarm-*，去 wake；P73-S5 新增主循环/微信面可用的 `home_wechat_note` 时 11；P71-S8 新增 DSH 原生 `cua_run_code` 时 10（主循环，仅电脑权限租约有效时可见/可调）；P67-S3 新增 `home_eye` 时 9；P66-R21 新增 `home_pet` 时定 8，之前 P56-R6b 定 7。
 > P57/P58/P59 都没加新工具——P58 只在 `home_memory_deep` 里加了 `search-archive`/
 > `recall-archive` 两个**动作**，P59 只给 `bili_cli` 加可选 `token`、给 `home_console_say` 加可选 `room`，
 > 按 §3-7 的规矩「加参数/加动作不加代际」；`home_pet`/`home_eye` 是新工具名，所以每次 +1）。
@@ -19,20 +19,23 @@ mcp__<服务名>__<工具名>        例：mcp__genzai__qq_send_message
 - DSH **没有显示别名**：想让工具名好看，只能改服务名或工具名本身。
 - preset 在会话创建时装配 ⇒ 改服务名/工具名都要 **完全重启 DSH** 才生效。
 
-## 2. 只有两个服务
+## 2. 三个服务（三种前缀）
 
-| 服务名 | 入口文件 | 谁挂它 | 工具域 |
-| --- | --- | --- | --- |
-| `genzai` | `src/mcp-snowluma-safe.js` | 全部 GENZAI preset | `qq_*`、`home_*`（含 P55 `home_qq_note`、P56 `home_mobile_send`）、`bili_cli`、`video_cli`、`web_search`、`web_fetch`、`qq_gateway_status`；P59：`bili_cli` 增可选 `token`（写命令必须）、`home_console_say` 增可选 `room`、`qq_gateway_status` 返回通道列表 |
-| `paint` | `src/mcp-paint-server.js` | 只有 `genzai-paint` | `paint_status`、`paint_image`、`paint_video`、`paint_music` |
+| 服务名 | 前缀 | 入口文件 | 谁挂它 | 工具域 |
+| --- | --- | --- | --- | --- |
+| `genzai` | `mcp__genzai__*` | `src/mcp-snowluma-safe.js` | 全部 GENZAI preset | `qq_*`、`home_*`（含 P55 `home_qq_note`、P56 `home_mobile_send`、P80 `home_game`）、`bili_cli`、`video_cli`、`web_search`、`web_fetch`、`qq_gateway_status`；P59：`bili_cli` 增可选 `token`（写命令必须）、`home_console_say` 增可选 `room`、`qq_gateway_status` 返回通道列表 |
+| `paint` | `mcp__paint__*` | `src/mcp-paint-server.js` | 只有 `genzai-paint` | `paint_status`、`paint_image`、`paint_video`、`paint_music` |
+| `game` | `mcp__game__*` | `src/mcp-game-server.js` | 只有 `genzai-game-mc` / `genzai-game-mindustry` | `game_status`、`game_brief`、`game_state`、`game_events`、`game_say`、`game_look`、`game_action`、`game_mode`、`game_recap`、`game_call`（10 个） |
 
-- 服务名与 preset 里的 `serverName` 必须一致；行 id 用 `mcp-genzai` / `mcp-paint`。
+- 服务名与 preset 里的 `serverName` 必须一致；行 id 用 `mcp-genzai` / `mcp-paint` / `mcp-game`。
+- **为什么游戏不塞进 `genzai`**：① 游戏会话是**另一个进程边界**——`src/mcp-game-server.js` 由 preset 用 `GENZAI_GAME=mc|mindustry` 拉起，一个进程只服务一局，和「主服务常驻、谁是主循环谁挂」不是一回事；② 工具面要**按游戏隔离**（MC 的工具不该出现在 Mindustry 会话里），分服务直接靠注册期过滤，不用在同一进程里再分叉；③ 鉴权/审计跟着游戏适配器走（Numen/Mindustry token 只在 game server 内），主服务不该看到；④ 与 `paint` 同构：独立服务、独立 profile、独立 preset，坏一处不牵连主循环。
+- **游戏工具的动作/分段（不是新工具名，加动作不改代际）**：`game_action.type` 只认 `follow / stop / come / move / gather / build / defend / mark / ping / transfer / repair`（各游戏再收窄，Mindustry 的「维修」就是 `repair`）；`game_state.section` 只认 `self / players / resources / events / entities / blocks / chat`；`game_mode` 只认 `teammate / advisor / spectator`。细节见 [`TOOL-SURFACE.md`](TOOL-SURFACE.md) §3。
 - 入口文件名保留历史名（`mcp-snowluma-safe.js` 等）是**开发者视角的历史**，不是对外标识；不再据此判断服务边界。
 - `snowluma.*` 配置键、`src/snowluma-conn.js`、页面 `16b-snowluma.js` 说的都是 QQ 网关软件 SnowLuma 本身，**保留**，不要一起改。
 
 ## 3. 命名规矩（写新工具前先看）
 
-1. **域前缀**：QQ 相关用 `qq_`，角色之家（角色卡/内心/记忆/技巧/命令/信箱/额度/提示词/本地文字）用 `home_`，B站 用 `bili_*`，联网用 `web_*`，画画用 `paint_*`。
+1. **域前缀**：QQ 相关用 `qq_`，角色之家（角色卡/内心/记忆/技巧/命令/信箱/额度/提示词/本地文字）用 `home_`，B站 用 `bili_*`，联网用 `web_*`，画画用 `paint_*`，游戏用 `game_*`（**只存在于 `game` 服务**，不挂 `mcp__genzai__`）。
 2. **动词 + 对象**：`qq_send_message`、`home_inner_state`、`web_fetch`；不要用 `bili_cli` 这种“域 + 形态”的新名字（历史遗留，保留不改）。
 3. **名字里不出现产品名**：不写 `snowluma`、`ollama`、`comfyui` 这类实现名；实现名放描述和配置键里。
 4. **一个服务一套工具面**：工具必须按 `GENZAI_TOOL_SCOPE` 在**注册期**过滤，用不到的 profile 连 schema 都不注册（不是执行期才拒绝）。
@@ -85,7 +88,7 @@ mcp__<服务名>__<工具名>        例：mcp__genzai__qq_send_message
 
 ## 4. 新增一个工具（三步）
 
-1. 在 `src/tool-scope.js` 把它加进对应名单（`QQ_TOOL_NAMES` / `HOME_TOOL_NAMES` / `WEB_TOOL_NAMES` / `BILI_TOOL_NAMES`），需要时标开关 `TOOL_CONFIG_FLAGS`。
+1. 在 `src/tool-scope.js` 把它加进对应名单（`QQ_TOOL_NAMES` / `HOME_TOOL_NAMES` / `WEB_TOOL_NAMES` / `BILI_TOOL_NAMES` / `GAME_TOOL_NAMES`），需要时标开关 `TOOL_CONFIG_FLAGS`；**换服务/换前缀还要动 `PROFILES` 与 `gameAllowedToolFor` 这类 profile 白名单**（游戏面见 [`TOOL-SURFACE.md`](TOOL-SURFACE.md)）。
 2. 在服务入口用 `registerTool`（或 `server.tool`）注册；名字不带 `mcp__` 前缀，描述 6–180 字、参数说明 ≤120 字（P34 的 schema 预算）。
 3. 跑门禁：`test-genzai-tool-surface`（名单 ↔ 注册对账）、`test-mcp-tool-naming`（前缀/长度/preset/每 profile 可见数）、`test-mcp-servers-stdio`（真拉起）。缺一步都会红。
 
@@ -124,7 +127,7 @@ node scripts/check-old-tool-names.mjs       # 只读体检：data/ 与会话缓�
 
 ## P74-S7（R22/R24）工具代际与能力目录
 
-- **当前工具代际 16**（P76-S2 新增 `home_capability`：仅 `main` 的 `list|run|status|cancel` 统一能力入口，经宿主回环调用能力内核；关闭 `socialV2.tools.capability` 可回退旧工具面）：`src/tool-scope.js` 静态名单/profile 白名单 + `src/role-runtime/tool-visibility.js` 能力层（QQ/微信移除弹窗提问/待办/第三方压缩；QQ 修正 home_language_mode；QQ 语音/表情/交付、微信语音/朋友圈按配置开关下发）；守卫、MCP 注册期与预设指纹共用；能力/预设变化旧会话按既有机制退役。
+- **当前工具代际 17**（P76-S2 新增 `home_capability`：仅 `main` 的 `list|run|status|cancel` 统一能力入口，经宿主回环调用能力内核；关闭 `socialV2.tools.capability` 可回退旧工具面。P80-S6 把代际推到 17：主循环新增 `home_game`、游戏面新增 `mcp__game__*`）：`src/tool-scope.js` 静态名单/profile 白名单 + `src/role-runtime/tool-visibility.js` 能力层（QQ/微信移除弹窗提问/待办/第三方压缩；QQ 修正 home_language_mode；QQ 语音/表情/交付、微信语音/朋友圈按配置开关下发）；守卫、MCP 注册期与预设指纹共用；能力/预设变化旧会话按既有机制退役。
 - QQ 旧收尾/设唤醒工具仅兼容保留 schema/guard（默认提示词不再要求）；`home_subsystem` 新增 `checkpoint` 轻量台账动作（不新增工具名）。第三方压缩 `compress/decompress/search_context/acp_status/acp_cache` 对所有 profile 不放行。
 
 ## P76-S7（R21–R22）电脑通用流程 / 付费动作 / 技巧沉淀（不新增工具名、不改代际，仍 16）

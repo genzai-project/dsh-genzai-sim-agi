@@ -25,8 +25,11 @@ export const REPO_ROOT = path.resolve(__dirname, '..');
 
 export { JsExpr, PRESET_YAML_SCHEMA as YAML_SCHEMA } from '../src/preset-yaml.js';
 
-/** 由桥接/宿主托管的 preset（顺序即 patch 层顺序）。 */
-export const PRESETS = ['qq-chat-v2', 'genzai-wechat', 'genzai-main', 'genzai-bili', 'genzai-work', 'genzai-work-safe', 'genzai-work-danger', 'genzai-paint'];
+/** 由桥接/宿主托管的 preset（顺序即 patch 层顺序）。P80-S6 追加两个游戏面 preset。 */
+export const PRESETS = [
+  'qq-chat-v2', 'genzai-wechat', 'genzai-main', 'genzai-bili', 'genzai-work', 'genzai-work-safe', 'genzai-work-danger', 'genzai-paint',
+  'genzai-game-mc', 'genzai-game-mindustry',
+];
 
 /** preset 行 id：与 config.id（桥接解析的 preset 名）区分开，方便在 profile patch 里按行定位。 */
 export function presetRowId(name) {

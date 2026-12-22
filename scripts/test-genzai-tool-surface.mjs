@@ -26,7 +26,7 @@ const PLUGIN = path.join(ROOT, 'plugins', 'dsh-genzai-sim-agi')
 const {
   QQ_TOOL_NAMES, WX_TOOL_NAMES, BILI_TOOL_NAMES, VIDEO_TOOL_NAMES, HOME_TOOL_NAMES, OFFICE_TOOL_NAMES, DOCUMENT_TOOL_NAMES,
   GATEWAY_TOOL_NAMES, WEB_TOOL_NAMES, LOCAL_TOOL_NAMES, CUA_TOOL_NAMES, QQ_EXTRA_HIDDEN,
-  HIDE_BY_PROFILE, hiddenToolsFor, allowedToolFor, PROFILES,
+  GAME_TOOL_NAMES, GAME_ALLOWED_HOME_TOOL_NAMES, HIDE_BY_PROFILE, hiddenToolsFor, allowedToolFor, gameAllowedToolFor, PROFILES,
 } = await import(pathToFileURL(path.join(PLUGIN, 'tool-surface.mjs')).href)
 const { apply: applyMain } = await import(pathToFileURL(path.join(PLUGIN, 'genzai-tool-restrict.mjs')).href)
 const { apply: applyQQ, RESTRICTED_TOOL_NAMES, allowedToolFor: qqAllowedToolFor } = await import(pathToFileURL(path.join(PLUGIN, 'qq-tool-restrict.mjs')).href)
@@ -152,6 +152,31 @@ for (const profile of PROFILES) {
   ok(!QQ_EXTRA_HIDDEN.includes('mcp__genzai__home_memory_access'), 'P74-R4：QQ 额外隐藏名单不再含 home_memory_access')
 }
 
+// 3b) P80-S6 游戏面：game_* 只给 game profile；home_game 只给主循环。
+{
+  const game = makeCtx()
+  silence(() => applyMain(game, { profile: 'game' }))
+  ok(GAME_TOOL_NAMES.every((name) => gameAllowedToolFor(name)), 'game profile 放行 10 个 game_* 工具')
+  ok(GAME_TOOL_NAMES.every((name) => game._guard({ name }) === undefined), 'game: guard 放行 game_*')
+  ok(GAME_ALLOWED_HOME_TOOL_NAMES.every((name) => game._guard({ name }) === undefined), 'game: guard 放行受限 home_*')
+  ok(typeof game._guard({ name: 'mcp__genzai__home_game' }) === 'string', 'game: 拒绝 home_game（主循环控制面）')
+  ok(typeof game._guard({ name: 'mcp__genzai__qq_read' }) === 'string', 'game: 拒绝 qq_read')
+  ok(typeof game._guard({ name: 'mcp__genzai__bili_cli' }) === 'string', 'game: 拒绝 bili_cli')
+  ok(typeof game._guard({ name: 'mcp__paint__paint_image' }) === 'string', 'game: 拒绝 paint_*')
+  ok(typeof game._guard({ name: 'read' }) === 'string', 'game: 拒绝本地文件工具')
+  ok(typeof game._guard({ name: 'pwsh' }) === 'string', 'game: 拒绝 pwsh')
+  ok(!hiddenToolsFor('game').some((name) => gameAllowedToolFor(name)), 'game: 隐藏名单不含本 profile 允许的工具')
+
+  const others = PROFILES.filter((profile) => profile !== 'game')
+  ok(others.every((profile) => !GAME_TOOL_NAMES.some((name) => allowedToolFor(profile, name))), '其它 profile 一律看不到 game_*')
+  ok(others.every((profile) => !hiddenToolsFor(profile).includes('mcp__genzai__home_game') || !allowedToolFor(profile, 'mcp__genzai__home_game')), '其它 profile 的 home_game 隐藏与放行不矛盾')
+
+  const main = makeCtx()
+  silence(() => applyMain(main, { profile: 'main' }))
+  ok(main._guard({ name: 'mcp__genzai__home_game' }) === undefined, '主循环放行 home_game')
+  ok(GAME_TOOL_NAMES.every((name) => typeof main._guard({ name }) === 'string'), '主循环拒绝 game_*（走 home_game 控制面）')
+}
+
 // 4) 与 MCP 源文件对账：新增 qq_/home_ 工具不能漏网；名单里不能有假名。
 {
   const source = fs.readFileSync(path.join(ROOT, 'src', 'mcp-snowluma-safe.js'), 'utf8')
@@ -173,6 +198,8 @@ for (const profile of PROFILES) {
     ...GATEWAY_TOOL_NAMES, ...WEB_TOOL_NAMES, ...LOCAL_TOOL_NAMES,
     // P71-S8：DSH 0.3.0 原生 CUA 工具（仅主循环租约有效时可见；其它 profile 永远隐藏）。
     ...CUA_TOOL_NAMES,
+    // P80-S6：游戏面工具（mcp__game__*，只给 game profile）。
+    ...GAME_TOOL_NAMES,
     ...RESTRICTED_TOOL_NAMES,
   ])
   const fabricated = [...new Set(Object.values(HIDE_BY_PROFILE).flat())].filter((name) => !known.has(name))
@@ -261,6 +288,15 @@ for (const profile of PROFILES) {
     work: { allow: ['read', 'pwsh', 'office_open', 'mcp__genzai__home_command', 'mcp__genzai__home_work_fs'], deny: ['mcp__genzai__qq_read', 'mcp__genzai__video_cli', 'mcp__genzai__home_memory_access', 'mcp__genzai__home_console_say', 'mcp__genzai__home_qq_note', 'mcp__genzai__web_search', 'mcp__genzai__wx_reply', 'mcp__genzai__home_wechat_note'] },
     'work-safe': { allow: ['mcp__genzai__home_work_fs'], deny: ['read', 'pwsh', 'office_open', 'mcp__genzai__video_cli', 'mcp__genzai__home_console_say', 'mcp__genzai__home_qq_note', 'mcp__genzai__web_search', 'mcp__genzai__wx_reply', 'mcp__genzai__home_wechat_note'] },
     'work-danger': { allow: ['read', 'pwsh', 'office_open'], deny: ['mcp__genzai__qq_read', 'mcp__genzai__video_cli', 'mcp__genzai__home_console_say', 'mcp__genzai__home_qq_note', 'mcp__genzai__web_search', 'mcp__genzai__wx_reply', 'mcp__genzai__home_wechat_note'] },
+    // P80-S6：游戏面（mcp__game__* + 受限 home_*；无本地/QQ/B站/画画/CUA/联网，没有 home_game）。
+    game: {
+      allow: ['mcp__game__game_status', 'mcp__game__game_brief', 'mcp__game__game_action',
+        'mcp__genzai__home_inner_state', 'mcp__genzai__home_memory_deep', 'mcp__genzai__home_skill',
+        'mcp__genzai__home_command', 'mcp__genzai__home_mailbox', 'mcp__genzai__home_prompt'],
+      deny: ['mcp__genzai__home_game', 'mcp__genzai__qq_read', 'mcp__genzai__bili_cli', 'mcp__genzai__video_cli',
+        'mcp__genzai__home_console_say', 'mcp__genzai__web_search', 'mcp__genzai__wx_reply',
+        'office_open', 'read', 'pwsh', 'working_directory', 'cua_run_code', 'mcp__paint__paint_image'],
+    },
     dev: { allow: ['read', 'pwsh', 'office_open', 'working_directory', 'subagent', 'mcp__genzai__web_search'], deny: ['mcp__genzai__qq_read', 'mcp__genzai__bili_cli', 'mcp__genzai__video_cli', 'mcp__genzai__home_inner_state', 'mcp__genzai__home_console_say', 'mcp__genzai__home_qq_note', 'schedule_create', 'workflow', 'plugin_manager', 'mcp__genzai__wx_reply', 'mcp__genzai__home_wechat_note'] },
   }
   for (const profile of PROFILES) {

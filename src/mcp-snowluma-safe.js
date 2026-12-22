@@ -1836,7 +1836,7 @@ server.tool(
 
 server.tool(
   'home_subsystem',
-  '子系统（六面）：status/wait/checkpoint 轻量台账/sleep+alarm-* 睡眠闹铃/set-rhythm 节奏/start/stop/handoff 等；sleep 保留会话，只靠闹铃或主人醒。',
+  '子系统（七面，含游戏）：status/wait/checkpoint 轻量台账/sleep+alarm-* 睡眠闹铃/set-rhythm 节奏/start/stop/handoff 等；sleep 保留会话，只靠闹铃或主人醒。',
   {
     key: z.string().describe('会话 key'),
     token: z.string().describe('会话令牌'),
@@ -3042,6 +3042,114 @@ if (cfg.socialV2?.tools?.getForwardMsg !== false) {
   } else {
     // 旧 VM 夹具只桩了 server.tool（老式 raw shape 注册）；没有 registerTool 时跳过这个新工具，旧工具面照常。
     disabledTools.push('home_capability(registerTool-unavailable)');
+  }
+}
+
+// P80-S6：游戏面控制入口（**只给主循环**）。MCP 侧同样是薄客户端：经宿主回环接口
+// （`<数据根>/game/host.json` 的 baseUrl + `x-game-token`）调用 lib/routes/game.js 的主人控制面。
+// 宿主还没装配（没有 host.json / 没挂 game-api）时如实回 GAME_NOT_WIRED：不假成功、不自己起游戏。
+// 角色/渠道身份的请求由路由侧按 GAME_OWNER_ONLY 拒绝（起停/切换/改设置只认主人控制台）。
+{
+  const gameDecision = typeof mcpRegistrationDecision === 'function'
+    ? mcpRegistrationDecision({ scope: TOOL_SCOPE, rawName: 'home_game', config: cfg, toolProfile: TOOL_PROFILE })
+    : { registered: true, reasons: [] };
+  if (!gameDecision.registered) disabledTools.push(`home_game(${gameDecision.reasons[0]?.code || 'filtered'})`);
+  else if (typeof server.registerTool === 'function') {
+    const gameHostPath = () => {
+      const explicit = String(process.env.GENZAI_GAME_HOST || '').trim();
+      if (explicit) return explicit;
+      const roots = [];
+      const dataEnv = String(process.env.GENZAI_DATA || '').trim();
+      if (dataEnv) roots.push(dataEnv);
+      try { roots.push(String(dataPaths().home || '')); } catch {}
+      roots.push(path.join(ROOT, 'data'), path.join(ROOT, 'state'));
+      for (const root of roots) {
+        if (!root) continue;
+        const file = path.join(root, 'game', 'host.json');
+        if (fs.existsSync(file)) return file;
+      }
+      return path.join(roots[0] || path.join(ROOT, 'data'), 'game', 'host.json');
+    };
+    const readGameHost = () => {
+      const file = gameHostPath();
+      let raw;
+      try { raw = fs.readFileSync(file, 'utf8'); } catch {
+        throw Object.assign(new Error('游戏控制面还没接到宿主'), {
+          code: 'GAME_NOT_WIRED',
+          hint: '宿主没生成 data/game/host.json：lead 在 lib/index.js 里装配 createGameRuntime + 挂 game-api 后可用（见 _work/P80/s6/WIRING.md）',
+        });
+      }
+      let data;
+      try { data = JSON.parse(raw); } catch {
+        throw Object.assign(new Error('游戏控制面的 host.json 不是合法 JSON'), { code: 'GAME_HOST_INVALID', hint: '重启 DSH 重新生成' });
+      }
+      const baseUrl = String(data?.baseUrl ?? '').replace(/\/+$/, '');
+      const token = String(data?.token ?? '');
+      let url;
+      try { url = new URL(baseUrl); } catch { url = null; }
+      if (!url || url.protocol !== 'http:' || !['127.0.0.1', 'localhost', '::1'].includes(url.hostname) || !token) {
+        throw Object.assign(new Error('游戏控制面地址/令牌无效'), { code: 'GAME_HOST_INVALID', hint: '只接受本机回环 + 令牌；重启 DSH 重新生成' });
+      }
+      return { baseUrl, token, api: String(data?.api || '/dsh-genzai-sim-agi/game-api').replace(/\/+$/, '') };
+    };
+    const requestGame = async (args = {}) => {
+      const host = readGameHost();
+      const action = String(args?.action ?? '').trim().toLowerCase();
+      const headers = { 'x-game-token': host.token };
+      let res;
+      if (action === 'status') {
+        res = await fetch(`${host.baseUrl}${host.api}`, { headers, signal: AbortSignal.timeout(15000) });
+      } else {
+        const body = { action };
+        if (args?.game) body.game = String(args.game);
+        if (args?.mode) body.mode = String(args.mode);
+        if (args?.settings && typeof args.settings === 'object') body.settings = args.settings;
+        if (args?.save !== undefined) body.save = args.save === true;
+        if (args?.note) body.note = String(args.note).slice(0, 300);
+        if (args?.ports && typeof args.ports === 'object') body.ports = args.ports;
+        res = await fetch(`${host.baseUrl}${host.api}`, {
+          method: 'POST',
+          headers: { ...headers, 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(30000),
+        });
+      }
+      let data = null;
+      try { data = await res.json(); } catch { data = null; }
+      if (!data || typeof data !== 'object') {
+        throw Object.assign(new Error(`游戏控制面返回的不是 JSON（HTTP ${res.status}）`), { code: 'GAME_BAD_RESPONSE' });
+      }
+      return data;
+    };
+    const shape = {
+      action: z.enum(['status', 'detect', 'start', 'stop', 'switch', 'settings', 'recap'])
+        .describe('动作（必填，见 enum）'),
+      game: z.enum(['mc', 'mindustry']).optional().describe('目标游戏（默认活跃）'),
+      mode: z.enum(['teammate', 'advisor', 'spectator']).optional().describe('档位（默认队友）'),
+      settings: z.looseObject({}).optional().describe('settings 用：enabled/autoStartOnDetect/allowedGames/activePriority/maxSessionMinutes/idleStopMinutes/recapOnClose'),
+      save: z.boolean().optional().describe('recap 用：落盘'),
+      note: z.string().optional().describe('recap 用：补充一句'),
+      ports: z.looseObject({}).optional().describe('detect 用：覆盖端口'),
+    };
+    const inputSchema = typeof z.looseObject === 'function' ? z.looseObject(shape) : z.object(shape).passthrough();
+    server.registerTool('home_game', {
+      description: '游戏面控制（仅 main）：status/detect/start/stop/switch/settings/recap。默认关；不代打、不操控玩家本体；新游戏先建测试存档；同一时间只活跃一局。',
+      inputSchema,
+    }, async (args) => {
+      try {
+        const data = await requestGame(args && typeof args === 'object' ? args : {});
+        return { content: [{ type: 'text', text: JSON.stringify(data) }], isError: data?.ok === false };
+      } catch (error) {
+        const code = String(error?.code || 'GAME_FAILED');
+        const hint = String(error?.hint || '');
+        return {
+          content: [{ type: 'text', text: JSON.stringify({ ok: false, code, error: String(error?.message ?? error).slice(0, 400), ...(hint ? { hint } : {}) }) }],
+          isError: true,
+        };
+      }
+    });
+  } else {
+    disabledTools.push('home_game(registerTool-unavailable)');
   }
 }
 

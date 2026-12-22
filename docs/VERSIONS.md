@@ -3,7 +3,7 @@
 > 单一真相：**根 `package.json` 的 `version`**。插件 `plugins/dsh-genzai-sim-agi/package.json` 必须与它相同；
 > 代码里不许硬编码版本（`index.js` 从 package.json 读）。
 > 门禁：`node scripts/version.mjs check` + `node scripts/test-version.mjs`。
-> 最后更新：2026-12-21（P79-S8：2.0.1 已发布为 GitHub **正式版（Latest）**，2.0.0 留作历史；条目见 §3.23；当前版本号只看 `PROJECT-STATE.md`）
+> 最后更新：2026-12-22（P80：2.1.0 本地发布；仓库未配远端，未 push、未建 GitHub Release；条目见 §3.24；当前版本号只看 `PROJECT-STATE.md`）
 
 ## 1. 怎么加
 
@@ -213,10 +213,10 @@ node scripts/version.mjs check
 - **状态**：**主人 2026-12-16 最终验收明确说「通过」，已收口**；版本 1.28.0；本地 annotated tag `v1.28.0` 已打（仅本地）；**未 push、未发布、未出安装包**。首轮完整重启后反馈 5 项、随后 110% 闪烁与改大小后拖动精度问题均已返工复验，记录见 `_work/P71/ACCEPT.md`、`docs/cases/2026-12-16-p71-acceptance-fixes.md`。
 - **未逐项书面确认的残项（主人整体通过，不代勾）**：真实手机/Android WebView/透明 WebM/触摸/弱网/Tailscale 大文件/IndexedDB；CUA 真实多步任务与审计逐项；Win10、真实 4K/DPR3、双屏/拔屏、中文 IME、真实桌面长时 soak；flash G3 主人点头；S6/S7 主循环自愿 `home_inner_state` 逐项观察。
 
-## 3.18 1.29.0（P73 微信第六子系统，2026-12-18；主人真机验收明确「通过，收尾」，已收口；未发布；本地 annotated tag `v1.29.0` 已打（仅本地，指向最终 HEAD；不 push/不发布/不出包）；收口提交见 `ROUNDS.md` R32）
+## 3.18 1.29.0（P73 当时第六个子系统微信，2026-12-18；主人真机验收明确「通过，收尾」，已收口；未发布；本地 annotated tag `v1.29.0` 已打（仅本地，指向最终 HEAD；不 push/不发布/不出包）；收口提交见 `ROUNDS.md` R32）
 
 - **版本**：1.28.0 → 1.29.0（根/插件 package、README、README.en；CHANGELOG 1.29.0 正式化；`v1.28.0` 与更早 tag 不动）。
-- **新能力**：第六个子系统「微信」（默认关）——她自己的微信小号、独立 Python 3.12 小助手（`wechat-helper/`，固定 Apache-2.0 `wechatauto-replica`）、桥接 `src/bridge/wechat/*`、18 个 `wx_*` + `home_wechat_note`、三名单/群触发/分条引用限频/受控媒体与表情/默认关的语音与朋友圈自动动作/微信页与角色卡微信小号输入/用量页微信卡/提示词面 registry 40（118 段、微信专属 18 段、布局 26、场景 30 含微信 5、独立读者 wechat-group/private）。
+- **新能力**：当时第六个子系统「微信」（默认关）——她自己的微信小号、独立 Python 3.12 小助手（`wechat-helper/`，固定 Apache-2.0 `wechatauto-replica`）、桥接 `src/bridge/wechat/*`、18 个 `wx_*` + `home_wechat_note`、三名单/群触发/分条引用限频/受控媒体与表情/默认关的语音与朋友圈自动动作/微信页与角色卡微信小号输入/用量页微信卡/提示词面 registry 40（118 段、微信专属 18 段、布局 26、场景 30 含微信 5、独立读者 wechat-group/private）。
 - **2026-12-18 真机验收（脱敏）**：真实微信 4.2.0.53 小号「理安」↔角色「小鲸鱼」、专用 venv、真实桥接/小助手/DSH Desktop 多次重启；私聊文字多轮与 1/2/3/4 气泡、群聊白名单/点名兜底/安静/隔离、看图与发图、表情检索/收藏、重启恢复、小助手 kill 自愈与手动重启、限频触发与恢复、真实 GUI 微信页渲染通过。真机暴露并修复：发送回读确认（避开 vendor `sender_id==2` 误判）、桥接 loadConfig 带 wechat 块、引用提示不静默丢参、健康探测误杀、重启后补 follow/超时不重投已成功气泡、有界安全重试、发送超时（桥接 240s/MCP 725s）、入站图片 404 根因与缓存优先/UI 原件回退/媒体超时（120s/150s）等。
 - **未验保留/已知限制/未决（不因通过而删除）**：三名单其余边界（管理员私聊豁免/黑名单最优先/非白名单陌生人私聊）、语音默认关的真机发语音、朋友圈真实读取与写入、微信退出重登、真实 GUI 按钮点击/保存、表情发送（真实 `FEATURE_DISABLED`）、图片 UI 回退真机路径（真机缓存命中）、真实 ASR/TTS key 等未验；真实适配层仍只有 UIA 发送并碰前台（主人已选 ①接受第一版），带引用/表情/语音发送/已读/朋友圈写入 `FEATURE_DISABLED`；真实入站 `mentionedMe=false`（名字兜底）；`.silk` 不能直接 ASR；自动朋友圈无生产 decider；**未决**：约 18:06–18:07 DSH `agent/inbox/spliced` 跨会话错投进 lead 开发会话（微信审计/outbox 未发出；后续多轮未复发；根因未完全定位）。详见 `docs/WECHAT.md` §13、`_work/P73/ACCEPT.md` §13、`_work/P73/s8/REPORT.md`。
 - **门禁/清单**：收口前全量 `test-audit` 756/756（门禁/断言数见 `PROJECT-STATE.md`）；`release/install-manifest.json` 与仅本地 annotated tag `v1.29.0` 已按最终 HEAD 落盘（`--verify-ref HEAD` 0 问题、全量 `test-audit` 756/756；不 push、不发布、不出安装包）。
@@ -231,7 +231,7 @@ node scripts/version.mjs check
   - 统一聊天：`src/conversation/*` 被 QQ/微信/手机群共用；连续 5 分钟静默零模型 `cancelTurn` 收尾且不补“拜拜”；补发提醒 ≤2 次、可撤销；等待零 token；`src/pacing.js` 按上一条字数动态节奏；手机自家 PWA 显示「对方正在输入…」；QQ 不做。
   - 群聊策略：逐角色逐群 `called|online`、主人称呼/暗号（角色只读）、online 批处理/冷却/每日额度、定时主动开话题默认关且只产生候选不自动发；手机群复用策略但属内围记忆。
   - 记忆围栏：inner/outer/vacuum 三层 + 13 行 + 13 读者 × 5 类访问矩阵；主循环/主人本人管理员私聊按需直查非真空；普通私聊/群只能申请→主人电脑/手机批准→一次性只读（24h/单次/绑定 requesterKey）；群永远拿不到私聊/内心/控制台；真空三类任何读者 never；手机房间是内围特例；读侧真空过滤不改旧正文。
-  - 提示词/上下文/工具：按角色×面×本地日四层（`daily-manual/session-opening/turn/on-demand`）+ `prompt-injection.json` 账本；安全硬边界/各面边界/工作审批永不省；当前角色旧 6 段迁移、3 段个人补充保留；常驻面单会话默认 + DSH 原生 `compaction-basic` 提前压缩 + 工具输出裁剪 + `work-ledger.json` 轻量台账；工作仍一任务一会话；工具按 profile×能力开关动态可见（QQ/微信移除 `ask_user_question`/`todo_write`/第三方压缩；语音/表情/交付/朋友圈按开关；CUA 仅 main+主人租约），工具代际 16（P76-S2 新增仅 main 的 `home_capability`）。
+  - 提示词/上下文/工具：按角色×面×本地日四层（`daily-manual/session-opening/turn/on-demand`）+ `prompt-injection.json` 账本；安全硬边界/各面边界/工作审批永不省；当前角色旧 6 段迁移、3 段个人补充保留；常驻面单会话默认 + DSH 原生 `compaction-basic` 提前压缩 + 工具输出裁剪 + `work-ledger.json` 轻量台账；工作仍一任务一会话；工具按 profile×能力开关动态可见（QQ/微信移除 `ask_user_question`/`todo_write`/第三方压缩；语音/表情/交付/朋友圈按开关；CUA 仅 main+主人租约），当时工具代际 16（P76-S2 新增仅 main 的 `home_capability`）。
   - 前端：桌宠/安全与隐私/QQ/微信四页首屏重做（状态条/常用操作/2–3 列对称/低频折叠 v2 键）+ 开关页生命状态/倒计时/立刻唤醒/闹铃管理 + 记忆页审批卡；手机端生命条、逐群策略、记忆审批、正在输入必要入口；36 张夹具截图（`_work/P74/s8/shots/`）。
   - 微信草稿占位（S9）：`wechat.send.typingDraft.enabled` 默认 false、仅首条纯文字无引用、holdMs 复用首条延迟不叠加、失败零回车不回落、UNKNOWN 不重投/不二次回车；R30 真机 4 次 `placed→submitted ok`，但主号窗口**未显示「对方正在输入…」**，主人判断为微信侧限制、保留设计、不声称显示、默认关；接管变体只离线。
 - **R30 后两项修复**：S3 `de433458` 主循环旧卡住自动 safe steer 与 2 小时软提醒退场 + wait 进入/返回/清理与真实活动刷新 `kernel.lastProgressAt`；S5 `eff6a601` 微信看门狗改为引擎保护 + 真实活动空闲兜底且不 retire 健康会话，QQ 判忙租约按 `v2TurnActivityAt` 续期；手动“收一下”/手动 restart/显式默认关的 `autoRestartStuck` 保留。
@@ -258,13 +258,13 @@ node scripts/version.mjs check
 ## 3.21 1.32.0（P77 发布准备与体验收口，2026-12-20；**当时为本地候选**，未打 tag、未 push、未发布；**后未单独发布 1.32.0，由 P78 直接以 2.0.0 公开发布，见 §3.22**；收口记录见 `ROUNDS.md` P77 段与 `_work/P77/s13/REPORT.md`）
 
 - **版本**：1.31.0 → **1.32.0**（根/插件 `package.json`、README/README.en 版本行；`CHANGELOG.md` 新增正式 1.32.0 段；`v1.31.0` 及更早 tag 不动；`package-lock.json` 是历史遗留非版本真源，不改；`pet-app/package.json` 不跟随——Electron 桌宠有独立版本线，仍 0.1.0）。
-- **范围**：① 六页重排（开关/诊断/安全与隐私/同类保护/工具/用量与额度/更新与关于）：安全页一条结论 + 四张等宽等高默认展开内滚卡、关于页「版本与更新 / 项目与许可」两栏；② 同类保护改名 + 平台选择（QQ/微信/B站）+ 默认展开固定高度卡，微信新增真实同类保护（默认关、只抑制群内自动参与、点名/私聊放行、脱敏记录）；③ 工具页按运行时同源求值展示「系统 + 场景」的实际工具与隐藏原因，开关次级化并区分预演/重启生效；④ B站 私信白名单（空=仅主人/管理员）与全渠道黑名单真闸门（入站前置 + 出口守卫、管理员豁免、历史不删、本地不改站内设置）；⑤ 状态真值表（关闭中性、启用未跑黄、真失败红、读不到灰、需自备不计失败）+ 停用后旧事件不顶红 + 诊断按六子系统；⑥ 三平台首屏与三名单统一（微信去重复开关/红条，错误归位）；⑦ 手机角色页第三页签「状态」+ 聊天顶部唯一主循环状态（正在输入不再在消息列表底部）；⑧ 原创 LOGO「星汐鲸」全端（PWA/安卓自适应与主题/桌面侧栏）；⑨ 用户可见文案泛称统一小写 ta + 扫描门禁；⑩ Apache-2.0 全文 + NOTICE + 完整致谢/第三方边界；⑪ 安装/更新/回滚引擎与开发工作区保护。
+- **范围**：① 六页重排（开关/诊断/安全与隐私/同类保护/工具/用量与额度/更新与关于）：安全页一条结论 + 四张等宽等高默认展开内滚卡、关于页「版本与更新 / 项目与许可」两栏；② 同类保护改名 + 平台选择（QQ/微信/B站）+ 默认展开固定高度卡，微信新增真实同类保护（默认关、只抑制群内自动参与、点名/私聊放行、脱敏记录）；③ 工具页按运行时同源求值展示「系统 + 场景」的实际工具与隐藏原因，开关次级化并区分预演/重启生效；④ B站 私信白名单（空=仅主人/管理员）与全渠道黑名单真闸门（入站前置 + 出口守卫、管理员豁免、历史不删、本地不改站内设置）；⑤ 状态真值表（关闭中性、启用未跑黄、真失败红、读不到灰、需自备不计失败）+ 停用后旧事件不顶红 + 诊断按当时六子系统；⑥ 三平台首屏与三名单统一（微信去重复开关/红条，错误归位）；⑦ 手机角色页第三页签「状态」+ 聊天顶部唯一主循环状态（正在输入不再在消息列表底部）；⑧ 原创 LOGO「星汐鲸」全端（PWA/安卓自适应与主题/桌面侧栏）；⑨ 用户可见文案泛称统一小写 ta + 扫描门禁；⑩ Apache-2.0 全文 + NOTICE + 完整致谢/第三方边界；⑪ 安装/更新/回滚引擎与开发工作区保护。
 - **兼容（1.31.0 → 1.32.0）**：无数据迁移、不删旧记录；旧配置键/旧接口保留（同类保护内部 id `same-account`、`fishGuard.*`、旧深链；B站 名单默认空；微信同类保护默认关=零行为变化；旧 `/api/updates` 兼容保留，关于页改用 `/api/release-update`）；发行版可应用内更新，git 工作区拒绝自动覆盖；工具页计数口径变化（旧 89/55/33/14 → 运行时可求值 91 与各场景实际可见数），下游脚本若依赖旧数字需改。
 - **交付物**：`_work/P77/release/1.32.0/` 的 `genzai-1.32.0-win-x64.zip` + `.sha256` + `update-manifest.json` + `build-receipt.json` + `candidate-notes.md`（工作区，不进 git、不发布）；隔离演练证据 `_work/P77/s13/rehearsal/`。
 - **门禁/清单**：全量 `node scripts/test-audit.mjs --concurrency 8 --quiet` **845/846**（唯一失败 `test-ui-symmetry` 活机渲染节：本机 DSH 未挂载 GENZAI 控制台；`P61_SYMMETRY_RENDER=0` 静态+夹具 25/25 通过，标「需真机复核」）；隐私门禁 0 命中；专项/文档/清单门禁全过；`release-manifest.mjs --verify-ref HEAD` 0 问题、zip 逐文件哈希与包内清单一致；数字见 `PROJECT-STATE.md`。
 - **未验（不写通过）**：真实 DSH 重启后逐页目检与真实 hover/焦点/读屏、真实微信/QQ/B站 账号、真实安卓 APK 安装、真实公网更新源在线下载、宿主内置工具真机 schema、SnowLuma 上游许可、`assets/` 素材再分发（D-06）。逐项 `_work/P77/ACCEPTANCE.md`。
 
-## 3.22 2.0.0（P78 首个公开版，2026-12-21；**已发布（pre-release）**；本地 annotated tag `v2.0.0` 指向 `d27375e6`，GitHub 公开仓库与 Release 已上线；2.0.1 修复中，见 `ROUNDS.md` P79 段）
+## 3.22 2.0.0（P78 首个公开版，2026-12-21；**已发布（pre-release）**，**已被 2.0.1 取代**；本地 annotated tag `v2.0.0` 指向 `d27375e6`，GitHub 公开仓库与 Release 已上线；2.0.1 已发布为 Latest，见 §3.23）
 
 - **版本**：1.32.0 → **2.0.0**（根/插件 `package.json`、`package-lock.json` 根版本与 `license` 字段、`README.md`/`README.en.md` 版本行、`CHANGELOG.md` 新增 2.0.0 正式段、`SECURITY.md` 当前版本；`v1.31.0` 及更早 tag 不动；`pet-app/package.json` 不跟随——Electron 桌宠独立版本线）。**本版起** `package-lock.json` 根版本跟随 `package.json`（修掉 1.15.0 的历史漂移），并把它自己的 `license` 从 `MIT` 同步为 `Apache-2.0`。
 - **发布**：公开仓库 https://github.com/genzai-project/dsh-genzai-sim-agi （单提交快照 `e66bf86`）+ Release `v2.0.0`（**pre-release**；主人 2026-12-21 选 B：先发社区文案/观察，转正式不在 P78 执行）。资产：Windows zip / 安卓 APK / 更新清单 / 包内安装清单 / SHA-256 / 构建回执；下载回验 SHA 一致、`install.bat --check` exit 0；公开 CI 通过、公开树 0 泄漏。本地 tag `v2.0.0` 仅本地（`d27375e6`），不 push 本机历史、不加远端。
@@ -274,14 +274,24 @@ node scripts/version.mjs check
 - **未验（不写通过）**：真实用户机器「完全退出 DSH → 独立进程替换」时序、真实 1.x 老用户带历史数据升级、真实 Android 设备安装 APK、真实公网更新源长期在线与断点续传、真实 DSH 重启后逐页目检、真实 QQ/微信账号收发、干净机正式安装/更新/回滚（公网包只跑过 `--check`）。详见 `_work/P78/FINAL.md` §5 与 `_work/P78/s2/REPORT.md`。
 - **已知问题（2.0.1 修，不阻塞公开测试）**：工作页路径占位符、同类保护页桥接文案、诊断页 DSH 版本提示；3 条互相独立，修复与验证留给 P79，本段不写结果。
 
-## 3.23 2.0.1（P79 发布后收尾，2026-12-21；**已发布为 GitHub 正式版（Latest）**；2.0.0 留作历史 pre-release；本地 annotated tag `v2.0.1` 指向收口提交）
+## 3.23 2.0.1（P79 发布后收尾，2026-12-21；**已发布为 GitHub 正式版（Latest）**：https://github.com/genzai-project/dsh-genzai-sim-agi/releases/tag/v2.0.1 ；2.0.0 留作历史 pre-release；本地 annotated tag `v2.0.1` → `31d58da9`，公开 `main` = `38ff9bff…`）
 
 - **版本**：2.0.0 → **2.0.1**（根 `package.json` 与插件 `plugins/dsh-genzai-sim-agi/package.json` 同步；`README.md`/`README.en.md` 版本行与下载入口、`CHANGELOG.md` 新增 2.0.1 段、`docs/PROJECT-STATE.md` 由生成器刷新）。**`pet-app/package.json` 保持 `0.1.0` 不动**——Electron 桌宠是独立版本线（`0.1.0` 表示桌宠自身壳版本，不跟随主版本号），这是有意为之，不是漏改。
 - **范围**（只修不加功能）：① 2.0.0 的三条已知（诊断页 DSH 版本口径、工作页 `$GENZAI_PROGRAM` 路径展示、同类保护页桥接三态文案）；② 文案与设计一致性（可见文案 0 工单号/技术词、手机详情页死文案、`src-ui` 内联 `<20px` px 与 3 处 hex 收进 token）；③ 安全两修（桌宠 Electron 运行时下载先校验 SHA-256 + 解压不拼 shell、`npm install` 走 `process.execPath + npm-cli.js` 且 `shell:false`）；④ QQ 超长回复发送侧分段（`splitLongSegment` 接线，阈值 1500）；⑤ 死代码安全子集（未用导入、`paths.js` 死常量、测试专用导出逐条结论；58 个零引用导出留给 P80）；⑥ 三道新门禁（可见文案 / JS 内联 px / 未用导入，均带正负夹具）+ 文案扫描面扩到 `pet-app`；⑦ **新水彩鲸 LOGO（B 方案）**：浅蓝渐变 + 20% 圆角 + 整只鲸，桌面/PWA/安卓/插件/桌宠全端替换，旧蓝底白鲸矢量退役；⑧ **安装路径兼容（S11，发布前必修）**：`DSH_DIR`/`DSH_INSTALL_DIR`/注册表/祖先遍历的共享解析器（`install.mjs`/`install.ps1`/`resolve-node.cmd`/`setup-dsh.mjs` 四入口同源，另有 `--dsh-dir`/`-DshDir` 显式出口）、无 npm 时用 DSH 自带 pnpm、`dsh.cmd` 不在 `PATH` 也能注册、DSH 低于 `0.3.0-rc.4` 明确警告（不 exit 1）。
 - **兼容（2.0.0 → 2.0.1）**：无数据迁移、不删旧记录、不改数据目录位置；旧配置键/旧接口继续可用（桥接 `status()` 的 `running` 语义未变，只新增 `alive`/`reachable`/`hint`）；已安装的 2.0.0 发行版可走应用内更新直接升到 2.0.1；开发工作区仍拒绝自动覆盖。
-- **发布物**：`_work/P79/release/2.0.1/` 的 `genzai-2.0.1-win-x64.zip` + `.sha256` + `update-manifest.json` + `build-receipt.json`（工作区，不进 git）；GitHub Release 资产同上三项。**APK 不重打**：安卓壳未变，继续用 2.0.0 的 `genzai-2.0.0.apk`；本轮只编译安卓资源验证新三层位图无同名资源冲突。
-- **已知边界（不写通过）**：主循环 V2 主回复 `socialV2.send.maxMessageChars` 默认 500 字不变（本轮只做发送侧分段）；24px 图标偏软（建议品牌位最小 32px，`maskable` 鲸 76%）；真机/启动器图标、真实 DSH 重启后逐页目检、真实 QQ/微信/B站 收发仍未验（见 `_work/P79/RELEASE-NOTES-2.0.1.md` 与 `_work/P79/ACCEPTANCE.md`）。
+- **发布物**：`_work/P79/release/2.0.1/` 的 `genzai-2.0.1-win-x64.zip` + `.sha256` + `update-manifest.json` + `build-receipt.json`（工作区，不进 git）；GitHub Release 资产为上述三项 + **`genzai-2.0.1.apk`**（3,007,227 B / SHA-256 `4436e5b36cf8dbe9a8de319e46ca7d77cb3e95591f6b01141aa526fbf6623586`）。APK 版本 2.0.1（versionCode 20001），与 2.0.0 同一签名证书（`36ff8c65…`），可覆盖安装、不清 App 数据；安卓资源编译 `assembleDebug` 仅用于验证三层位图无同名冲突。
+- **发布日期与校验**：2026-12-21 22:35 +08:00（`2026-12-21T14:35:44Z`）；zip **23,815,258 B** / SHA-256 `fe5b78f0b6d93a6d41914540258075a622617df14bef7b80556d0d635162bf26`；从 Release 下载回验 SHA 一致、`install.mjs --check` exit 0；`public-ci` success；分支保护已恢复。S8 收尾时“下载回验”因 CDN 传输失败未完成，发布本身成功，该步由 lead 走 `api.github.com` 资产端点补验。
+- **已知边界（不写通过）**：主循环 V2 主回复 `socialV2.send.maxMessageChars` 默认 500 字不变（本轮只做发送侧分段）；24px 图标偏软（建议品牌位最小 32px，`maskable` 鲸 76%）；2.0.1 APK 已构建/签名/上传但未在真机覆盖安装验证；真机/启动器图标、真实 DSH 重启后逐页目检、真实 QQ/微信/B站 收发仍未验（见 `_work/P79/RELEASE-NOTES-2.0.1.md` 与 `_work/P79/ACCEPTANCE.md`）。
 - **回滚**：重新安装 2.0.0 发行包，或用「更新与关于」回到升级前备份；本地 tag 可 `git tag -d v2.0.1`；公开仓库可 force-push 回 P78 快照 `e66bf86` 并删 `v2.0.1` tag/Release；数据未动，回滚不需要迁移。
+
+## 3.24 2.1.0（P80，2026-12-22；**本地发布**；仓库未配远端，未 push、未建 GitHub Release、未出 APK）
+
+- **版本**：2.0.1 → **2.1.0**（根/插件 `package.json`、`README.md`/`README.en.md` 版本行、`CHANGELOG.md` 2.1.0 段、`docs/PROJECT-STATE.md` 生成器同步）。
+- **范围**：Tela H3 本地出片；Mirli VoxCPM2/CosyVoice3 发声与「她的声音」音色档案；ComfyUI ACE-Step 歌曲；MOSS 分人；第七子系统「游戏」（MC/Mindustry，默认关/实验）；七子系统 UI/额度/提示词/门禁/文案收口。
+- **验证**：全量 `test-audit` **871/871**；Tela 640×384/39 帧/带声真机；网关 `image-qwen21` 1024×1024 真出图；Mirli VoxCPM2 3.52s/48k、CosyVoice3 4.02s/24k；MOSS 合成双声线 4 段；ACE 20.04s/48k 双声道；DSH 重启后顶栏/开关/游戏/画画/听音页面目检。
+- **未验**：经「画画」子系统派单出图/出片；MC/Mindustry 真机（MC 跳过）；干净机安装/升级/回滚（本次构建后演练）；公开树/APK；人工听感。
+- **发布物**：`_work/P80/release/2.1.0/` 的 `genzai-2.1.0-win-x64.zip` + `.sha256` + `update-manifest.json` + `build-receipt.json`（工作区，不进 git）。仓库无远端，因此没有 GitHub 资产；本地 annotated tag `v2.1.0`。
+- **回滚**：代码回 `1c212228`（2.0.1）；外部网关用 `_work/P80/s5/backup/`；游戏默认关；画画配置备份在 `_work/P80/`；删 `v2.1.0` tag/构建目录即可回退本地发布。
 
 ## 4. 不做什么
 

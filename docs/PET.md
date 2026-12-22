@@ -155,7 +155,7 @@ data/pet/packs/aboutme/{idle,click,drag,work,sleep,scared,done}.webm
    按该目录 `R1.md` 的还原步骤，先备份当前 `data/pet`，**不删** `data/pet/chat`。
 4. **卸载运行时**：停桌宠 → 删 `data/runtime/electron-v45.0.0/`（其它模块不用它时）；`data/pet/` 里
    chat/settings/lines/audit 是用户数据，按需保留。
-5. **不动**：六子系统、角色/记忆/聊天主数据、QQ/B站配置、`~/.dsh`。
+5. **不动**：七子系统、角色/记忆/聊天主数据、QQ/B站配置、`~/.dsh`。
 
 ## 9. 验证
 
@@ -479,7 +479,7 @@ data/pet/core/live2dcubismcore.min.js      # Cubism Core（专有，不进仓库
 - 当时：菜单第 9 个灰入口文案为 **「电脑权限（P68）」**；`enabled:false`，只弹说明；当时工具代际保持 9。
 - **P71-S8（2026-12-16）已启用**：菜单第 9 个「电脑权限」= 授权租约（默认 15 分钟、连续 2 分钟无电脑动作自动收回），
   授权期间右键单击/双击=立即收回并中止当前电脑任务；主循环的 `cua_run_code` 只在租约有效时放行；
-  工具代际 **16**（P76-S2 新增仅 main 的统一能力入口 `home_capability`；旧版 15 为 P74-S7 R22/R23：动态工具面/checkpoint；14 时为 P74-R11 home_subsystem set-rhythm 取代 set-heartbeat；上一代 12 为 P74-R7 home_subsystem 动作/schema 变化，11 为 home_wechat_note，10 为 CUA）；硬禁止/先问/审计/步数与时长上限见 §21。CUA 已由主人同意开启；真实多步任务逐项未验。
+  工具代际 **17**（P80-S6 加主循环 `home_game` + 游戏面 `mcp__game__*`；16 为 P76-S2 新增仅 main 的统一能力入口 `home_capability`；旧版 15 为 P74-S7 R22/R23：动态工具面/checkpoint；14 时为 P74-R11 home_subsystem set-rhythm 取代 set-heartbeat；上一代 12 为 P74-R7 home_subsystem 动作/schema 变化，11 为 home_wechat_note，10 为 CUA）；硬禁止/先问/审计/步数与时长上限见 §21。CUA 已由主人同意开启；真实多步任务逐项未验。
 
 ### 15.4 设置与验收
 
@@ -1143,7 +1143,7 @@ node plugins/dsh-genzai-sim-agi/scripts/test-client-scope.mjs && node plugins/ds
 
 - `src/computer-gate.js`（纯判断 + 文件读写）由 `genzai-tool-restrict.mjs` 在 `tools.guard` 调用：非主循环 → 无租约/过期/无效 → 步数用完 → 任务超时 → 主人在用键鼠 → 硬禁止 → 先问（一次性确认）→ 放行（写活动心跳 + 审计）。
 - schema 隐藏：`tool-scope.js` 把 `cua_run_code/cua` 放进各 profile 隐藏名单（main 默认隐藏）；`genzai-tool-restrict` 在租约有效时从隐藏名单拿掉、租约变化 1 秒内重装 `tools.restrict({deny})`；非 main 永远隐藏。**注**：CUA 工具由 CUA 提供方注册在 Agent 自己的 scope，不一定出现在本插件 `view().restrictableNames`；DSH 0.3.0 的 deny 接受未注册名，所以 CUA 名字始终下发 deny（否则无租约时 schema 藏不住）。QQ（`qq-tool-restrict`）同样永远隐藏 + 拒绝。
-- 工具代际 **16**（P76-S2 新增仅 main 的 `home_capability`；旧版 15 为 P74-S7 R22/R23：动态工具面/checkpoint；14 时为 P74-R11 home_subsystem 动作/schema 变化：set-rhythm 取代 set-heartbeat，旧心跳退场；上一代 12 为 P74-R7 home_subsystem sleep 新语义/alarm-*/去 wake，11 为 `home_wechat_note`，10 是 DSH 原生工具 `cua_run_code`；旧会话下次启动自动归档）。
+- 工具代际 **17**（P80-S6 加 `home_game` + `mcp__game__*`；16 为 P76-S2 新增仅 main 的 `home_capability`；旧版 15 为 P74-S7 R22/R23：动态工具面/checkpoint；14 时为 P74-R11 home_subsystem 动作/schema 变化：set-rhythm 取代 set-heartbeat，旧心跳退场；上一代 12 为 P74-R7 home_subsystem sleep 新语义/alarm-*/去 wake，11 为 `home_wechat_note`，10 是 DSH 原生工具 `cua_run_code`；旧会话下次启动自动归档）。
 - 错误码（均带 hint，且不回显入参原文）：`PET_COMPUTER_NO_LEASE`、`PET_COMPUTER_LEASE_EXPIRED`、`PET_COMPUTER_LEASE_IDLE`、`PET_COMPUTER_LEASE_INVALID`、`PET_COMPUTER_STEP_LIMIT`、`PET_COMPUTER_TASK_TIMEOUT`、`PET_COMPUTER_USER_ACTIVE`、`PET_COMPUTER_BLOCKED`（硬禁止）、`PET_COMPUTER_APPROVAL_REQUIRED`、`PET_COMPUTER_APPROVAL_DENIED`、`PET_COMPUTER_PROFILE_DENIED`、`PET_COMPUTER_GATE_ERROR`。
 - 撤销/到期中止（best-effort）：`agent.cancel({kind:'hook', reason:'pet-computer-<原因>'}, {keepInbox:true})` + `ctx.cuaPrograms.release(agent)`。DSH 0.3.0 的 `cua/operation-submit` 只读、不可否决；若 agent 跟踪失败，退化为下次工具调用被拒 + 释放 CUA 程序环境。
 - 运行中会话与 DSH 重启：**只在 S13 R51 重启后新 guard/菜单代码才加载**；开发期当前运行进程仍是旧模块。

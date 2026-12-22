@@ -76,17 +76,18 @@ for (const [key, ids] of Object.entries(expectedTables)) {
   ok(ids.every((id) => rowset.has(id)), `关系表 §${key} 覆盖注册表全部 id（漏一个即失败）`);
   ok([...rowset].every((id) => idset.has(id)), `关系表 §${key} 不含注册表外条目`);
 }
-eq(expectedTables.events.length, 48, '事件目录 48 项（注册表）');
+  // P80-S6：事件目录 +1（subsystem.game.event）→ 49。
+  eq(expectedTables.events.length, 49, '事件目录 49 项（注册表，P80-S6 加游戏事件）');
 eq(expectedTables['memory-classes'].length, 13, '记忆分类 13 行（注册表）');
 eq(expectedTables['memory-readers'].length, 13, '记忆读者 13 个（注册表）');
 // P76-S2：tool-catalog 新增 chat.home.capability（home_capability 统一能力入口）→ 42→43。
-eq(expectedTables.tools.length, 43, '工具能力 43 项（注册表）');
+  eq(expectedTables.tools.length, 44, '工具能力 44 项（注册表，P80-S6 加 home.game）');
 eq(expectedTables['prompt-layers'].length, 4, '提示词层 4 层（注册表）');
-eq(expectedTables['prompt-surfaces'].length, 6, '提示词面 6 面（注册表）');
-eq(expectedTables.pages.length, 10, '页面 10 个（ROLE_SURFACES 注册表）');
+  eq(expectedTables['prompt-surfaces'].length, 7, '提示词面 7 面（注册表，P80-S6 加 game）');
+  eq(expectedTables.pages.length, 11, '页面 11 个（ROLE_SURFACES 注册表，P80-S6 加游戏页）');
 eq(expectedTables.state.length, STATE_IDS.length, '状态 10 个（STATE_IDS）');
 eq(expectedTables.invariants.length, INVARIANTS.length, '横切铁律行数 = INVARIANTS');
-ok(REGISTRY_FACTS.events.length === 48 && REGISTRY_FACTS.memoryClasses.length === 13 && REGISTRY_FACTS.toolCapabilities.length === 43,
+  ok(REGISTRY_FACTS.events.length === 49 && REGISTRY_FACTS.memoryClasses.length === 13 && REGISTRY_FACTS.toolCapabilities.length === 44,
   '注册表事实与 deliverable 口径一致（event-catalog/memory-policy/tool-catalog 实际导出）');
 
 const coverage = expectedCoverageIds(REGISTRY_FACTS);

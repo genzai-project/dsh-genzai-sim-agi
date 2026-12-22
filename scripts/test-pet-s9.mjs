@@ -922,7 +922,7 @@ try {
     const capDoc = fs.readFileSync(path.join(ROOT, 'docs', 'CAPABILITY-MAP.md'), 'utf8');
     const namingDoc = fs.readFileSync(path.join(ROOT, 'docs', 'TOOL-NAMING.md'), 'utf8');
 
-    eq(toolScope.TOOL_GENERATION, 16, '工具代际为 14（P74-R11；加 home_pet 动作不改代际）');
+eq(toolScope.TOOL_GENERATION, 17, '工具代际为 17（P80-S6 第七子系统「游戏」新增 home_game + 独立 mcp__game__*；加 home_pet 动作不改代际）');
     ok(petTool.HOME_PET_ACTION_NAMES.includes('computer'), 'pet-tool 动作面含 computer');
     ok(petToolSrc.includes("computer: '/computer/report'"), 'pet-tool computer 指向 /computer/report');
     ok(mcpSrc.includes("'computer',") && mcpSrc.includes("taskState: z.enum(['running', 'done', 'failed'])") && mcpSrc.includes('totalSteps: z.number()'), 'MCP home_pet schema 带 computer/taskState/totalSteps');

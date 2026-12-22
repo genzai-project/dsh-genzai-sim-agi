@@ -6,7 +6,7 @@
 
 <p align="center">
   It gives a model a character identity, a memory that lets go, and a daily rhythm.<br>
-  QQ, WeChat, Bilibili, work and painting all run through the same character — plus a desktop pet and a second window on your phone.
+  QQ, WeChat, Bilibili, work, painting and games all run through the same character — plus a desktop pet and a second window on your phone.
 </p>
 
 <p align="center">
@@ -26,6 +26,8 @@
 
 > **Public beta · AI disclosure**: 2.0 is GENZAI's **first public release**. It is developed with heavy AI assistance and **has not been tested exhaustively**; bugs are expected. Green automation means those checks passed, not that every scenario was verified. Multiple characters, group chat and character-to-character chat land in 2.1+.
 >
+> **2.1.0 is a local release and has not been published to GitHub Releases; the download link above still points to the public 2.0.1.**
+>
 > **External capabilities are bring-your-own.** The project does not bundle models, platform runtimes, accounts, voice packs or skills. DSH, Node.js, SnowLuma (QQ), the WeChat client, Electron, ffmpeg, models/TTS, ComfyUI and Bilibili accounts are prepared and connected by you; see [acknowledgements](docs/ACKNOWLEDGEMENTS.md).
 
 <p align="center">
@@ -40,7 +42,7 @@
 | | |
 | --- | --- |
 | Package | `dsh-genzai-sim-agi` |
-| Version | `2.0.1` |
+| Version | `2.1.0` |
 | Target DSH | `0.3.0-rc.2` or newer (developed on `0.3.0-rc.4`) |
 | Platform | Windows 10/11 |
 | License | **Apache-2.0** for the parts this project may license (see [LICENSE](LICENSE) and [NOTICE](NOTICE)) |
@@ -113,7 +115,7 @@ Then **quit DSH completely and reopen it**, and click **GENZAI** in the left sid
 - **Windows desktop + DSH only.** Sandbox ACLs, SnowLuma, the batch launchers and WeChat UIA are Windows-bound.
 - **WeChat automation is unofficial.** Expect rate limits, account bans, or breakage after client updates; **use a spare account and accept the risk**. Pinned to WeChat `4.2.0.53`.
 - **QQ depends on SnowLuma** (third-party, not bundled); its upstream license has not been verified from the source.
-- **The Android APK is still the [2.0.0 asset](https://github.com/genzai-project/dsh-genzai-sim-agi/releases/tag/v2.0.0)** (`genzai-2.0.0.apk`): 2.0.1 **does not rebuild the APK** — the Android shell is unchanged and phone pages ship with the host; the 2.0.0 APK was re-tested on the owner's phone (online / self-check passed) and remains experimental; file an issue if it fails to install.
+- **The Android APK is now [2.0.1](https://github.com/genzai-project/dsh-genzai-sim-agi/releases/download/v2.0.1/genzai-2.0.1.apk)** (`genzai-2.0.1.apk`, 3,007,227 B / SHA-256 `4436e5b3…3586`): signed with the same key as 2.0.0, so it can be installed over it without clearing app data; phone pages follow the host's 2.0.1. It remains experimental; file an issue if it fails to install. LAN/remote addresses live on the phone — update them in the shell settings when the network changes.
 - **2.0 does not run multiple characters, group chat or character-to-character chat**; that is 2.1 work.
 - The desktop pet needs an Electron runtime; voice, painting and cloud TTS are not presented as available until configured.
 - Full list (symptom / impact / workaround / fix plan): [KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).

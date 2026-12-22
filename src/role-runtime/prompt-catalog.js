@@ -4,7 +4,7 @@
  * @exports PROMPT_LAYERS, PROMPT_LAYER_IDS, PROMPT_NEVER_OMIT, PROMPT_TURN_KINDS,
  *          PROMPT_SURFACES, PROMPT_SURFACES_BY_ID, promptSurfaceDef, isKnownPromptSurface,
  *          isKnownPromptLayer, promptSurfacePolicy
- * @depends ./catalog.js（六子系统 id/标签）
+ * @depends ./catalog.js（七子系统 id/标签）
  * @note 本轮只登记“目标层级与永不省的硬段”，不改任何提示词正文/布局/合成逻辑。
  *       S7 R20 增加按角色×面×本地日的注入账本；旧 per-session first/continue 仍由现有代码执行。
  *       动态数字（段数/注册表版本/布局长度）一律看 docs/PROJECT-STATE.md，不写在这里。
@@ -52,7 +52,7 @@ export const PROMPT_LAYER_IDS = Object.freeze(PROMPT_LAYERS.map((item) => item.i
 /** 永远不能省的硬段类别（按职责登记；具体段 id 由各面 boundary + 共用 hard-boundary 提供）。 */
 export const PROMPT_NEVER_OMIT = Object.freeze([
   Object.freeze({ id: 'hard-boundary', label: '所有系统共用硬边界', note: 'data/hard-boundary.md + 仓库默认，preset-runtime 以 genzai:hard-boundary 注入。' }),
-  Object.freeze({ id: 'surface-boundary', label: '各面自身边界', note: 'main/qq/wechat/bili/work/paint 的 *-boundary 段与 backend-capabilities 硬闸索引。' }),
+  Object.freeze({ id: 'surface-boundary', label: '各面自身边界', note: 'main/qq/wechat/bili/work/paint/game 的 *-boundary 段与 backend-capabilities 硬闸索引。' }),
   Object.freeze({ id: 'approval-safety', label: '工作审批/安全流程', note: '工作 6 阶段批准、6 位/12 位码、关键节点、失联暂停；工作阶段必读卡与安全段不能省。' }),
 ]);
 
@@ -85,6 +85,12 @@ const SURFACE_POLICY = Object.freeze({
     boundarySegments: Object.freeze(['paint-boundary', 'backend-capabilities']),
     note: '画画：常驻面默认单会话持续；仍只按主循环派单。',
   }),
+  // P80-S6：游戏面（每个游戏一个常驻会话，同一时间只活跃一个）。
+  game: Object.freeze({
+    contextPolicy: 'persistent-single-session',
+    boundarySegments: Object.freeze(['game-boundary', 'backend-capabilities']),
+    note: '游戏：每个游戏一个常驻会话；队友/参谋/观赏三档，不代打、不模拟键鼠。',
+  }),
   work: Object.freeze({
     contextPolicy: 'one-session-per-task',
     boundarySegments: Object.freeze(['work-boundary', 'backend-capabilities']),
@@ -93,7 +99,7 @@ const SURFACE_POLICY = Object.freeze({
 });
 
 /**
- * 六个提示词面（与子系统 id 一一对应）。
+ * 七个提示词面（与子系统 id 一一对应）。
  * 每个面都登记：按日手册、会话开场、本轮、按需四层可用；边界段；上下文持续策略。
  */
 export const PROMPT_SURFACES = Object.freeze(ROLE_SUBSYSTEMS.map((surface) => {
@@ -113,7 +119,7 @@ export const PROMPT_SURFACES = Object.freeze(ROLE_SUBSYSTEMS.map((surface) => {
   });
 }));
 
-/** @test-only P79-S6：只有 test-role-architecture 用它核对「提示词面 = 六子系统 id/顺序」；保留。 */
+/** @test-only P79-S6：只有 test-role-architecture 用它核对「提示词面 = 七子系统 id/顺序」；保留。 */
 export const PROMPT_SURFACE_IDS = Object.freeze(PROMPT_SURFACES.map((item) => item.id));
 const SURFACE_BY_ID = new Map(PROMPT_SURFACES.map((item) => [item.id, item]));
 const LAYER_IDS = new Set(PROMPT_LAYER_IDS);

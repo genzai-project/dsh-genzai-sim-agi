@@ -1,7 +1,7 @@
 /**
  * @file src/subsystems/registry.js
  * @role 子系统静态目录：id、标签、工作区、会话 key、默认 preset（数据源是 catalog.js）
- * @exports SUBSYSTEM_IDS, SUBSYSTEM_LABELS, SUBSYSTEM_DEFS, subsystemWorkspacePath,
+ * @exports SUBSYSTEM_IDS, SUBSYSTEM_LABELS, SUBSYSTEM_DEFS, GAME_IDS, subsystemWorkspacePath,
  *          sessionKeyFor, parseSubsystemKey, isSubsystemToolKey
  * @depends ./catalog.js（静态目录唯一来源）
  * @note 这里只放“静态事实”，不放运行态；运行态在角色目录的 subsystems/ 下。
@@ -10,12 +10,12 @@
  */
 import path from 'node:path';
 import {
-  SUBSYSTEM_CATALOG, SUBSYSTEM_IDS, SUBSYSTEM_LABELS, isSubsystemId,
+  SUBSYSTEM_CATALOG, SUBSYSTEM_IDS, SUBSYSTEM_LABELS, GAME_IDS, isSubsystemId, isGameId,
 } from './catalog.js';
 // P73：微信会话键（wechat:<账号>:<private|group>:<对象>）的解析真源在 src/wechat/key.js。
 import { parseSessionKey as parseWechatSessionKey } from '../wechat/key.js';
 
-export { SUBSYSTEM_IDS, SUBSYSTEM_LABELS };
+export { SUBSYSTEM_IDS, SUBSYSTEM_LABELS, GAME_IDS };
 
 /** 兼容旧调用：静态目录按 id 建一份冻结表；字段来自 catalog。 */
 export const SUBSYSTEM_DEFS = Object.freeze(Object.fromEntries(
@@ -37,13 +37,22 @@ export function formatSessionTitle(name, at = Date.now()) {
   return `${String(name ?? '').trim() || 'GENZAI'} · ${stamp}`;
 }
 
-/** 主循环/工作的工具 key；B站沿用 `bili`；QQ 沿用 group:/private:。 */
+/**
+ * 主循环/工作/游戏 的工具 key；B站沿用 `bili`；QQ 沿用 group:/private:。
+ * - work：`subsystem:work[:<taskId>]`
+ * - game（P80-S6）：`subsystem:game[:<gameId>]`，gameId 只认 catalog 里的 mc / mindustry；
+ *   传了不认识的 gameId 就当「没指定游戏」，回落 `subsystem:game`（不猜、不拼半截 key）。
+ */
 export function sessionKeyFor(id, taskId = '') {
   const def = SUBSYSTEM_DEFS[id];
   if (!def) return '';
   if (id === 'work') {
     const task = String(taskId ?? '').trim();
     return task ? `subsystem:work:${task}` : 'subsystem:work';
+  }
+  if (id === 'game') {
+    const gameId = String(taskId ?? '').trim().toLowerCase();
+    return isGameId(gameId) ? `${def.sessionKey}:${gameId}` : def.sessionKey;
   }
   return def.sessionKey;
 }
@@ -52,7 +61,7 @@ export function sessionKeyFor(id, taskId = '') {
  * 解析工具 key：
  *   group:/private: → qq；
  *   wechat:<账号>:private|group:<对象> → wechat（与 QQ 一样按会话分槽，不走 subsystem: 前缀）；
- *   subsystem:<id>[:<task>] → 对应子系统（task 目前只有 work 用）；
+ *   subsystem:<id>[:<task|gameId>] → 对应子系统（work 用 task；game 用 mc/mindustry）；
  *   bili / subsystem:bili → bili（B站 兼容旧 key）；
  *   其余 → null。
  */
@@ -69,6 +78,12 @@ export function parseSubsystemKey(key) {
   const id = match[1];
   // QQ 与微信都按自己的会话键分槽（group:/private:、wechat:<账号>:...），不接受 subsystem:<id>。
   if (!isSubsystemId(id) || id === 'qq' || id === 'wechat') return null;
+  // P80-S6：game 的后缀是 gameId（只认 mc / mindustry）；别的后缀仍是 null。
+  if (id === 'game') {
+    const gameId = String(match[2] ?? '').trim().toLowerCase();
+    if (gameId && !isGameId(gameId)) return null;
+    return { id, kind: 'subsystem', key: text, taskId: '', gameId };
+  }
   // 只有 work 允许 task 后缀；subsystem:main:foo 这类旧行为仍是 null。
   if (match[2] && id !== 'work') return null;
   return {

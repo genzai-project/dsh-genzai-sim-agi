@@ -28,6 +28,7 @@ import {
 import { paintStatePaths, migratePaintRuntime } from '../../../src/paint-store.js';
 import { applyPaintStyle } from '../../../src/paint-styles.js';
 import { ffmpegPath } from '../tools/lib/ffmpeg.mjs';
+import { normalizeTelaSize, normalizeTelaSeconds, TELA_DEFAULT_TIMEOUT_MS, TELA_MODEL_ID } from './capabilities/tela-local.js';
 
 const SERVICE_CACHE_MS = 5000;
 const MAX_JOBS = 100;
@@ -38,6 +39,13 @@ const PAINT_LEASE_EXTRA_MS = 60_000;
 const ANGLE_DEFAULT_PROMPT = '保持主体、颜色、材质和画面风格一致，只改变相机视角与构图。';
 const VIDEO_DEFAULT_PROMPT = '自然、轻微的运动，保持主体、颜色和风格一致。';
 const MUSIC_DEFAULT_TAGS = 'instrumental, calm, ambient, soft piano';
+/** P80-S3：视频引擎枚举；auto = ComfyUI 可达且不忙优先，否则 Tela 就绪就用 Tela。 */
+export const PAINT_VIDEO_ENGINES = Object.freeze(['auto', 'comfyui', 'tela']);
+
+function normalizeVideoEngine(value) {
+  const raw = String(value ?? 'auto').trim().toLowerCase();
+  return PAINT_VIDEO_ENGINES.includes(raw) ? raw : '';
+}
 
 function normalizeVideoSeconds(value) {
   const n = Math.round(Number(value) || 3);
@@ -144,6 +152,7 @@ export function createPaintService({
   now = Date.now, sleep = sleepDefault,
   startTimeoutMs = START_TIMEOUT_MS, startPollMs = START_POLL_MS,
   gpuLease = null,
+  telaVideo = null,
 } = {}) {
   if (!stateDir) throw new Error('createPaintService: 缺少 stateDir');
   if (typeof getConfig !== 'function') throw new Error('createPaintService: 缺少 getConfig');
@@ -173,6 +182,19 @@ export function createPaintService({
 
   function publicConfig() {
     try { return paintConfigFrom(getConfig() ?? {}); } catch { return normalizePaintConfig({}); }
+  }
+
+  /** 主人配置里的默认视频引擎（subsystems.paint.videoEngine，缺省 auto）；只读原始配置，不走归一化丢字段。 */
+  function configuredVideoEngine() {
+    try {
+      const raw = getConfig() ?? {};
+      const paint = raw.subsystems?.paint && typeof raw.subsystems.paint === 'object'
+        ? raw.subsystems.paint
+        : (raw.paint && typeof raw.paint === 'object' ? raw.paint : {});
+      return normalizeVideoEngine(paint.videoEngine) || 'auto';
+    } catch {
+      return 'auto';
+    }
   }
 
   function characterName(explicit = '') {
@@ -719,29 +741,176 @@ export function createPaintService({
     }
   }
 
+  /** 申请画画显存租约（ComfyUI 与 Tela 共用同一把、同一个单队列）；失败给 PAINT_GPU_BUSY。 */
+  async function acquireJobLease(job, config) {
+    if (!gpuLease?.acquire) return null;
+    let acquired;
+    try {
+      acquired = await gpuLease.acquire({
+        kind: 'paint',
+        ttlMs: leaseTtlFor(config, job.kind),
+        waitMs: PAINT_LEASE_WAIT_MS,
+        estMB: 0,
+        note: `${job.kind}${job.engine === 'tela' ? '/tela' : ''}${job.commandId ? ` · ${job.commandId}` : ''}`.slice(0, 120),
+      });
+    } catch (error) {
+      pluginLog(`[paint] 显存租约申请失败（${String(error?.message || error).slice(0, 120)}），继续但不占租约`);
+      acquired = { ok: true, degraded: true, lease: null };
+    }
+    if (!acquired?.ok) throw leaseErrorOf(acquired);
+    if (acquired.degraded) pluginLog('[paint] 显存租约不可用，本次 fail-open 不占租约');
+    return acquired.lease || null;
+  }
+
+  async function releaseJobLease(lease) {
+    if (!lease || !gpuLease?.release) return;
+    try { await gpuLease.release(lease); } catch (error) {
+      pluginLog(`[paint] 显存租约释放失败（${String(error?.message || error).slice(0, 120)}）`);
+    }
+  }
+
+  /** Tela 运行器错误 → 画画服务错误（人话 + 可操作 hint）；PAINT_* 原样保留。 */
+  function mapTelaErrorToPaint(error, { canceled = false } = {}) {
+    const code = String(error?.code || '');
+    if (code.startsWith('PAINT_')) return error;
+    const raw = String(error?.message || error || '').slice(0, 200);
+    const hint = String(error?.hint || '').slice(0, 200);
+    if (code === 'TELA_CANCELLED' || canceled) return paintError('PAINT_CANCELLED', 'Tela 渲染已取消', '已结束本次自有 tela 进程树；没有保留半成品');
+    if (code === 'TELA_TIMEOUT') return paintError('PAINT_TIMEOUT', raw || 'Tela 渲染超时', hint || '首跑含权重加载会更慢；可缩短时长/尺寸后重试');
+    if (code === 'TELA_OOM') return paintError('PAINT_OOM', raw || 'Tela 显存不足', hint || '先关掉 ComfyUI/别的占显存程序（不自动杀）；换小尺寸/短时长再试');
+    if (code === 'TELA_NOT_CONFIGURED') return paintError('PAINT_VIDEO_ENGINE_UNAVAILABLE', raw || 'Tela 未配置', hint || '需要 Tela 的 bin\\tela.exe 与 5 个权重；不自动下载');
+    if (code === 'TELA_UNAVAILABLE') return paintError('PAINT_VIDEO_ENGINE_UNAVAILABLE', raw || 'Tela 当前不可用', hint || '检查 Tela 能否运行、显存是否被占；不自动杀别的进程');
+    if (code === 'TELA_BAD_OUTPUT') return paintError('PAINT_BAD_OUTPUT', raw || 'Tela 产物无效（ffprobe 没过）', hint || '重试一次；持续失败看 Tela 日志与磁盘空间');
+    if (code === 'TELA_INVALID_ARGS') return paintError('PAINT_VIDEO_ARGS', raw || 'Tela 参数不合法', hint || '按 1–8 秒、32 对齐尺寸修正');
+    if (code === 'TELA_MEDIA_INVALID') return paintError('PAINT_REFERENCE_OUTSIDE', raw || '首帧图不合法', hint || '首帧放在收件箱/成片目录内');
+    return paintError('PAINT_VIDEO_FAILED', raw || 'Tela 视频失败', hint || '看画画页任务状态/错误码后重试，或换 engine=comfyui');
+  }
+
+  /**
+   * 解析这一次视频任务的引擎。
+   * auto：Tela 未装配/未就绪 → 走 ComfyUI（保持旧行为，可 autoStart）；
+   *       Tela 就绪 → ComfyUI 可达且没有别的租约占着就用 ComfyUI，否则用 Tela；
+   *       两个都不可用 → 先按旧行为试 ComfyUI（可能拉起工作台），失败时在 runJob 里合成人话。
+   */
+  async function pickVideoEngine(job, config) {
+    const requested = normalizeVideoEngine(job.engine || configuredVideoEngine());
+    if (!requested) {
+      throw paintError('PAINT_ENGINE_INVALID', `没有这种视频引擎：${String(job.engine ?? '').slice(0, 24) || '(空)'}`, '可用：auto / comfyui / tela');
+    }
+    if (requested === 'comfyui') return { engine: 'comfyui', auto: false };
+    const telaReadyCheck = telaVideo && typeof telaVideo.generate === 'function';
+    if (requested === 'tela') {
+      if (!telaReadyCheck) throw paintError('PAINT_VIDEO_ENGINE_UNAVAILABLE', 'Tela 视频引擎没装配', '重启 DSH；或先用 engine=comfyui / auto');
+      let tela = null;
+      try { tela = typeof telaVideo.health === 'function' ? await telaVideo.health() : null; } catch { tela = null; }
+      if (tela && tela.state !== 'ready') {
+        throw paintError('PAINT_VIDEO_ENGINE_UNAVAILABLE', `Tela 没就绪（${String(tela.state).slice(0, 24)}）`, String(tela.reasons?.[0]?.hint || '检查 Tela 安装/权重/显存').slice(0, 200));
+      }
+      return { engine: 'tela', auto: false, tela };
+    }
+    // auto
+    if (!telaReadyCheck) return { engine: 'comfyui', auto: true, tela: null };
+    let tela = null;
+    try { tela = typeof telaVideo.health === 'function' ? await telaVideo.health() : null; } catch { tela = null; }
+    if (!tela || tela.state !== 'ready') return { engine: 'comfyui', auto: true, tela };
+    let comfy = null;
+    try { comfy = await gatewayImpl.health(config.gatewayUrl, { timeoutMs: 1200 }); } catch { comfy = null; }
+    const comfyReady = Boolean(comfy?.ok && comfy.comfy?.ok);
+    let comfyBusy = false;
+    if (comfyReady && gpuLease?.status) {
+      try { comfyBusy = Boolean((await gpuLease.status())?.holder); } catch { comfyBusy = false; }
+    }
+    if (comfyReady && !comfyBusy) return { engine: 'comfyui', auto: true, tela, reason: 'comfy-free' };
+    if (comfyReady && comfyBusy) return { engine: 'tela', auto: true, tela, reason: 'comfy-busy' };
+    return { engine: 'tela', auto: true, tela, reason: 'comfy-down' };
+  }
+
+  /** Tela 分支：仍用同一把 GPU 租约与同一个单队列；不 ensureService（绝不顺手拉起 ComfyUI 抢显存）。 */
+  async function runTelaVideoJob(job, config) {
+    if (!telaVideo || typeof telaVideo.generate !== 'function') {
+      throw paintError('PAINT_VIDEO_ENGINE_UNAVAILABLE', 'Tela 视频引擎没装配', '重启 DSH；或先用 engine=comfyui / auto');
+    }
+    const startedAt = now();
+    const controller = new AbortController();
+    const runningRef = running && running.id === job.id ? running : null;
+      if (runningRef) { runningRef.engine = 'tela'; runningRef.abort = controller; }
+      // P80-S8：把“auto 最终选 Tela”写回任务条目，页面/队列徽标才能显示；ComfyUI 分支不写，保持旧形状。
+      markJob(job.id, { engine: 'tela' });
+    let jobLease = null;
+    try {
+      jobLease = await acquireJobLease(job, config);
+      const images = loadImages(config, job.images);
+      const firstFrame = images[0] || null;
+      const prompt = String(job.prompt || '').trim() || VIDEO_DEFAULT_PROMPT;
+      const size = normalizeTelaSize(job.size).size;
+      const seconds = normalizeTelaSeconds(job.seconds).requestedSeconds;
+      const timeoutMs = Math.max(Number(config.videoTimeoutMs) || 0, TELA_DEFAULT_TIMEOUT_MS);
+      const result = await telaVideo.generate({
+        prompt,
+        negative: String(job.negative || ''),
+        size,
+        seconds: seconds || undefined,
+        seed: Number(job.seed) > 0 ? Number(job.seed) : undefined,
+        audio: job.audio === 'none' ? 'none' : 'generate',
+        firstFrame: firstFrame ? { buffer: firstFrame.buffer, filename: firstFrame.filename } : null,
+        commandId: String(job.commandId || ''),
+        signal: controller.signal,
+        timeoutMs,
+        onProgress: (progress) => {
+          if (!runningRef || !progress) return;
+          const percent = Number(progress.percent);
+          if (Number.isFinite(percent)) runningRef.progress = Math.max(0.01, Math.min(0.99, percent / 100));
+        },
+      });
+      const produced = String(result?.mediaRef?.path || result?.path || '');
+      if (!produced) throw paintError('PAINT_BAD_OUTPUT', 'Tela 完成但没有可读的 mp4', '看 Tela 日志/磁盘空间；稍后重试');
+      let buffer;
+      try { buffer = fs.readFileSync(produced); } catch { throw paintError('PAINT_BAD_OUTPUT', 'Tela 产物读不出来', '看磁盘空间/权限；稍后重试'); }
+      const saved = saveVideoFile(config, buffer, 'video/mp4', {
+        model: String(result?.model || TELA_MODEL_ID), workflowId: String(result?.model || TELA_MODEL_ID), gatewayVersion: '',
+        seed: Number(result?.seed) || Number(job.seed) || 0, prompt, negative: job.negative, style: job.style,
+        params: {
+          ...plain(job.params), engine: 'tela', frames: Number(result?.frames) || 0,
+          requestedSeconds: Number(result?.requestedSeconds) || 0, audio: result?.audio === true ? 'generate' : 'none',
+        },
+        inputs: inputRecords(firstFrame ? [firstFrame] : [], ['firstFrame']),
+        commandId: job.commandId, characterId: job.characterId, characterName: job.characterName,
+        startedAt, gatewayUrl: '',
+      });
+      return {
+        ok: true, kind: 'video', mediaType: 'video', model: String(result?.model || TELA_MODEL_ID),
+        engine: 'tela', seed: Number(result?.seed) || 0, ms: Math.max(0, now() - startedAt),
+        files: [saved], mediaRef: result?.mediaRef || null, audio: result?.audio === true,
+      };
+    } catch (error) {
+      throw mapTelaErrorToPaint(error, { canceled: controller.signal.aborted });
+    } finally {
+      if (runningRef) { runningRef.abort = null; runningRef.engine = ''; }
+      await releaseJobLease(jobLease);
+    }
+  }
+
   async function runJob(job) {
     const config = publicConfig();
+    const enginePick = job.kind === 'video' ? await pickVideoEngine(job, config) : null;
+    if (enginePick?.engine === 'tela') return runTelaVideoJob(job, config);
     // 租约不包住网关/工作台启动：先把服务拉起来（不占显存），再申请画的显存租约。
-    const startedService = await ensureService(config);
-    let jobLease = null;
-    if (gpuLease?.acquire) {
-      let acquired;
-      try {
-        acquired = await gpuLease.acquire({
-          kind: 'paint',
-          ttlMs: leaseTtlFor(config, job.kind),
-          waitMs: PAINT_LEASE_WAIT_MS,
-          estMB: 0,
-          note: `${job.kind}${job.commandId ? ` · ${job.commandId}` : ''}`.slice(0, 120),
-        });
-      } catch (error) {
-        pluginLog(`[paint] 显存租约申请失败（${String(error?.message || error).slice(0, 120)}），继续但不占租约`);
-        acquired = { ok: true, degraded: true, lease: null };
+    let startedService;
+    try {
+      startedService = await ensureService(config);
+    } catch (error) {
+      // auto 且 Tela 已装配：ComfyUI 起不来时给一句把两边都讲清的人话，而不是只报 ComfyUI。
+      if (enginePick?.auto && telaVideo) {
+        const telaHint = String(enginePick?.tela?.reasons?.[0]?.hint || 'Tela 未就绪').slice(0, 120);
+        throw paintError(
+          'PAINT_VIDEO_ENGINE_UNAVAILABLE',
+          '两个视频引擎都不可用：ComfyUI/无界工作台起不来，Tela 也没就绪',
+          `ComfyUI：${String(error?.message || error).slice(0, 100)}；Tela：${telaHint}；请主人手动启动 ComfyUI/无界工作台，或配置 Tela`,
+        );
       }
-      if (!acquired?.ok) throw leaseErrorOf(acquired);
-      jobLease = acquired.lease || null;
-      if (acquired.degraded) pluginLog('[paint] 显存租约不可用，本次 fail-open 不占租约');
+      throw error;
     }
+    const jobLease = await acquireJobLease(job, config);
     try {
       const gatewayVersion = String(startedService?.health?.version || '');
     const workflows = job.kind === 'music' ? [] : await gatewayImpl.workflows(config.gatewayUrl, { timeoutMs: 8000 });
@@ -871,8 +1040,10 @@ export function createPaintService({
             keyscale: job.keyscale, gender: job.gender, precision: musicPrecision,
             seed, timeoutMs: Math.max(Number(config.musicTimeoutMs) || 900000, Number(config.timeoutMs) || 600000),
           });
+          // P80-S5：网关回 X-Audio-Engine（ace-step-1.5 / yue2-comfy）；老网关没有这个头时诚实写 unknown。
+          const musicEngine = String(audio?.engine || '').trim().slice(0, 40) || 'unknown';
           const saved = saveAudioFile(config, audio.buffer, audio.mime, {
-            model: 'yue2', workflowId: 'yue2-song', gatewayVersion,
+            model: musicEngine, workflowId: musicEngine, gatewayVersion,
             seed, tags, lyrics: lyricsCheck.lyrics, instrumental,
             bpm: job.bpm, language: job.language, keyscale: job.keyscale,
             params: { ...params, precision: musicPrecision }, commandId: job.commandId,
@@ -880,7 +1051,7 @@ export function createPaintService({
             startedAt, gatewayUrl: config.gatewayUrl,
           });
           const ms = now() - startedAt;
-          return { ok: true, kind: 'music', mediaType: 'audio', model: 'yue2', seed, ms, files: [saved] };
+          return { ok: true, kind: 'music', mediaType: 'audio', model: musicEngine, seed, ms, files: [saved] };
         } else if (job.kind === 'inpaint' || job.kind === 'remove') {
           const images = loadImages(config, job.images);
           if (!images.length) throw paintError('PAINT_REFERENCE_REQUIRED', `${paintKindLabel(job.kind)}需要一张原图`, '从收件箱/成片里挑一张，再配同尺寸蒙版');
@@ -997,11 +1168,7 @@ export function createPaintService({
     }
     throw lastError || paintError('PAINT_FAILED', '画画失败');
     } finally {
-      if (jobLease && gpuLease?.release) {
-        try { await gpuLease.release(jobLease); } catch (error) {
-          pluginLog(`[paint] 显存租约释放失败（${String(error?.message || error).slice(0, 120)}）`);
-        }
-      }
+      await releaseJobLease(jobLease);
     }
   }
 
@@ -1074,6 +1241,7 @@ export function createPaintService({
       const id = `paint-${now().toString(36)}-${++seq}`;
       const entry = {
         id, key, commandId: String(next.commandId || ''), kind: next.kind,
+        engine: String(next.engine || ''),
         mediaType, status: 'queued', enqueuedAt: now(),
         // P58-R12：任务归属角色（旧任务为空 = 当时的当前角色）。
         characterId: String(next.characterId || '').slice(0, 80),
@@ -1103,6 +1271,12 @@ export function createPaintService({
       const entry = jobs.items.find((row) => row.id === wanted);
       if (!entry) throw paintError('PAINT_JOB_NOT_FOUND', '没有这个任务', '刷新队列后再看');
       if (entry.status === 'running') {
+        // P80-S3：Tela 是自有子进程，运行中也能真取消（结束进程树）；ComfyUI 仍按既有「放弃」语义。
+        if (running && running.id === wanted && running.abort) {
+          try { running.abort.abort(); } catch {}
+          markJob(wanted, { cancelling: true });
+          return { ok: true, id: wanted, status: 'cancelling', engine: 'tela' };
+        }
         throw paintError('PAINT_JOB_RUNNING', '运行中的任务不能取消', '只能标「放弃」，等它自己跑完（按 12A）');
       }
       return { ok: false, id: wanted, status: entry.status, code: 'PAINT_JOB_DONE', error: '任务已经结束，取消不了' };
@@ -1213,6 +1387,8 @@ export function createPaintService({
         },
       },
       config: { ...config },
+      videoEngine: configuredVideoEngine(),
+      telaAssembled: Boolean(telaVideo && typeof telaVideo.generate === 'function'),
       queue: queueSnapshot(owner),
       jobs: listJobs(20, owner),
       usage: usageSnapshot(),
@@ -1260,10 +1436,10 @@ export function createPaintService({
 
   async function generate({
     kind = 'image', prompt = '', model = '', mode = '', images = [], mask = null,
-    negative = '', style = '', size = '', count = 1, seed = 0, scale = 2, seconds = 3,
+    negative = '', style = '', size = '', count = 1, seed = 0, scale = 2, seconds = undefined,
     instrumental = null, lyrics = '', duration = 60, bpm = 120, language = 'zh',
     keyscale = '', gender = '', precision = 'fast',
-    params = {}, outpaint = null, angle = null, autoUpscale = null, commandId = '',
+    params = {}, outpaint = null, angle = null, autoUpscale = null, commandId = '', engine = '',
     characterId = '', characterName = '',
   } = {}) {
     const rawKind = String(kind ?? '').trim();
@@ -1312,11 +1488,25 @@ export function createPaintService({
     const styled = applyPaintStyle(style, { prompt: text, negative: String(negative ?? '') });
     if (!styled.ok) throw paintError(styled.code, styled.error, styled.hint);
     const autoUpscaleFlag = typeof autoUpscale === 'boolean' ? autoUpscale : config.autoUpscaleDefault === true;
+    // P80-S3：视频引擎（auto/comfyui/tela）。非视频任务传了非 auto 的引擎 → 明确拒绝，不静默忽略。
+    let videoEngine = '';
+    if (k === 'video') {
+      const rawEngine = String(engine ?? '').trim();
+      if (rawEngine) {
+        videoEngine = normalizeVideoEngine(rawEngine);
+        if (!videoEngine) throw paintError('PAINT_ENGINE_INVALID', `没有这种视频引擎：${rawEngine.slice(0, 24)}`, '可用：auto / comfyui / tela');
+      }
+    } else if (engine !== undefined && engine !== null && String(engine).trim() && normalizeVideoEngine(String(engine).trim()) !== 'auto') {
+      throw paintError('PAINT_ENGINE_NOT_VIDEO', '只有视频任务能选视频引擎', '图片/音乐不要传 engine，或传 auto');
+    }
+    const secondsGiven = seconds !== undefined && seconds !== null && String(seconds).trim() !== '';
+    const videoSeconds = secondsGiven ? Math.min(8, Math.max(1, Math.round(Number(seconds) || 3))) : 0;
     return enqueue({
       kind: k, prompt: styled.prompt.slice(0, 4000), negative: styled.negative.slice(0, 2000),
       style: styled.style, model, mode, images, mask,
       size, count, seed, scale: Number(scale) === 4 ? 4 : 2,
-      seconds: Math.min(normalizeVideoSeconds(seconds), Math.max(2, Math.min(5, Number(config.videoMaxSeconds) || 3))),
+      seconds: videoSeconds,
+      engine: videoEngine,
       params, outpaint, angle, autoUpscale: autoUpscaleFlag, commandId,
       characterId: String(characterId || '').slice(0, 80),
       characterName: String(characterName || '').slice(0, 80),
@@ -1335,6 +1525,8 @@ export function createPaintService({
       try { item.reject(paintError('PAINT_DISPOSED', '画画服务已停止')); } catch {}
     }
     if (running) {
+      // Tela 是自有子进程：服务停止时结束这棵进程树，别留孤儿。
+      try { running.abort?.abort(); } catch {}
       try { running.reject?.(paintError('PAINT_DISPOSED', '画画服务已停止')); } catch {}
       running = null;
     }

@@ -117,11 +117,11 @@
 
 ---
 
-## 4.1 微信（第六个子系统，P73；代码/离线验证到 S9，真实微信真机待主人验收）
+## 4.1 微信（当时第六个子系统，P73；代码/离线验证到 S9，真实微信真机待主人验收）
 
 > 用户指南/风险/启动步骤/错误码/已知限制：[`WECHAT.md`](WECHAT.md)；协议与错误码唯一清单：[`WECHAT-PROTOCOL.md`](WECHAT-PROTOCOL.md)。**默认值真源**是 `src/wechat/config.js` 的 `DEFAULT_WECHAT_CONFIG`（`wechat` 块）与 `src/subsystems/config.js`（`subsystems.wechat`）；`config.example.json` 为生成物；页面 `src-ui/09b-wechat.js` 只展示与保存（`05-schema.js` 的 `WECHAT_FIELDS` 元数据）。下面数值是写文档时的出厂默认值，若以后调整以真源为准。
 
-- **定位与绑定**：ta 自己的微信小号（第六个子系统，id `wechat`；界面「微信」页）；同一套角色卡/内心（`inner-state`，数值只由角色自己更新）/技巧/四层记忆与硬边界，按会话隔离（`wechat:<账号>:private:<对象>` / `wechat:<账号>:group:<群>`）；每会话独立 DSH 会话（预设 `genzai-wechat`，工作区 `data/state/wechat-agents`，标题 `GENZAI-微信`/角色名+时间）。一号绑一角色：角色 `profile.wechat.account` 填 ta 的小号 wxid（角色卡 → 对外资料 → 微信小号；留空=未绑定；运行态频道表不含凭据，结构预留多号）。**默认关**：`subsystems.wechat.enabled=false`、`mode:'off'`、`preset:'genzai-wechat'`、`maxWakeChars:60000`、`contextBudgetTokens:300000`、`forceAtTokens:350000`、`handoffEnabled:true`；开启它时主循环必须同时开（`dependent:true`）。不主动搭话、不主动私聊；只被动回 + 主循环 `home_command(target:"wechat")` 派单。
+- **定位与绑定**：ta 自己的微信小号（当时第六个子系统，id `wechat`；界面「微信」页）；同一套角色卡/内心（`inner-state`，数值只由角色自己更新）/技巧/四层记忆与硬边界，按会话隔离（`wechat:<账号>:private:<对象>` / `wechat:<账号>:group:<群>`）；每会话独立 DSH 会话（预设 `genzai-wechat`，工作区 `data/state/wechat-agents`，标题 `GENZAI-微信`/角色名+时间）。一号绑一角色：角色 `profile.wechat.account` 填 ta 的小号 wxid（角色卡 → 对外资料 → 微信小号；留空=未绑定；运行态频道表不含凭据，结构预留多号）。**默认关**：`subsystems.wechat.enabled=false`、`mode:'off'`、`preset:'genzai-wechat'`、`maxWakeChars:60000`、`contextBudgetTokens:300000`、`forceAtTokens:350000`、`handoffEnabled:true`；开启它时主循环必须同时开（`dependent:true`）。不主动搭话、不主动私聊；只被动回 + 主循环 `home_command(target:"wechat")` 派单。
 - **三名单（入站与发送同源）**：`admin`（管理员=主人自己的微信 id，可多个，私聊始终允许）；`allow.private`（好友 wxid 白名单）；`allow.groups`（群 id 白名单，通常 `<已脱敏>`）；`deny.users`（用户 wxid 黑名单）。判定顺序：**黑名单最先生效（管理员被列入也拦）→ 管理员私聊豁免 → 白名单 → 其余拒绝**；**群以群白名单为单位，管理员不绕过群白名单**。名单外只记计数/审计，不进模型、不唤醒、不发送。页面「三名单」三张并列卡（管理员 / 白名单（好友+群）/ 黑名单）。
 - **群聊与触发**：`group.requireAt:true`（群里只回被点名）：被 @、文字里叫到 ta 的名字（`group.names` 群昵称 + `group.aliases` 别名，纯文本 NFKC/去空白/大小写不敏感匹配）或引用 ta 的消息（`quotedMe`）才醒；未点名只限量进近期上下文、不回复。`group.freeChat.enabled:false` 默认关；打开后每条白名单群消息按 `chance:0.06`（6%）掷骰子，并受 `cooldownSec:30` 冷却与 `maxRepliesPerMinute:10` 上限约束；非白名单群永不插话。**真实入站 `mentionedMe=false`、`quote=null`**：@/引用触发靠名字/别名兜底，真机待验。
 - **发送（只有 `wx_*` 工具能发，模型文本不自动发）**：`send.backgroundFirst:true`（后台优先策略；真实适配层目前只有 UIA 且 `foregroundTouched:true`，没有已验证后台通道）；`send.splitReplies:true`；`send.maxBubbles:4`；`send.maxCharsPerBubble:180`；`send.minIntervalMs:800`、`maxIntervalMs:2200`；`send.perChatPerMinute:6`、`send.globalPerMinute:20`。显式 `bubbles[]` 优先，否则自动拆；超限/空/超长报错不截断；引用只挂第一条气泡；敏感内容/本机路径/凭据整批拦截（`SENSITIVE_RE` → `WECHAT_SENSITIVE_BLOCKED`）；每条气泡 `clientMsgId` 幂等。outbox：`send.outbox.maxAttempts:3`、`retryBaseMs:2000`、`maxAgeMs:600000`；**只 `HELPER_NOT_RUNNING` 自动重试**，`SEND_UNKNOWN`/超时/断连永不自动重发；outbox 满（≤1000 条）`WECHAT_OUTBOX_FULL`；审计无正文/令牌/wxid。
@@ -134,6 +134,20 @@
 - **风险与回滚**：个人微信自动化非官方，**可能限流/封号**；只用 ta 的小号、风险自担；不负责扫码/登录、不破解/不注入微信进程/不绕过风控；微信版本非 `4.2.0.53` 拒发（无绕过开关）；发送前账号守卫（不符/认不出拒发，不拿别号凑合）。回滚：关微信开关（停唤醒/收发、吊销会话令牌、会话保留）→「停止小助手」/关小号微信 → 备份后还原配置 → 代码按阶段 `git revert`；**不整删 `data/`、不动角色/记忆/聊天/数据目录**。详见 [`WECHAT.md`](WECHAT.md) §13–§14。
 - **手机端**：本版不动手机——手机控制面白名单仍是五个既有子系统（主循环/QQ/B站/工作/画画，**不含微信**），手机没有微信入口/收发/协议（测试钉住）。
 - **未验如实**：真实微信 4.2.0.53、真实小助手、真实 DSH API/GUI、真实重启恢复、真实媒体/朋友圈/语音、真实自动 decider 全部待主人（S8/R9 与 R31 验收）；当前只有离线/mock/stub/假 DSH/静态截图与回放演练通过。
+
+---
+
+## 4.2 游戏（第七个子系统，P80；默认关、实验）
+
+- **定位**：左侧栏第七个「游戏」页；MC（Numen MCP）与 Mindustry（伴生模组网关）各一个常驻会话 `subsystem:game:mc` / `subsystem:game:mindustry`，**同一时间只活跃一局**；ta 是**队友 / 参谋 / 观赏**三档（默认队友），**不代打、不操控玩家本体、不模拟键鼠**。
+- **默认**：`subsystems.game.enabled=false`、`mode:'off'`；关闭时不检测、不启动、不占额度，`start` 回 `403 GAME_DISABLED`。
+- **键**：`enabled`（默认 false）/ `mode` / `model` / `effort` / `preset`（`genzai-game-mc`）/ `presetByGame`（mc→`genzai-game-mc`、mindustry→`genzai-game-mindustry`）/ `allowedGames`（只允许 mc、mindustry）/ `activePriority` / `autoStartOnDetect`（默认 true，**仅在 enabled 时生效**，且只在恰好一个游戏在线时自动起）/ `maxSessionMinutes`（180）/ `idleStopMinutes`（10）/ `recapOnClose`（true）/ `contextBudgetTokens`（300000）/ `forceAtTokens`（350000）/ `handoffEnabled`（true）/ `singleSession`（true）。坏值由 `normalizeSubsystemsConfig` 回落夹取。
+- **页面与控制面**：`/api/game`（`detect/start/stop/switch/settings/recap`）仅主人；角色/渠道令牌只允许 `detect`。游戏页 `src-ui/16n-game.js`（P80-S9）读同一份状态：默认关闭时只显示「已关闭（默认）」+ 两张游戏卡（没探活过就写「没测过」，不冒充在线/离线）；起停/切换/保存都走站内确认。**宿主未接线时页面如实显示 `GAME_NOT_WIRED`**，不给假按钮。
+- **额度**：`src/token-budget.js` 把游戏算第八个桶（画画之后、其它之前），旧快照缺该桶按 0。
+- **工具面**：`mcp__game__*` 10 个只给 `game` profile；`home_game` 只给 `main`（起停/切换/设置是主人的事）。见 [`TOOL-SURFACE.md`](TOOL-SURFACE.md) §3。
+- **数据**：会话工作区 `data/state/game-agents`；复盘摘要/历史 `data/characters/<id>/subsystems/game/`（只存摘要，不存原始事件流）；令牌只在 `data/game/` 的本机加密配置或环境变量，页面只显示「已配置/未配置」。
+- **回滚**：`subsystems.game.enabled=false` 即停用；删两个 preset 的 patch/目录不影响其它六面；**不整删 `data/`、不动角色/记忆/存档**。
+- **未验如实**：真游戏适配（S7）、游戏页（S9）、宿主接线（lead 合并）、真机一局全部未完成/未验；现在只有离线假服务证据。
 
 ---
 
@@ -343,7 +357,7 @@
 
 ## 8. 模型/强度
 
-- 六子系统各自配置：`subsystems.main/qq/bili/work/paint.model` + `.effort`。
+- 七子系统各自配置：`subsystems.<id>.model` + `.effort`（main/qq/wechat/bili/work/paint/game）。
 - `model` 支持 `provider/model` 或纯 model；留空跟随当前/DSH 默认。
 - `effort`：`low | high | max`；留空不强制。
 - 期望默认：`deepseek-flash` + `low`；实际以 DSH 目录/配置为准。
@@ -397,7 +411,7 @@
    P4-R1 删掉旧的「实际注入预览」，六维整行宽，最终提示词预览移到注入卡右侧常显（自动更新 + 手动刷新）；
    UI-R2/R3 去类型数字、删上下变量、左右共享 `--qbw-pi-h` 等高，见
    case。
-2. 六个子系统模型/强度下拉框：**部分**——QQ、工作、画画已接；主循环、bilibili 仍只能在「更新与关于 → 高级参数」/配置里改。
+2. 七个子系统模型/强度下拉框：**部分**——QQ、工作、画画已接；主循环、bilibili 仍只能在「更新与关于 → 高级参数」/配置里改；游戏（P80）随游戏页（S9）接入。
 3. B站 系统设置：**未做**（`bili_cli` 命令说明、额度、登录/开关集中一处）。
 4. 工作卡：**已完成**（审阅/计划/码状态/关键节点/备份回滚/归档；页面只读）。
 5. 工具提示、字段旁小字、悬停问号、对称布局：**已完成本轮范围（P14-R5 补基线）**——

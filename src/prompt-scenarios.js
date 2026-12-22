@@ -12,7 +12,7 @@
  *     场景 id 一旦发布就稳定，id 前缀必须等于所属面（main/qq/bili/work/paint）。
  */
 
-/** 六面中文名（页面 optgroup 用）。 */
+/** 七面中文名（页面 optgroup 用）。 */
 export const SCENARIO_PLATFORM_LABELS = Object.freeze({
   main: '主循环',
   qq: 'QQ',
@@ -20,9 +20,10 @@ export const SCENARIO_PLATFORM_LABELS = Object.freeze({
   bili: 'B站',
   work: '工作',
   paint: '画画',
+  game: '游戏',
 });
 
-const PLATFORM_ORDER = Object.freeze(['main', 'qq', 'wechat', 'bili', 'work', 'paint']);
+const PLATFORM_ORDER = Object.freeze(['main', 'qq', 'wechat', 'bili', 'work', 'paint', 'game']);
 
 const scene = (id, label, platform, stage, event = '', isDefault = false) => Object.freeze({
   id,
@@ -79,6 +80,12 @@ export const SCENARIOS = Object.freeze([
 
   // ── 画画 1 ─────────────────────────────────────────────────────────────
   scene('paint:task', '画画任务', 'paint', 'command', '', true),
+
+  // ── 游戏 4（P80-S6；第七个子系统：进游戏 / 有事发生 / 定期看一眼 / 续接） ────────
+  scene('game:boot', '进游戏（开场）', 'game', 'bootstrap', '', true),
+  scene('game:event', '游戏里有事发生', 'game', 'event', ''),
+  scene('game:tick', '定期看一眼', 'game', 'tick', ''),
+  scene('game:continue', '续接', 'game', 'continue', ''),
 ]);
 
 const SCENARIO_BY_ID = new Map(SCENARIOS.map((item) => [item.id, item]));

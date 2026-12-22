@@ -46,6 +46,7 @@ P54-R8 起音乐数据归 `data\music\`：`migrate-music-data.mjs --dry-run/--ap
 P56 起手机数据归 `data\mobile\`：只在 `mobile.enabled=true` 且网关启动后创建；`server-keys.json` 的 seed 用 DPAPI（失败回退 `plain-acl`+ACL），`devices.json` 不含 IP/UA 原文，`audit.jsonl` 不含正文/IP；`uploads/` 默认 30 天、`outbox/` 默认 7 天。删除 `data\mobile\` = 重置配对（所有设备失效、服务端身份重建），**不动**角色/记忆/聊天记录；备份按整个 `data\` 处理。
 `data\mobile\app\`（P57-R8 起）：`genzai-<版本>.apk`、`version.json`、`keystore.jks`/`keystore.pass`/`signing.properties`（APK + 签名材料；不进 git；删掉会丢更新签名，别为重置配对而删）。
 P73 起微信数据归 `data\wechat\`（**默认关；只有真实小助手首次运行后才会创建，当前不存在**）+ `data\state\wechat-sessions.json`（每会话 DSH 映射，不含令牌明文）、`wechat-runtime.json`（游标/去重/未读/最近状态）、`wechat-tool-tokens.json`（`wxs_` 会话令牌，0600，TTL 24h）、`wechat-moments.json`（朋友圈手动/每日计数/去重/未知锁，0600）、`data\state\wechat-agents\`（canonical 工作区登记）+ `data\characters\<id>\wechat-notes\`（微信小抄，每会话一份，原子写/删除先归档）+ 角色 `profile.json` 的 `wechat.account`（ta 的小号 wxid，留空=未绑定）。全部不进 git；回滚/卸载不删这些，只关子系统开关、停小助手、必要时还原配置备份。详见 [`WECHAT.md`](WECHAT.md) §9/§14 与 `docs/FILE-MAP.md`。
+P80 起游戏（第七子系统，**默认关、实验**）数据归：`data\state\game-agents\`（每局一个常驻会话的 canonical 工作区登记，`subsystem:game:mc|mindustry`）+ `data\characters\<id>\subsystems\game\`（一局结束的事实复盘：`recap-YYYYMMDD-HHMM.json` 摘要/分数/高光/问题 + `history.jsonl` 追加索引；**只存摘要，不存原始事件流/聊天原文**）+ `data\game\`（Numen BRAIN token / Mindustry token 的本机加密配置；页面只显示「已配置/未配置」，不进日志/git/发布包）。关掉 `subsystems.game.enabled` 即停用，**不整删这些目录**；存档/世界数据不在 `data\` 里（游戏自己的目录），我们只读不写。
 本机迁移时产生的旧副本 `surfcore.pre-migration-*` 已在 P17-R2 删除；别的机器迁移时仍会先留一份，
 确认没问题后再手工删。
 

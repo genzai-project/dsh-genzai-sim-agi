@@ -199,13 +199,13 @@ world.mode = 'ok';
   let panel = surfaceOf(tree);
   ok(panel && panel.props['data-tools-scene-id'] === 'main' && panel.props['data-tools-profile'] === 'main', '面板显示主循环 · 常规回合');
   let vis = visibleRows(tree); let hid = hiddenRows(tree);
-  ok(vis.length === 25, `默认只列将拿到：主循环默认可见 25 行（实际 ${vis.length}）`);
+  ok(vis.length === 26, `默认只列将拿到：主循环默认可见 26 行（P80-S6 加 home_game；实际 ${vis.length}）`);
   ok(hid.length === 0, '默认不渲染被隐藏工具（隐藏 120 个在切换后出现）');
   ok(visibleRows(tree).some((n) => n.props['data-tools-tool'] === 'mcp__genzai__home_inner_state') && visibleRows(tree).some((n) => n.props['data-tools-tool'] === 'ask_user_question'), '主循环工具行含 home_inner_state（主服务）与 ask_user_question（宿主）');
   ok(visibleRows(tree).every((n) => n.props['data-tools-visible'] === '1' && textOf(n).includes('将拿到')), '可见行带「将拿到」状态');
   ok(visibleRows(tree).every((n) => textOf(n).includes('注册期 · 需重启 DSH') || textOf(n).includes('即时 · 守卫')), '工具行标注注册期需重启 / 即时守卫');
   const badgeTexts = byAttr(tree, 'data-tools-count').map((n) => norm(textOf(n)));
-  ok(badgeTexts.includes('将拿到 25') && badgeTexts.includes('隐藏 120') && badgeTexts.includes('共 145'), `场景计数徽标准确：${badgeTexts.join(' / ')}`);
+  ok(badgeTexts.includes('将拿到 26') && badgeTexts.includes('隐藏 120') && badgeTexts.includes('共 146'), `场景计数徽标准确：${badgeTexts.join(' / ')}`);
   ok(!byClass(tree, 'qbw-tools-chips').length && !byClass(tree, 'qbw-status-grid').length, '旧 chips 列表 / 旧三状态卡 KPI 不再渲染');
   ok(findAll(tree, (n) => n.props && n.props['data-tools-show-hidden']).length === 1, '有「同时看被隐藏及原因」开关');
   ok(textOf(tree).includes('先选系统，再看场景') && textOf(tree).includes('按当前已保存配置预演') && textOf(tree).includes('完全重启 DSH 后 MCP schema 才实际更新'), '页面写明交互入口 + 预演/重启语义');
@@ -215,7 +215,7 @@ world.mode = 'ok';
   chk.props.onChange({ target: { checked: true } });
   tree = await rerender(tree);
   vis = visibleRows(tree); hid = hiddenRows(tree);
-  ok(vis.length === 25 && hid.length === 120, `勾选后同组追加 120 个隐藏行（可见 ${vis.length} / 隐藏 ${hid.length}）`);
+  ok(vis.length === 26 && hid.length === 120, `勾选后同组追加 120 个隐藏行（可见 ${vis.length} / 隐藏 ${hid.length}）`);
   const reasonBadges = findAll(tree, (n) => n.props && n.props['data-reason']);
   ok(reasonBadges.length >= 120, `每个隐藏原因都有带 data-reason 的徽标（${reasonBadges.length} 个）`);
   const reasonTexts = reasonBadges.map((n) => n.props['data-reason']);
@@ -308,7 +308,7 @@ world.mode = 'ok';
   const dirtyRow = byAttr(tree, 'data-tools-switch', 'socialV2.tools.sendMessage')[0];
   ok(dirtyRow && dirtyRow.props['data-switch-dirty'] === '1' && textOf(dirtyRow).includes('未保存'), '草稿与已保存值不同 → 该开关标「未保存」');
   ok(byAttr(tree, 'data-switch-input', 'socialV2.tools.sendMessage')[0].props.checked === false, '草稿关闭后开关显示关');
-  ok(visibleRows(tree).length === 25, '草稿未保存时工具面仍按已保存配置预演（主循环 25 不受未保存草稿影响）');
+  ok(visibleRows(tree).length === 26, '草稿未保存时工具面仍按已保存配置预演（主循环 26 不受未保存草稿影响）');
 
   // 档位 select 3 个选项；改 compact 走 set("socialV2.toolProfile", "compact")。
   const sel = byAttr(tree, 'data-switch-select', 'socialV2.toolProfile')[0];
@@ -347,7 +347,7 @@ world.mode = 'ok';
   world.mode = 'ok';
   retry.props.onClick(); await settle();
   tree = await rt.render(React.createElement(ToolsTab, { ...baseProps })); await settle();
-  ok(byAttr(tree, 'data-tools-system').length === 6 && visibleRows(tree).length === 25 && !byClass(tree, 'qbw-errorbar').length, '点重试后恢复真实工具面（6 系统 / 25 行 / 错误条消失）');
+  ok(byAttr(tree, 'data-tools-system').length === 6 && visibleRows(tree).length === 26 && !byClass(tree, 'qbw-errorbar').length, '点重试后恢复真实工具面（6 系统 / 26 行 / 错误条消失；工具页只列 6 个可切系统，game 面走 profile 表）');
 
   world.mode = 'empty-systems';
   tree = await renderPage();
@@ -491,9 +491,9 @@ if (EDGE) {
           ok(m.card.h > 0 && m.card.h <= 660 && m.card.headH > 0 && m.card.bodyClientH > 0 && m.card.overflowY === 'auto' && m.card.overflowX === 'hidden', `${tag}：固定高度卡片 + 卡身可滚（卡 ${m.card.h}px / 头 ${m.card.headH} / 身 ${m.card.bodyClientH}/${m.card.bodyScrollH}）`);
           ok(m.card.bodyScrollH > m.card.bodyClientH && m.card.scrolledTo > 0, `${tag}：工具清单确实卡内滚动（scrollHeight ${m.card.bodyScrollH} > client ${m.card.bodyClientH}，实测滚 ${m.card.scrolledTo}px）`);
           ok(m.card.headMove === 0 && m.card.cardMoved === 0, `${tag}：卡身滚动时卡头/卡片不动（headMove ${m.card.headMove} / cardMoved ${m.card.cardMoved}）`);
-          if (st === 'main') ok(m.visibleRows === 25 && m.hiddenRows === 0 && m.rows === 25 && m.reasons === 0 && m.card.profile === 'main' && m.card.sceneId === 'main', `${tag}：默认只渲染 25 个将拿到工具、0 个隐藏行/原因`);
-          else ok(m.card.profile === 'qq' && m.visibleRows === 47 && m.hiddenRows === 98 && m.reasons >= 98, `${tag}：QQ + 显示隐藏 → 47 可见 + 98 隐藏（原因徽标 ${m.reasons}）`);
-          ok(m.badges.includes('将拿到 25') || m.badges.includes('将拿到 47'), `${tag}：计数徽标准确（${m.badges.join(' / ')}）`);
+          if (st === 'main') ok(m.visibleRows === 26 && m.hiddenRows === 0 && m.rows === 26 && m.reasons === 0 && m.card.profile === 'main' && m.card.sceneId === 'main', `${tag}：默认只渲染 26 个将拿到工具、0 个隐藏行/原因`);
+          else ok(m.card.profile === 'qq' && m.visibleRows === 47 && m.hiddenRows === 99 && m.reasons >= 99, `${tag}：QQ + 显示隐藏 → 47 可见 + 99 隐藏（原因徽标 ${m.reasons}）`);
+          ok(m.badges.includes('将拿到 26') || m.badges.includes('将拿到 47'), `${tag}：计数徽标准确（${m.badges.join(' / ')}）`);
           for (const [key, val] of Object.entries(m.contrast || {})) {
             if (val == null) continue;
             if (st === 'main' && ['reasonBadge', 'hiddenPurpose', 'hiddenName'].includes(key)) continue;

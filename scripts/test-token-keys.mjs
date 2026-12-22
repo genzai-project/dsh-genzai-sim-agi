@@ -125,6 +125,15 @@ try {
   assert.equal(legacyRead.routes.applied, true, '只读识别旧 profile 里残留的完整旧路由块');
   assert.equal(legacyRead.routes.needsRestart, false, '不是本次进程写的，不提示待重启');
   assert.equal(fs.readFileSync(patchFile, 'utf8'), legacyBlock, '只读识别绝不修改/删除旧路由块');
+  // 6b) 识别要严：少一个「当年真的会写」的分系统（paint）就不算完整旧块。
+  // 锚点是「有 GENZAI_*_KEY 引用的六个子系统」（P80 新增的 game 没有旧密钥引用，也从来没被写进旧块），
+  // 所以这里刻意用一个缺项的块证明没有为了变绿把识别放宽成「有一个就算」。
+  const partialBlock = legacyBlock.split('\n')
+    .filter((line) => !line.includes('genzai-paint:') && !line.includes('GENZAI_PAINT_KEY'))
+    .join('\n');
+  fs.writeFileSync(patchFile, partialBlock, 'utf8');
+  assert.equal((await service.status()).routes.applied, false, '缺 genzai-paint 的旧块不算完整旧路由块');
+  fs.writeFileSync(patchFile, legacyBlock, 'utf8');
   config.subsystems.qq.model = 'genzai-qq/deepseek-flash';
   const legacyMode = await service.status();
   assert.equal(legacyMode.systems.qq.mode, 'legacy-route', '旧配置里的 genzai-qq/... 只读识别为历史路由');

@@ -25,11 +25,11 @@ function ok(cond, label) {
 }
 
 // 1) 目录本身
-ok(SUBSYSTEM_IDS.join(',') === 'main,qq,wechat,bili,work,paint', 'catalog 顺序 main/qq/wechat/bili/work/paint（P73-S2 加第六面）');
+ok(SUBSYSTEM_IDS.join(',') === 'main,qq,wechat,bili,work,paint,game', 'catalog 顺序 main/qq/wechat/bili/work/paint/game（P80-S6 加第七面）');
 ok(Object.keys(SUBSYSTEM_LABELS).join(',') === SUBSYSTEM_IDS.join(','), 'labels 与 ids 同源');
-ok(DEPENDENT_IDS.join(',') === 'qq,wechat,bili,work,paint', '依赖主循环的子系统');
+ok(DEPENDENT_IDS.join(',') === 'qq,wechat,bili,work,paint,game', '依赖主循环的子系统');
 ok(DISPATCHER_IDS.join(',') === 'main,qq,wechat,bili,work', '能派命令的子系统（画画不派单）');
-ok(WRITEBACK_IDS.join(',') === 'qq,wechat,bili,work,paint', '能回写 running 的子系统');
+ok(WRITEBACK_IDS.join(',') === 'qq,wechat,bili,work,paint', '能回写 running 的子系统（游戏不写回写：它自己说，不交工单）');
 ok(subsystemDef('bili')?.label === 'B站' && subsystemDef('nope') === null, 'subsystemDef 查表');
 ok(isSubsystemId('work') === true && isSubsystemId('nope') === false, 'isSubsystemId');
 
@@ -61,11 +61,19 @@ ok(sessionKeyFor('main') === 'subsystem:main', '主循环 key');
 ok(sessionKeyFor('work', 't1') === 'subsystem:work:t1', '工作 key 带 task');
 ok(sessionKeyFor('bili') === 'bili', 'B站 key');
 ok(sessionKeyFor('paint') === 'subsystem:paint', '画画 key');
+// P80-S6：游戏 key = subsystem:game[:<gameId>]，只认 mc / mindustry。
+ok(sessionKeyFor('game') === 'subsystem:game', '游戏 key（不带 gameId）');
+ok(sessionKeyFor('game', 'mc') === 'subsystem:game:mc', '游戏 key 带 mc');
+ok(sessionKeyFor('game', 'mindustry') === 'subsystem:game:mindustry', '游戏 key 带 mindustry');
+ok(sessionKeyFor('game', 'lol') === 'subsystem:game', '未知 gameId 回落不带后缀');
 ok(parseSubsystemKey('subsystem:main')?.id === 'main', '解析 subsystem:main');
 ok(parseSubsystemKey('subsystem:bili')?.id === 'bili', '解析 subsystem:bili');
 ok(parseSubsystemKey('bili')?.id === 'bili', '解析旧 bili key');
 ok(parseSubsystemKey('subsystem:work:t1')?.taskId === 't1', '解析 work task');
 ok(parseSubsystemKey('subsystem:paint')?.id === 'paint', '解析 subsystem:paint');
+ok(parseSubsystemKey('subsystem:game:mc')?.gameId === 'mc', '解析 subsystem:game:mc');
+ok(parseSubsystemKey('subsystem:game:mindustry')?.id === 'game', '解析 subsystem:game:mindustry');
+ok(parseSubsystemKey('subsystem:game:lol') === null, '未知 gameId 后缀不接受');
   ok(parseSubsystemKey('paint')?.id === 'paint', '解析兼容短 key paint');
 ok(parseSubsystemKey('group:123')?.kind === 'qq', '解析 QQ 群');
 ok(parseSubsystemKey('subsystem:qq') === null, 'subsystem:qq 仍不接受（QQ 走群/私聊 key）');

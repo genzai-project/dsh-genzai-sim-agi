@@ -13,16 +13,16 @@
 ## 0. 一句话
 
 GENZAI = **一个 DSH 插件 + 一个独立桥接进程 + 两个 MCP server（genzai / paint）** 的本地智能体运行环境。
-控制台在 DSH 左侧栏；角色/记忆/技巧在 `data/`；主循环/QQ/微信/B站/工作/画画是同一个我的六个子系统（六个面），各有自己的会话、开关、提示词面与工具面，工作负责改文件。
+控制台在 DSH 左侧栏；角色/记忆/技巧在 `data/`；主循环/QQ/微信/B站/工作/画画/游戏是同一个我的七个子系统（七个面），各有自己的会话、开关、提示词面与工具面，工作负责改文件。
 
 **P45 内核（P45 当时口径，已被 P74 取代 → 见 §3.3 与 ROLE-RUNTIME）**：主循环一个长回合 + 5 分钟心跳 + 任务台账（不靠 tick prompt）；QQ 主人私聊 3 分钟热窗口 + `mode:'steer'` 插话；B站/画画/工作三态 `off/ondemand/always` 按需启停；六面提示词共用九节脊梁（`registry`/段数/布局最新值见 `PROJECT-STATE.md` 与 `PROMPT-SPEC.md`）；开关页“启动/停止”同时写 `enabled` 与 `mode`。R10 真机未验，`turnStopping` 默认关。
 
-**P73 微信（第六个子系统；默认关；代码/离线验证到 S9，真实微信 4.2.0.53 真机待主人验收）**：新增独立 Python 小助手 `wechat-helper/`（Python 3.12，专用 venv，只监听 `127.0.0.1` 随机端口 + 每次启动随机令牌；只做手和眼：读历史/收发/取媒体/读朋友圈，不带模型/人设/记忆），桥接 `src/bridge/wechat/*` 管入站/历史/唤醒/DSH 会话/交接/outbox/审计/小助手托管，`genzai-wechat` 预设 + 守卫把工具面限制为 `wx_*`（18 个）+ 受限 `home_*` + 只读 `web_*` + `ask_user_question`/`todo_write`。三名单（黑名单优先、管理员私聊豁免、管理员不绕过群白名单）、群内只在被 @/叫名字/引用时醒（自由插话默认关）、分条/引用/节奏/限频、受控媒体库/表情语义、ASR/TTS 默认关、朋友圈只读快照与默认关的自动公开动作；不主动搭话、不本地执行、手机端不含微信。真实适配层当前只有 UIA 发送且会碰前台，多项能力返回 `FEATURE_DISABLED`；详见 [`WECHAT.md`](WECHAT.md)、[`WECHAT-PROTOCOL.md`](WECHAT-PROTOCOL.md)。
+**P73 微信（当时第六个子系统；默认关；代码/离线验证到 S9，真实微信 4.2.0.53 真机待主人验收）**：新增独立 Python 小助手 `wechat-helper/`（Python 3.12，专用 venv，只监听 `127.0.0.1` 随机端口 + 每次启动随机令牌；只做手和眼：读历史/收发/取媒体/读朋友圈，不带模型/人设/记忆），桥接 `src/bridge/wechat/*` 管入站/历史/唤醒/DSH 会话/交接/outbox/审计/小助手托管，`genzai-wechat` 预设 + 守卫把工具面限制为 `wx_*`（18 个）+ 受限 `home_*` + 只读 `web_*` + `ask_user_question`/`todo_write`。三名单（黑名单优先、管理员私聊豁免、管理员不绕过群白名单）、群内只在被 @/叫名字/引用时醒（自由插话默认关）、分条/引用/节奏/限频、受控媒体库/表情语义、ASR/TTS 默认关、朋友圈只读快照与默认关的自动公开动作；不主动搭话、不本地执行、手机端不含微信。真实适配层当前只有 UIA 发送且会碰前台，多项能力返回 `FEATURE_DISABLED`；详见 [`WECHAT.md`](WECHAT.md)、[`WECHAT-PROTOCOL.md`](WECHAT-PROTOCOL.md)。
 **P46 控制台**：`记忆 → 瞬时` 是主人和主循环的对话终端；主循环用 `home_console_say` 回话，wait 新增 `console` 事件 + `console-inbox`；思考折叠、流式开关、80 条/空闲回放；短时 `console` 场景「主循环」，主循环/QQ 主人私聊可见，群聊/普通私聊/B站/工作不可见。
 **P55 事件树/瘦身（真机细项按 MORNING-2 抽查）**：运行时模式固定 `reserved2`；`chat`/`reserved`/`closed-agent` 分支和每 5 秒读模式删除，旧值启动时一次性迁移；旧社交状态机/chat 上下文/僵尸配置清掉；P55 当时提示词注册表 39 / 100 段（P73 当前值见 `PROJECT-STATE.md`）；QQ 事件收 4 类（首次/被叫/定时/补历史 + 兜底）+ 中文场景；除工作外每个会话首次完整、后续短续接（`turn` + `spine-continue`）；会话技巧每群/每私聊一份（`qq-notes/` + `home_qq_note`）；同类账号只留代码硬闸，配置进「系统 → 同类账号保护」。
 **P56 手机端（R12 起；R13 收口）**：默认关闭的局域网手机网关（端口 3199）+ PWA
 （`/m/`）+ 电脑端「系统 → 手机端」页；手机和电脑控制台进**同一条主循环**，控制面只白名单
-（五个既有子系统 + QQ 桥接启停/重启，不含微信）；ta→手机 `home_mobile_send`（只 main、只命令产物）。**手机端不是第七个子系统**，
+（五个既有子系统 + QQ 桥接启停/重启，不含微信）；ta→手机 `home_mobile_send`（只 main、只命令产物）。**手机端是第二窗口，不是子系统（P80 七面之后也不是第八个）**，
 不新建会话/提示词面/危险工具。协议见 [MOBILE-PROTOCOL](MOBILE-PROTOCOL.md)，用户指南见 [MOBILE](MOBILE.md)。
 **P58 角色之家 + 多角色**：角色卡 173→核心 107/冷门 66（默认隐藏可补全）；内心首启块 ≤450 字、
 之后按指纹只发变化；技巧首轮注入本场景书单 ≤7 本（6 小时冷却、每会话每本一次）；记住最近窗口分宽窄、
@@ -70,7 +70,7 @@ DSH Desktop / Electron
 | 7 | 成品只能从「交付清单」发，且只发主人私聊（P41，`qq_send_file` 无路径参数） | 角色被注入后把本机配置/任意文件传出去 |
 | 8 | 微信面（P73）没有任何本地执行/电脑操作工具：只 `wx_*` + 受限 `home_*` + 只读 `web_*` + `ask_user_question`/`todo_write`；只有 `wx_*` 发送工具能发，且发送链在桥接层复核三名单/敏感/路径/限频/受控媒体；账号守卫只认绑定的小号，微信版本不是 4.2.0.53 拒发 | 被群友/联系人注入后读本机文件、借小号群发或发到未授权对象；模型以为说了其实没发 |
 
-## 3. 六个面（六个子系统会话族）
+## 3. 七个面（七个子系统会话族）
 
 | 面 | 触发 | 工具面 | 关键约束 |
 | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ DSH Desktop / Electron
 
 > **上表已被 P74 取代的旧口径（原文保留；现行见 §3.3）**：主循环触发不再是「心跳/命令/记忆/交接」而是事件驱动长等待 + 主循环专属自驱节律；不再有固定「30/35 万上下文交接」；微信工具面已加入 `wx_wait_for_messages` 并移除 `ask_user_question`/`todo_write`/第三方压缩（聊天面工具面按能力开关动态给）；B站/画画/QQ/微信聊天等待统一走 `src/conversation/*` 引擎，群聊按逐群 `called|online`。
 
-> **手机端是「ta 的房间 / 第二窗口」，不是第七个面/子系统**：它没有独立会话，不占 `subsystems.catalog`；手机消息进主循环，
+> **手机端是「ta 的房间 / 第二窗口」，不是第八个面/子系统**（P80 七面之后）：它没有独立会话，不占 `subsystems.catalog`；手机消息进主循环，
 > 控制面只允许五个既有子系统（主循环/QQ/B站/工作/画画，不含微信）+ QQ 桥接的少量动作；只允许**主人的设备和角色**接入。P56 不改六面结构，P73 也不给手机加微信入口。
 
 ### 3.2 角色名册与运行身份（P58 起；P59 扩到多通道/分账/群聊；P60 收敛为单指针）
@@ -256,7 +256,7 @@ Ollama 启动先探 `/api/version`，默认 `serve`（本机 0 控制台；`tray
 - **B站**：生物钟 + 9 类事件 + 主循环命令；事件优先于生物钟，到线换段。
 - **工作**：6 个阶段（审阅/计划/待码/危险确认/执行/等关键节点）；**画画**：只按主循环派单。
 - **微信入站闸门链（P73）**：开关/绑定 → 小助手 `/health`（版本 `4.2.0.53`、登录、账号）→ 轮询会话/消息（`msgId` 去重、短窗合并去抖、游标持久化）→ 三名单（黑名单优先 → 管理员 → 白名单 → 其余拒绝；群须群白名单）→ 私聊有消息就醒 / 群聊被 @、叫名字或引用（自由插话默认关）→ 记历史/未读 → 会话令牌 + 唤醒 prompt/续接 → DSH `genzai-wechat` 回合 → `wx_*` 工具 → 发送硬闸（令牌/名单/敏感/路径/分条/限频）→ outbox → 小助手 → 审计；回合进行中再来消息排队等下一轮，同会话绝不并发两个回合。
-- **场景**：`src/prompt-scenarios.js` 定义 30 个场景（main 2 / qq 5 / wechat 5 / bili 11 / work 6 / paint 1），
+- **场景**：`src/prompt-scenarios.js` 定义 34 个场景（main 2 / qq 5 / wechat 5 / bili 11 / work 6 / paint 1 / game 4），
   `planFor` 接受 `scenario` 并派生 stage/event；页面与提示词只用中文场景名，不露 `qq:reason:*` / `bili:*`。
 - **首次/续接**：段元数据 `turn`（first/continue/both），`spine-continue` 只在续接注入；
   主循环 bootstrap 实测 **3932 字**（框架 3599 + 内心块 331，P58）、tick **704 字**（内心无变化）/
@@ -275,7 +275,7 @@ Ollama 启动先探 `/api/version`，默认 `serve`（本机 0 控制台；`tray
 > 与关系表 [ROLE-RUNTIME-RELATIONS.md](ROLE-RUNTIME-RELATIONS.md)。契约全文 [ROLE-RUNTIME.md](ROLE-RUNTIME.md)（§11 交付与检查、§13 S7、§14 S8–S10）。
 > 重生成 `node scripts/gen-role-architecture.mjs`；校验 `node scripts/test-role-architecture-delivery.mjs`（改注册表漏登记/图缺条目/尺寸/幂等失败即红）。
 
-- **六面不变**：主循环 / QQ / 微信 / B站 / 工作 / 画画 = 六子系统（`src/subsystems/catalog.js` 唯一名单）；文字/视频/音乐是能力页（主人控制面）；手机端「ta 的房间」是第二窗口与内围特例，不是第七个子系统。每个面的运行层元数据（preset/profile/页面/状态源/控制源/会话持续形态/记忆角色/是否受总闸）登记在 `src/role-runtime/catalog.js`（页面 10 个：6 面 + 1 个能力页通用渲染器 + 手机电脑页 + 手机 PWA）。
+- **七面不变**：主循环 / QQ / 微信 / B站 / 工作 / 画画 / 游戏 = 七子系统（`src/subsystems/catalog.js` 唯一名单；游戏默认关、标「实验」）；文字/视频/音乐是能力页（主人控制面）；手机端「ta 的房间」是第二窗口与内围特例，不是第八个子系统。每个面的运行层元数据（preset/profile/页面/状态源/控制源/会话持续形态/记忆角色/是否受总闸）登记在 `src/role-runtime/catalog.js`（页面按 7 面 + 1 个能力页通用渲染器 + 手机电脑页 + 手机 PWA）。
 - **生命总闸**：`life.json`（`awake|sleeping`、多闹铃 once|daily、错过补醒一次）唯一写 = `lib/role-runtime/life-store.js`/`life-service.js`；睡眠只结束当前回合、保留同一 DSH 会话；仅 `alarm.due` 与 `owner.wake-now` 可唤醒；六面新回合/对外发送/新动作/派单冻结，在途到安全点收住；醒后 `mainWakeQueue` 重放 + 既有队列恢复；主人可看/改/取消闹铃与立刻唤醒，没有强制入睡入口。
 - **节律**：只主循环；状态心跳零模型、`self` 默认 30 分钟、`active` 5–10 分钟（有活）；睡眠/安静/预算/冷却不唤醒；节律包 ≤600 字。
 - **统一聊天**：`src/conversation/{engine,store,runtime}.js` 被 QQ/微信/手机群共用——连续 5 分钟静默零模型 `cancelTurn` 收尾（不补拜拜）、新消息重置静默、补发提醒 ≤2、active lease、定向事件（`home_mailbox → conversation:<key>`）；`src/pacing.js` 按上一条字数动态节奏；手机自家 PWA 显示「对方正在输入…」，QQ 不做；微信草稿占位默认关（R30 真机未显示输入中，主人判定微信侧限制、保留设计）。
@@ -304,12 +304,12 @@ Ollama 启动先探 `/api/version`，默认 `serve`（本机 0 控制台；`tray
 
 - 三层：agent preset（身份/硬边界）+ 注入层段（当前 `registry` 与段数见 `PROJECT-STATE.md`；P73 为 registry 40 / 118 段）+ 运行时 provider。
 - 每个板块一份有序布局；段可启用/排序/编辑/按板块独立覆盖；类型 1 全文 / 2 指针 / 3 模板 / 4 短值 / 5 工具（P73 类型分布 42/2/50/19/5）。
-- 注入按「场景」走：六面 30 个场景（页面只显示中文名），`planFor({scenario})` 派生 stage/event；
+- 注入按「场景」走：七个面 34 个场景（页面只显示中文名），`planFor({scenario})` 派生 stage/event；
   旧 `stage/event` 调用仍兼容。
 - 段元数据带 `turn`：`first` 只首次、`continue` 只续接、`both` 都进；工作固定首次。
 - 注册表现状（P73）：118 段（按 scope：全局 9 / main 11 / QQ 20 / **微信 18** / B站 33 / 工作 17 / 画画 10）；
   默认布局 main 19 / qq 28 / **wechat 26** / bili 42 / work 23 / paint 17；退役段 0，旧 QQ reason 段 0；运行时支持 30→40 迁移，更老 store 走离线脚本。
-- **P44 身份**：六个布局最前都是 `self-who`（唯一写“你是{角色名}”）+ `self-unity`（同一个我的六个子系统）；
+- **P44 身份**：各面布局最前都是 `self-who`（唯一写“你是{角色名}”）+ `self-unity`（同一个我的多个子系统；当时六个，P80 起七个）；
   其余出厂正文/preset/运行时 prompt 第一人称“我是…/我先…/我不…”。
 - 安全只两处：每板块自己的边界 + 所有系统共用的 `data/hard-boundary.md`。
 - 详细规范 [PROMPT-SPEC](PROMPT-SPEC.md)，类型表 [PROMPT-TYPES](PROMPT-TYPES.md)。

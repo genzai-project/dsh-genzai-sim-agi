@@ -1,6 +1,6 @@
 /**
  * @file src/prompt-segments/layouts.js
- * @role 提示词九节顺序 / 每节段 id / 六面默认布局（纯数据 + 两个纯函数）；只搬不改，值与顺序与 P62-R4 前一致。
+ * @role 提示词九节顺序 / 每节段 id / 七面默认布局（纯数据 + 两个纯函数）；只搬不改，值与顺序与 P62-R4 前一致。
  * @exports SPINE_SECTION_ORDER, SPINE_SECTION_IDS, SPINE_LAYOUTS, DEFAULT_LAYOUTS, spineSectionOf, defaultLayoutFor
  * @depends 无（纯数据；不要 import prompt-modules.js，避免循环依赖）
  * @note P62-R5：布局数据从注册表/IO 里外置，行为不变；等价快照在 scripts/test-prompt-segments.mjs。
@@ -15,17 +15,17 @@ export const SPINE_SECTION_ORDER = Object.freeze([
 export const SPINE_SECTION_IDS = Object.freeze({
   1: Object.freeze(['self-who']),
   2: Object.freeze(['self-unity', 'project-map']),
-  3: Object.freeze(['main-head', 'qq-head', 'wechat-head', 'bili-wake-head', 'work-head', 'paint-head', 'qq-expression', 'qq-language-mode', 'bili-language-mode', 'wechat-expression']),
+  3: Object.freeze(['main-head', 'qq-head', 'wechat-head', 'bili-wake-head', 'work-head', 'paint-head', 'game-head', 'game-mode', 'qq-expression', 'qq-language-mode', 'bili-language-mode', 'wechat-expression']),
   4: Object.freeze([
     'spine-loop', 'spine-recovery', 'spine-task-ledger',
     'main-framework', 'qq-framework', 'qq-wake-steps', 'qq-takeover',
     'wechat-framework', 'wechat-wake-steps',
     'bili-framework', 'bili-steps', 'bili-silent-mode', 'bili-diary-push', 'bili-takeover',
-    'work-framework', 'paint-framework',
+    'work-framework', 'paint-framework', 'game-framework',
   ]),
-  5: Object.freeze(['main-tools', 'qq-tools', 'wechat-tools', 'bili-tools', 'bili-command-table', 'work-tools', 'paint-tools']),
-  6: Object.freeze(['main-boundary', 'qq-boundary', 'wechat-boundary', 'bili-boundary', 'bili-attack', 'work-boundary', 'paint-boundary', 'backend-capabilities']),
-  7: Object.freeze(['main-checklist', 'main-expression', 'qq-checklist', 'qq-alignment', 'wechat-checklist', 'bili-checklist', 'bili-alignment', 'work-checklist', 'paint-checklist', 'memory-digest']),
+  5: Object.freeze(['main-tools', 'qq-tools', 'wechat-tools', 'bili-tools', 'bili-command-table', 'work-tools', 'paint-tools', 'game-tools']),
+  6: Object.freeze(['main-boundary', 'qq-boundary', 'wechat-boundary', 'bili-boundary', 'bili-attack', 'work-boundary', 'paint-boundary', 'game-boundary', 'backend-capabilities']),
+  7: Object.freeze(['main-checklist', 'main-expression', 'qq-checklist', 'qq-alignment', 'wechat-checklist', 'bili-checklist', 'bili-alignment', 'work-checklist', 'paint-checklist', 'game-recap', 'game-memory', 'memory-digest']),
   8: Object.freeze([
     'main-time', 'main-token', 'main-tick-head', 'spine-heartbeat', 'spine-continue',
     'qq-time', 'qq-token', 'qq-status', 'qq-notes', 'qq-initial-prompt',
@@ -39,6 +39,7 @@ export const SPINE_SECTION_IDS = Object.freeze({
     'work-time', 'work-token', 'work-task', 'work-plan', 'work-dirs', 'work-code',
     'work-outside-code', 'work-now', 'work-now-review', 'work-now-plan', 'work-now-code', 'work-now-waiting',
     'paint-time', 'paint-token', 'paint-task', 'paint-inbox', 'paint-now',
+    'game-status', 'game-events', 'game-time', 'game-token', 'game-now',
   ]),
   9: Object.freeze(['spine-address-book', 'bili-materials']),
 });
@@ -104,6 +105,16 @@ export const SPINE_LAYOUTS = Object.freeze({
     'spine-loop', 'spine-recovery', 'paint-framework',
     'paint-tools', 'paint-boundary', 'backend-capabilities', 'paint-checklist',
     'paint-time', 'paint-token', 'paint-task', 'paint-inbox', 'paint-now', 'spine-continue',
+    'spine-address-book',
+  ]),
+  // P80-S6：游戏面九节脊梁（20 段）。身份 → 同一个我 → 这一面/档位 → 循环/框架 → 能做 →
+  // 不能做 → 记事/协作（复盘/记忆）→ 这一轮（现状/事件/时间/令牌）→ 地址簿。
+  game: Object.freeze([
+    'self-who', 'self-unity', 'game-head', 'game-mode',
+    'spine-loop', 'spine-recovery', 'game-framework',
+    'game-tools', 'game-boundary', 'backend-capabilities',
+    'game-recap', 'game-memory', 'memory-digest',
+    'game-status', 'game-events', 'game-time', 'game-token', 'game-now', 'spine-continue',
     'spine-address-book',
   ]),
 });

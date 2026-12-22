@@ -8,7 +8,7 @@
 
 | 叫法 | 指什么 | 不要写（门禁 id） |
 | --- | --- | --- |
-| **六子系统** | 主循环 / QQ / 微信 / B站 / 工作 / 画画；唯一清单 `src/subsystems/catalog.js` | 六个面、把能力页算成子系统 |
+| **七子系统** | 主循环 / QQ / 微信 / B站 / 工作 / 画画 / 游戏（默认关、标「实验」）；唯一清单 `src/subsystems/catalog.js` | 六个面、把能力页算成子系统、把手机端算成子系统 |
 | **技能组七页** | 文字 / 观影 / 听音 / 画画 / 发声 / 桌宠 / 工作（内部 id 仍为 text/video/music/paint/voice/pet/work，不搬家）；前三页目录 `src/capabilities/catalog.js`，其余是子系统页或桌宠页——技能页不是子系统，也不给它们单开会话 | 旧显示名导航（`oldlabels`；见下方“门禁 id 与规则一一对应”）、重排主结构、新建页面 |
 | **能力页** | 文字 / 观影 / 听音；目录 `src/capabilities/catalog.js`，不是子系统、没有自己的会话 | 把能力页算成子系统、给能力页单开会话 |
 | **技巧** | 角色之家的经验本：ta 从经历中总结的做事经验（何时用哪项能力、做成过的步骤怎么复用）；与技能组分开 | 把技巧当第七个技能页、把技能页写成子系统 |
@@ -18,7 +18,7 @@
 | **角色卡** | 六维自我描述 + 角色之家数据 | 人格卡（旧称）、卡片配置页 |
 | **运行身份** | 当前在跑/前台/执行三概念合一 | 当前角色、前台角色、执行身份（三者混用） |
 | **GENZAI** | 项目名 | 旧产品名（`surfcore`）、旧路径前缀 |
-| **工具短名 / 全名** | 短名 `home_*`；全名 `mcp__genzai__*` / `mcp__paint__*` | 第三种前缀、带产品名的工具名 |
+| **工具短名 / 全名** | 短名 `home_*` / `game_*`；全名 `mcp__genzai__*` / `mcp__paint__*` / `mcp__game__*`（三套前缀，见 `docs/TOOL-SURFACE.md`） | 自造第四种前缀、带产品名的工具名 |
 | **前身 / 旧版 / 历史** | 先后版本的说法 | 旧代际叫法（`predecessor`） |
 | **当前版本 / 本项目** | 自称 | 旧自称（`generation`） |
 | **旧扩展退场** | 旧扩展页/装载器/路由已移除；新接入只按 `docs/CAPABILITY-ADAPTERS.md`（适配器标准）登记 | 旧扩展页/装载器代码标识回流（`extensions`） |
@@ -36,7 +36,7 @@
 
 | 事实 | 唯一写处 | 派生方式 | 校验门禁 | 只读引用处 |
 | --- | --- | --- | --- | --- |
-| 六子系统清单 | `src/subsystems/catalog.js` | 手写；已门禁（清单小、改动少，不自动产出） | `scripts/test-subsystems-catalog.mjs` | `docs/SUBSYSTEMS.md` |
+| 七子系统清单 | `src/subsystems/catalog.js` | 手写；已门禁（清单小、改动少，不自动产出） | `scripts/test-subsystems-catalog.mjs` | `docs/SUBSYSTEMS.md` |
 | 角色运行层契约（事件源/记忆策略/工具能力/提示词层级/页面） | `src/role-runtime/`（catalog/event-catalog/memory-policy/tool-catalog/prompt-catalog/life/rhythm/chat-policy/index）+ `docs/ROLE-RUNTIME.md` | 注册表手写纯模块（S2–S7 已接线到执行层）；架构图与关系表是生成物：`scripts/gen-role-architecture.mjs`（`--check` 只校验；Mermaid 与 SVG/PNG/关系表同源，PNG 光栅器 `scripts/render-role-architecture.py`） | `scripts/test-role-architecture.mjs`、`scripts/test-role-architecture-delivery.mjs`、`scripts/gen-role-architecture.mjs` | `docs/ROLE-RUNTIME-RELATIONS.md`、`docs/architecture/P74-role-runtime.mmd`、`docs/architecture/P74-role-runtime.svg`、`docs/architecture/P74-role-runtime.png`、`docs/ARCHITECTURE.md` |
 | 能力目录 | `src/capabilities/catalog.js` | 生成：`scripts/gen-capabilities.mjs`（`--check` 校验；前端 05b 是产物，NAV/PAGES 派生在 `plugins/dsh-genzai-sim-agi/src-ui/05c-capability-helpers.js`） | `scripts/test-capability-catalog.mjs`（C6''/C6'） | `plugins/dsh-genzai-sim-agi/src-ui/05b-capabilities.js` |
 | 参数默认值 | `src/config-defaults.js`（运行时 `loadConfig` 与示例同源，P75-R3 起） | 生成：`scripts/gen-config-example.mjs`（`--check` 校验；说明在 `scripts/config-example.template.json`） | `scripts/test-config-defaults-sync.mjs`（含运行时兜底比对）、`scripts/check-config-keys.mjs` | `config.example.json`、`src/bridge/config-io.js`、`plugins/dsh-genzai-sim-agi/src-ui/05-schema.js` |

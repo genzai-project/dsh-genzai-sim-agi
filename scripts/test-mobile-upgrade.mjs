@@ -412,7 +412,7 @@ try {
   ok(8 * 1024 * 1024 <= fromDisk.config.imageMaxBytes, '8MB：仍在旧配置的图片上限内');
 
   // ── ⑥ home_mobile_send 行为不变 ────────────────────────────────────────
-eq(TOOL_GENERATION, 16, '工具代际：14（P74-R11；上代 12 为 P74-R7；手机协议不变）');
+eq(TOOL_GENERATION, 17, '工具代际：17（P80-S6 第七子系统「游戏」新增 home_game + mcp__game__*；手机协议不变）');
   eq(allowedToolFor('main', 'mcp__genzai__home_mobile_send'), true, 'home_mobile_send：main 可用');
   eq(allowedToolFor('bili', 'mcp__genzai__home_mobile_send'), false, 'home_mobile_send：bili 仍不可用');
   eq(allowedToolFor('paint', 'mcp__genzai__home_mobile_send'), false, 'home_mobile_send：paint 仍不可用');

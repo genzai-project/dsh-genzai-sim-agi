@@ -108,8 +108,8 @@ ok(deepSame(example.mobile, DEFAULT_MOBILE), '示例 mobile 段必须等于 lib/
 ok(deepSame(example.music, DEFAULT_MUSIC), '示例 music 段必须等于 lib/music-config.js 的 DEFAULT_MUSIC');
 // R3 手工对齐的 3 键：现在由 DEFAULT_KERNEL_CONFIG 生成，值必须仍是 true/五项/true。
 ok(example.kernel.steerQq === true, 'kernel.steerQq 生成后仍为 true');
-// P73-S2：默认脊梁面加第六面 wechat（main/qq/wechat/bili/paint/work，共六项）。
-ok(deepSame(example.kernel.spinePlatforms, ['main', 'qq', 'wechat', 'bili', 'paint', 'work']), 'kernel.spinePlatforms 生成后为六项（含 wechat）');
+// P80：默认脊梁面加第七面 game（main/qq/wechat/bili/paint/work/game，共七项）。
+ok(deepSame(example.kernel.spinePlatforms, ['main', 'qq', 'wechat', 'bili', 'paint', 'work', 'game']), 'kernel.spinePlatforms 生成后为七项（含 game）');
 ok(example.kernel.ondemand === true, 'kernel.ondemand 生成后仍为 true');
 
 // 默认值树不可被调用方改坏（readDefaultConfig 返回新对象）。

@@ -22,7 +22,8 @@ import {
 } from '../../../src/model-prices.js';
 
 // P73-S5：加微信桶（main/qq/wechat/bili/work/paint/other）；旧状态缺 wechat 时 normalizeCategories 自动补 0。
-export const CATEGORY_KEYS = ['main', 'qq', 'wechat', 'bili', 'work', 'paint', 'other'];
+// P80-S6：再加游戏桶（game 在 paint 之后、other 之前）；旧状态缺 game 同样补 0。
+export const CATEGORY_KEYS = ['main', 'qq', 'wechat', 'bili', 'work', 'paint', 'game', 'other'];
 export const isPlainObject = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
 export const num = (v, fallback = 0) => (Number.isFinite(Number(v)) ? Number(v) : fallback);
 export const clamp0 = (v) => Math.max(0, Number(v) || 0);
@@ -35,6 +36,7 @@ export function emptyCategories() {
     bili: { cost: 0, tokens: 0 },
     work: { cost: 0, tokens: 0 },
     paint: { cost: 0, tokens: 0 },
+    game: { cost: 0, tokens: 0 },
     other: { cost: 0, tokens: 0 },
   };
 }

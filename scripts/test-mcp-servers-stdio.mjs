@@ -149,7 +149,12 @@ for (const { serverName, script } of SERVERS) {
 //           去 wake 并加 alarmId、changes 说明）；实测 main 25,951 / qq 39,147 / bili 18,661 / work 15,426，
 //           bili/work 预算按实测上调约 1%（18,850 / 15,550）；main/qq 原预算仍够，不放大。
 // P76-S2：新增 home_capability（统一能力入口，仅 main；描述 + 参数 schema）；实测 main 27,073，预算按实测上调约 1%（27,400）。
-const BUDGET = { main: 27400, qq: 39300, bili: 18850, work: 15550 };
+// P80-S6：新增 home_game（仅 main，游戏面控制面）。先把工具描述/参数说明压到最短（保留默认关/不代打/
+//          不操控本体/新测试存档/动作列表），home_game 单项仍占 1,022 字符；实测 main 28,423。
+//          换算可知：main 去掉 home_game 后是 27,401，已经比 P76-S2 的 27,400 多 1 字——所以这次不是
+//          「再压几句就够」，旧预算本身已被其它工具吃满，home_game 只能靠预算按实测上调消化。
+//          仍按历史口径「实测 + 约 1%」：28,423 → 28,700（留 277 字，约 0.97%，不是无上限放宽）。
+const BUDGET = { main: 28700, qq: 39300, bili: 18850, work: 15550 };
   const FORBIDDEN = [/\*\*/, /C:\\/i, /~\/\.dsh/i, /Bearer\s/i, /token\s*=/i];
   for (const [scope, cap] of Object.entries(BUDGET)) {
     const tools = await listTools('src/mcp-snowluma-safe.js', { GENZAI_TOOL_SCOPE: scope });

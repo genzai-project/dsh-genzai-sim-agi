@@ -599,7 +599,7 @@
         { key: "music", title: "音乐歌词", value: hear ? capabilityHearStateLabel(summary.music) : "未读取", tone: hear ? capabilityHearStateTone(summary.music) : "", sub: hear ? `HeartTranscriptor · ${summary.music === "ready" ? "隔离侧车 · 本地免费" : ((hearModels.music && hearModels.music.reason) || "真机冒烟未验证；不报已支持歌词")}` : "接口没有返回新听音栈状态（hear）；不当作可用" },
         { key: "separate", title: "人声分离", value: hear ? capabilityHearStateLabel(summary.separate) : "未读取", tone: hear ? capabilityHearStateTone(summary.separate) : "", sub: "Mel-Band RoFormer · 本地 · 44.1kHz 立体声；人声/伴奏分开" },
         { key: "track", title: "音轨抽取", value: hear ? capabilityHearStateLabel(summary.track) : "未读取", tone: hear ? capabilityHearStateTone(summary.track) : "", sub: "ffmpeg / ffprobe · 受控提取 16kHz 单声道 WAV；只读原文件" },
-        { key: "diarize", title: "分说话人", value: hear ? capabilityHearStateLabel(summary.diarize) : "未读取", tone: hear ? capabilityHearStateTone(summary.diarize) : "", sub: hear ? `MOSS · ${(hearModels.diarize && hearModels.diarize.reason) || "Transcribe-Diarize 冒烟未验证前不报可用"}` : "接口没有返回新听音栈状态（hear）；不当作可用" },
+      { key: "diarize", title: "分说话人", value: hear ? capabilityHearStateLabel(summary.diarize) : "未读取", tone: hear ? capabilityHearStateTone(summary.diarize) : "", sub: hear ? `MOSS · ${(hearModels.diarize && hearModels.diarize.reason) || "合成双声线真机冒烟通过（两个说话人、4 段带时间码）；真人准确率未验"}` : "接口没有返回新听音栈状态（hear）；不当作可用" },
         { key: "cloud", title: "云端备选", value: hearCloudValue, tone: "", sub: hearCloudSub },
       ];
 

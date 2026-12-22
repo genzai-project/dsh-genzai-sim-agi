@@ -41,8 +41,10 @@ try {
   // P76-S4：接入本机听音 5 个本地适配器（audiocpp asr/sep/track、moss 分人、hearttranscriptor 音乐）后，生产发现 = 示例 + Qwen4 + 5 个听音 = 7。
   // P76-S5：发声接入后新增 local.audiocpp.tts（本地 VoxCPM2 说话）+ cloud.minimax.tts + cloud.volcengine.tts（云端一主一备，付费默认不可调用）。
   // P76-S6：画画接入后新增 local.comfyui.paint（本机 ComfyUI 图片+视频，免费）+ dsh.video.minimax（DSH MiniMax H3 按秒付费，默认不启用）；MuzeAI 生图价格未知未注册。
-  const expectedIds = ['local.example.echo', 'local.dsh.qwen4', 'local.dsh.ollama', 'local.audiocpp.asr', 'local.audiocpp.sep', 'local.audiocpp.track', 'local.moss.diarize', 'local.hearttranscriptor.music', 'local.video.pipeline', 'local.audiocpp.tts', 'local.audiocpp.song', 'cloud.minimax.tts', 'cloud.volcengine.tts', 'local.comfyui.paint', 'dsh.video.minimax'];
-  ok(reg.all().length === expectedIds.length && expectedIds.every((id) => ids.includes(id)) && reg.invalid().length === 0, `注册表：生产发现=${expectedIds.length} 个合规适配器（示例 + Qwen4 + P76-S4 听音 5 个 + 观影 1 个 + P76-S5 发声 4 个（含 D1 本地歌曲）+ P76-S6 画画 2 个）`);
+  // P80：新增 local.tela.h3（本机 Tela H3 出片，免费）+ local.mirli.tts（Mirli 发声/她自己的声音）+ local.comfyui.song（ComfyUI/ACE-Step 唱歌）。
+  const expectedIds = ['local.example.echo', 'local.dsh.qwen4', 'local.dsh.ollama', 'local.audiocpp.asr', 'local.audiocpp.sep', 'local.audiocpp.track', 'local.moss.diarize', 'local.hearttranscriptor.music', 'local.video.pipeline', 'local.audiocpp.tts', 'local.audiocpp.song', 'cloud.minimax.tts', 'cloud.volcengine.tts', 'local.comfyui.paint', 'dsh.video.minimax',
+    'local.tela.h3', 'local.mirli.tts', 'local.comfyui.song'];
+  ok(reg.all().length === expectedIds.length && expectedIds.every((id) => ids.includes(id)) && reg.invalid().length === 0, `注册表：生产发现=${expectedIds.length} 个合规适配器（示例 + Qwen4 + P76-S4 听音 5 个 + 观影 1 个 + P76-S5 发声 4 个（含 D1 本地歌曲）+ P76-S6 画画 2 个 + P80 Tela/Mirli/唱歌 3 个）`);
   ok(reg.get('local.dsh.qwen4')?.manifest.kind === 'model' && reg.get('local.dsh.qwen4')?.manifest.capabilities.some((c) => c.id === 'text'), 'Qwen4 适配器声明 text 能力');
   const health = await evaluateHealth({ manifest: reg.get('local.example.echo').manifest, hooks: reg.get('local.example.echo').hooks, probes: { runCheck: async () => ({ ok: false }) } });
   ok(health.state === 'unavailable' && health.reasons.some((r) => r.code === 'EXAMPLE_ONLY'), '示例健康恒为 unavailable(EXAMPLE_ONLY)：不是可用模型');

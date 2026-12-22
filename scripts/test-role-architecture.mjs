@@ -12,7 +12,7 @@
  *   3. `memory-policy.js`：定稿 13 行/三层语义、批准矩阵、classify/canRead fail-closed 与关键正反例。
  *   4. `tool-catalog.js`：能力 id/工具归属唯一；85 个 genzai MCP 静态工具一个不漏；各 profile 可见数量与 tool-scope 一致；
  *      当前已知偏差（QQ 误放行 home_language_mode、微信关闭能力仍静态注册等）被如实钉住而不是假装已修。
- *   5. `prompt-catalog.js`：四层注入/六面/边界段与现有 prompt 注册表和默认布局对得上。
+ *   5. `prompt-catalog.js`：四层注入/七面/边界段与现有 prompt 注册表和默认布局对得上。
  *   6. 角色运行层模块不直接 import fs（纯注册表）。
  *
  * 只读：不写任何文件、不读 data/、不联网、不启进程。
@@ -83,7 +83,7 @@ for (const item of rr.ROLE_CAPABILITY_PAGES) {
 
 const phone = rr.ROLE_PHONE_SURFACE;
 eq(phone.id, 'mobile-room', '手机端特例 id');
-ok(phone.kind === 'special-inner' && phone.isSubsystem === false, '手机端是 special-inner，不是第七子系统');
+ok(phone.kind === 'special-inner' && phone.isSubsystem === false, '手机端是 special-inner，不是第八个子系统');
 ok(phone.lifeGated === true && phone.mainOwned === false, '手机端受总闸、不持有总闸');
 ok(!SUBSYSTEM_IDS.includes(phone.id) && !CAPABILITY_IDS.includes(phone.id), '手机端 id 不混入六子系统/能力页');
 ok(phone.page.includes('/mobile/') && relExists(phone.page), '手机端 PWA 页面存在');
@@ -312,7 +312,8 @@ const universe = [...new Set([
   ...TS.QQ_TOOL_NAMES, ...TS.WX_TOOL_NAMES, ...TS.BILI_TOOL_NAMES, ...TS.VIDEO_TOOL_NAMES,
   ...TS.HOME_TOOL_NAMES, ...TS.GATEWAY_TOOL_NAMES, ...TS.WEB_TOOL_NAMES,
 ])];
-eq(universe.length, 87, 'tool-scope 静态 genzai MCP 工具全集 = 87（含 wx 19；P76-S2 新增 home_capability）');
+// P80-S6：新增主循环的游戏面入口 home_game → 87 → 88。
+eq(universe.length, 88, 'tool-scope 静态 genzai MCP 工具全集 = 88（含 wx 19；P80-S6 新增 home_game）');
 const uncovered = universe.filter((name) => !rr.toolCapabilityFor(name));
 eq(uncovered.length, 0, '每个静态 genzai MCP 工具都有且只有一个能力归属');
 const dupTools = [...toolsSeen.keys()].filter((name) => rr.TOOL_CAPABILITIES.filter((c) => c.tools.includes(name)).length !== 1);
@@ -323,7 +324,8 @@ const EXPECTED_VISIBLE = Object.freeze({
   // P74-R4：home_memory_access 开放给普通 QQ/微信会话（submit 自己的申请 / list 自己的授权）：qq 55→56，wechat 31→32。
   // P74-S5 R14：wechat 新增 wx_wait_for_messages → 32→33。
   // P76-S2：主循环新增 home_capability（只给 main）→ main 22→23。
-  main: 23, qq: 55, wechat: 33, bili: 17, paint: 12, work: 11, 'work-safe': 11, 'work-danger': 11, dev: 2,
+  // P80-S6：main 新增 home_game（23→24）；game 面只有受限 home_*（11 个，game_* 属另一个 MCP 服务，不计入 genzai 全集）。
+  main: 24, qq: 55, wechat: 33, bili: 17, paint: 12, work: 11, 'work-safe': 11, 'work-danger': 11, game: 11, dev: 2,
 });
 for (const profile of rr.TOOL_PROFILES) {
   const names = rr.visibleToolNamesForProfile(profile);
@@ -375,6 +377,8 @@ const layoutIds = (platform) => new Set((DEFAULT_LAYOUTS[platform] ?? []));
 const EXPECTED_CONTEXT = Object.freeze({
   main: 'persistent-single-session', qq: 'persistent-single-session', wechat: 'persistent-single-session',
   bili: 'persistent-single-session', paint: 'persistent-single-session', work: 'one-session-per-task',
+  // P80-S6：游戏面每个游戏一个常驻会话（同一时间只活跃一个）。
+  game: 'persistent-single-session',
 });
 for (const policy of rr.PROMPT_SURFACES) {
   ok(rr.promptSurfaceDef(policy.id) === policy && rr.isKnownPromptSurface(policy.id), `提示词面 ${policy.id}: 查询命中`);

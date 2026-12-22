@@ -85,7 +85,7 @@ ok(threw === false, 'flag 关 handler 不 steer/不抛');
 
 // 6) 默认 flag（R4：主循环常驻 + main/qq 脊梁 + QQ steer；turnStopping 仍关）
 const k = normalizeKernelConfig(null);
-ok(k.residentMain === true && k.spinePrompt === true && k.spinePlatforms.join(',') === 'main,qq,wechat,bili,paint,work', 'R7 默认 main 常驻 + 六面脊梁（P73-S2 加微信）');
+ok(k.residentMain === true && k.spinePrompt === true && k.spinePlatforms.join(',') === 'main,qq,wechat,bili,paint,work,game', 'R7 默认 main 常驻 + 七面脊梁（P80-S6 加游戏）');
 ok(k.turnStopping === false && k.steerQq === true && k.ondemand === true, 'R7 steerQq 开 / ondemand 开 / turnStopping 仍关');
 ok(spineEnabledFor({ kernel: { spinePrompt: true, spinePlatforms: ['main'] } }, 'main') === true, 'main 脊梁开');
 ok(spineEnabledFor({ kernel: { spinePrompt: true, spinePlatforms: ['main'] } }, 'qq') === false, '显式只开 main 时 QQ 不走脊梁');

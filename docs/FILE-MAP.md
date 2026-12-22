@@ -100,7 +100,7 @@ dsh-genzai-sim-agi/
 | `lib/route-guard.js` / `rate-limit.js` | 路由前置闸（豁免/503/429）与本地限流 |
 | `lib/data-home-service.js` / `src/data-home.js` | 数据位置唯一入口（程序根/数据根/门牌号/旧布局回退） |
 | `lib/privacy-data.js` / `src/data-inventory.js` | 数据清单、导出/归档/恢复、日志内容策略 |
-| `lib/doctor.js` / `lib/diag-subsystems.js` / `lib/routes/diagnostics.js` | P77-S7 重做：`doctor` 只做基础环境+安全与可选（Node/DSH/远程鉴权/ACL/明文 Token/统一配置/QQ 桥接源码/装进 DSH/控制台令牌）；`diag-subsystems` 按共享真值表产出六子系统检查 + QQ（桥接+SnowLuma+主人白名单+唤醒额度）/微信小助手/预设文件/提示词门禁/工具通道/模型/角色/命令表，并导出 `DIAG_GROUP_ORDER`（基础环境/主循环/QQ/微信/B站/工作/画画/平台 / 需自备/安全与可选）、`makeDiagCheck`、`summarizeDiagnostics`（只按 level：fail 才拖红，warn 提示、optional 需自备）；路由汇总 `ok/overall/noFailures/state/counts`，base 检查（B站工具链/配置/cookie、ffmpeg、VoxCPM2 本地语音、云端语音、ComfyUI 本机引擎、工作目录可写）按实际必需/需自备分档；「新手安装（基础环境）」是插件已运行后的修复入口（不下载本体/SnowLuma/模型/权重，首次从零安装走 `dist/installer/install.bat`） |
+| `lib/doctor.js` / `lib/diag-subsystems.js` / `lib/routes/diagnostics.js` | P77-S7 重做：`doctor` 只做基础环境+安全与可选（Node/DSH/远程鉴权/ACL/明文 Token/统一配置/QQ 桥接源码/装进 DSH/控制台令牌）；`diag-subsystems` 按共享真值表产出七子系统检查 + QQ（桥接+SnowLuma+主人白名单+唤醒额度）/微信小助手/预设文件/提示词门禁/工具通道/模型/角色/命令表，并导出 `DIAG_GROUP_ORDER`（基础环境/主循环/QQ/微信/B站/工作/画画/平台 / 需自备/安全与可选）、`makeDiagCheck`、`summarizeDiagnostics`（只按 level：fail 才拖红，warn 提示、optional 需自备）；路由汇总 `ok/overall/noFailures/state/counts`，base 检查（B站工具链/配置/cookie、ffmpeg、VoxCPM2 本地语音、云端语音、ComfyUI 本机引擎、工作目录可写）按实际必需/需自备分档；「新手安装（基础环境）」是插件已运行后的修复入口（不下载本体/SnowLuma/模型/权重，首次从零安装走 `dist/installer/install.bat`） |
 | `src/subsystems/status.js` / `src-ui/03b-status.js` | P77-S7 状态真值表唯一真源（服务端纯函数 + 浏览器镜像，新门禁逐行对拍）：`normalizeStatusTone`、`deriveSubsystemStatus`、`deriveQqStatus`、`deriveWechatStatus`；关闭/启动中/待任务/无法确认/选装未配置=中性，启用未跑=黄提示，真实失败（error/确认断线）才红且计入失败；顶栏药丸、开关页各卡、进程卡、生命状态卡、看护横幅、诊断页共同消费 |
 | `lib/preset-runtime.js` / `src/preset-*` | 预设覆盖、硬边界注入、预设小节/差异 |
 | `lib/orchestrator.js` / `src/home-orchestrator.js` | 角色之家主编排、平台目录 |
@@ -217,7 +217,7 @@ dsh-genzai-sim-agi/
 | `src/context-handoffs.js` | P39 交接日志（plugin/bridge 两份）+ 近 7 天会话寿命汇总 |
 | `src/paint-status-view.js` | P39 画画状态摘要（`paint_status` 默认，原始全量走 `detail`） |
 | `src/paint-media.js` / `paint-jobs.js` / `paint-store.js` / `paint-library.js` / `paint-trash.js` / `paint-media-tools.js` | P43 画画 v2 纯逻辑：多媒体归一/任务与幂等/运行态迁移/作品库索引/回收站/缩略图与媒体探测 |
-| `src/subsystems/` | 六子系统开关、会话、权限、命令表、信箱、交接（多槽）、工作区、记忆申请/遗忘 |
+| `src/subsystems/` | 七子系统开关、会话、权限、命令表、信箱、交接（多槽）、工作区、记忆申请/遗忘 |
 | `src/memory-write-service.js` / `memory-clarity.js` / `memory-digital-life.js` | 记忆唯一写入口 / 清晰度 / 数字生命卡 |
 | `src/memory-window.js` / `memory-inject-view.js` / `memory-index-check.js` | P58 记忆三件套：最近记忆宽窄窗（间隔/跨天/无限额回退，纯逻辑）、三数（占用/正文 token/进上下文 token，只读）、索引体检与修复（先备份再重建，只读） |
 | `src/inner-inject.js` / `inner-history.js` | P58 内心注入：首启块（≤450 字）+ 指纹变化项（≤250 字）/ 7 天情绪情感快照（按天去重、90 天裁剪、只进页面） |
@@ -239,8 +239,8 @@ dsh-genzai-sim-agi/
 | `src/memory-labels.js` / `memory-diary.js` | P77-FIX2：记忆显示名纯映射（微信会话键 → 微信 · 主人/群名/私聊/群聊，超长截断；审批申请方短名；不改存储键）/ 日记真源判定与每日提醒计划（本地日、只读长时层；`DIARY_REMINDER_TEXT`） |
 | `plugins/dsh-genzai-sim-agi/lib/subsystems/supervisor/diary-reminder.js` | P77-FIX2：主循环 2 秒节拍上的「今天还没写日记」提醒（每天最多一次、写进主循环 console-inbox `origin=spontaneous`、状态记 `lastDiaryReminderDay`、睡着/回合中不打断、不打扰主人） |
 | `src/prompt-segments/`（`index.js` + `global/main/qq/wechat/bili/work/paint/spine.js` + `seg.js` + `layouts.js`） | P62-R4 把 100 段正文/定义从 `prompt-modules.js` 只搬不改外置；P62-R5 把九节布局（`SPINE_SECTION_ORDER` / `SPINE_SECTION_IDS` / `SPINE_LAYOUTS` / `DEFAULT_LAYOUTS`）外置到 `layouts.js`（只搬不改）；P73-S2 追加 `wechat.js`（微信 18 段）并把 `wechat` 加进 `SPINE_LAYOUTS`/`DEFAULT_LAYOUTS`；顺序/字段/正文由 `scripts/test-prompt-segments.mjs` + `scripts/fixtures/prompt-segments-100.json` 逐段等价钉住（P73 前 100 段不变）与 `scripts/test-wechat-prompt.mjs` 钉微信面 |
-| `src/prompt-modules.js` / `prompt-modules-store.js` / `prompt-types.js` / `prompt-compose.js` / `prompt-plan.js` | 提示词段 v4 入口：注册表版本/公开 API/列表/CRUD/门禁/语言模式（registry **40**，**118 段**，类型 42/2/50/19/5 / 六面九节；微信 18 段、默认布局 26 段）；store 归一/迁移/读写/备份/有效内容解析在 `prompt-modules-store.js`（P62-R5 只搬不改，快照 `scripts/fixtures/prompt-modules-store-migration.json`；P73 加 39→40：旧 store 补 `wechat` 默认布局、保留旧覆盖/定制、写前备份 `prompt-modules.v39.bak`）；段元数据含 `turn`（first/continue/both）；段正文在 `src/prompt-segments/`；旧迁移链不再被运行时 import，见 `scripts/legacy/` |
-| `src/prompt-scenarios.js` | P55-R8 六面场景；P73 起 **30 个场景**（main 2 / qq 5 / wechat 5 / bili 11 / work 6 / paint 1）+ QQ reason 映射 + `wechatSceneForReason`（微信 5 场景：first/continue/called/command/catchup，默认被叫，未知非空原因闭合到被叫）；纯逻辑无 fs |
+| `src/prompt-modules.js` / `prompt-modules-store.js` / `prompt-types.js` / `prompt-compose.js` / `prompt-plan.js` | 提示词段 v4 入口：注册表版本/公开 API/列表/CRUD/门禁/语言模式（registry **42**，**130 段**，七面九节；类型分布见 `PROJECT-STATE.md`；微信 18 段、默认布局 26 段）；store 归一/迁移/读写/备份/有效内容解析在 `prompt-modules-store.js`（P62-R5 只搬不改，快照 `scripts/fixtures/prompt-modules-store-migration.json`；P73 加 39→40：旧 store 补 `wechat` 默认布局、保留旧覆盖/定制、写前备份 `prompt-modules.v39.bak`；P80 加 41→42：只给旧 store 补 `game` 布局）；段元数据含 `turn`（first/continue/both）；段正文在 `src/prompt-segments/`；旧迁移链不再被运行时 import，见 `scripts/legacy/` |
+| `src/prompt-scenarios.js` | P55-R8 六面场景；P80 起 **34 个场景**（main 2 / qq 5 / wechat 5 / bili 11 / work 6 / paint 1 / game 4）+ QQ reason 映射 + `wechatSceneForReason`（微信 5 场景：first/continue/called/command/catchup，默认被叫，未知非空原因闭合到被叫）；纯逻辑无 fs |
 | `src/qq-notes.js` | P55-R5 每群/每私聊一份 Markdown 技巧文件（`data/characters/<id>/qq-notes/`，8KB/200 条、原子写、删除归档、索引自愈）；`read/write/append/remove/list/renderPromptLine` |
 | `src/bridge/routes/social-v2-qq-note.js` | P55-R5 技巧文件路由：`GET/POST /api/socialV2/qq-note`；QQ 只能读写同 key（异 key 403 `QQ_NOTE_SCOPE`）、主循环可跨 key、控制台只读；`{ok:false,code,error,hint}` |
 | `src/preset-sections.js` / `preset-overrides.js` / `preset-yaml.js` | 系统预设小节/覆盖/`!!js` |
@@ -282,7 +282,7 @@ data/
 │   ├── character-card.json / inner-state.json
 │   ├── profile.json / avatar.<ext>（P59 对外资料：displayName/signature/avatar/qq.account/bili.accountControl；P73 加 wechat.account = ta 的小号 wxid，留空=未绑定；读不创建、写前备份、原子写）
 │   ├── inner-history.jsonl（P58 7 天情绪/情感快照，一天一行、留 90 天）
-│   ├── prompt-modules.json（v4，registry 40）/ preset-overrides.json
+│   ├── prompt-modules.json（v4，registry 42）/ preset-overrides.json
 │   ├── skills/（index/numbers/meta/shelves + 正文）
 │   ├── qq-notes/（P55-R5 会话技巧：`group-<群号>.md` / `private-<QQ号>.md` / `_index.json` / `_archive/`；每个群/每个私聊一份，第一次写入才创建）
 │   ├── wechat-notes/（P73-S5 微信小抄：每会话一份 Markdown + `_index.json` / `_archive/`；原子写、删除先归档；第一次写入才创建，不进 git）

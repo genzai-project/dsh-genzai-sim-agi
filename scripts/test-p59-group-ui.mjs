@@ -118,7 +118,9 @@ const client = read('plugins/dsh-genzai-sim-agi/lib/client.js');
   const block = consoleCss.slice(consoleCss.indexOf('P59-R17：控制台房间切换'));
   ok(block.length > 500, 'P59-R17 CSS 块存在');
   // 只禁「子卡自身 height:100%」；max-height:100% 是「不超出网格行」的合法上限（P63-R2）。
-  ok(!/(?:^|[;{\s])height:\s*100%/.test(block), '新增群 CSS 不写 height:100%');
+  // CSS 注释里的「子卡不写 height:100%」是规矩说明、不是声明，先剥离注释再判（块尾还有 P80 的块头注释）。
+  const blockDecl = block.replace(/\/\*[\s\S]*?\*\//g, '');
+  ok(!/(?:^|[;{\s])height:\s*100%/.test(blockDecl), '新增群 CSS 不写 height:100%（注释已剥离，只查声明）');
   ok(!/innerHTML|dangerouslySetInnerHTML|document\.write/.test(consoleChat), '11c 不用 HTML 字符串注入');
   ok(!/EventSource/.test(consoleChat), '11c 没有新增 SSE');
   ok(client.includes('qbw-room-switch') && client.includes('GroupAdminCard'), 'lib/client.js 已重建进群视图');

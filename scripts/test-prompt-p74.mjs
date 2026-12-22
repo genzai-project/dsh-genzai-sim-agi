@@ -22,14 +22,16 @@ const eq = (a, b, label) => ok(a === b, label, `（实际 ${JSON.stringify(a)} /
 const byId = new Map(PROMPT_SEGMENTS.map((s) => [s.id, s]));
 const body = (id) => String(byId.get(id)?.factoryBody ?? '');
 const surface = (id) => byId.get(id)?.scope ?? '';
-const SURFACES = ['main', 'qq', 'wechat', 'bili', 'paint', 'work'];
+// P80-S6：第七面 game 加入后，这份 P74 验收仍覆盖当时六面 + 新增游戏面。
+const SURFACES = ['main', 'qq', 'wechat', 'bili', 'paint', 'work', 'game'];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'genzai-p74-prompt-'));
 
 try {
   // ── 1. 注册表/布局结构 ────────────────────────────────────────────────
-  eq(REGISTRY_VERSION, 41, 'registry 升到 41（P74-S7 R21）');
-  eq(PROMPT_SEGMENTS.length, 118, '注册表仍 118 段（只重写默认正文，不加段）');
-  eq(PLATFORMS.join(','), 'main,qq,wechat,bili,work,paint', '六面布局齐全（含 wechat）');
+  // P80-S6：registry 41 → 42（游戏面 +12 段 → 130 段）。
+  eq(REGISTRY_VERSION, 42, 'registry 升到 42（P80-S6）');
+  eq(PROMPT_SEGMENTS.length, 130, '注册表 130 段（P73 微信 18 + P80 游戏 12）');
+  eq(PLATFORMS.join(','), 'main,qq,wechat,bili,work,paint,game', '七面布局齐全（含 wechat / game）');
   ok(DEFAULT_LAYOUTS.wechat.length > 20 && DEFAULT_LAYOUTS.wechat.includes('wechat-tools'), '默认布局含微信完整面');
   ok(byId.get('backend-capabilities')?.safety === true && byId.get('qq-boundary')?.safety === true && byId.get('wechat-boundary')?.safety === true && byId.get('main-boundary')?.safety === true, '安全段/硬闸索引标记 safety:true');
   for (const id of ['main-boundary', 'qq-boundary', 'wechat-boundary', 'bili-boundary', 'paint-boundary', 'work-boundary', 'backend-capabilities']) {
@@ -84,16 +86,16 @@ try {
   fs.writeFileSync(promptModulesPath(roleDir), `${JSON.stringify(oldStore, null, 2)}\n`, 'utf8');
   const external = path.join(tmp, 'external-backup');
   const dry = migrateRolePrompt({ roleDir, backupDir: external, apply: false });
-  ok(dry.ok && dry.dryRun && dry.from === 39 && dry.to === 41 && !fs.existsSync(path.join(roleDir, 'backups')), '预演：只读、不写备份/不写盘');
+  ok(dry.ok && dry.dryRun && dry.from === 39 && dry.to === REGISTRY_VERSION && !fs.existsSync(path.join(roleDir, 'backups')), '预演：只读、不写备份/不写盘');
   ok(dry.entries.length === 6 && dry.entries.find((e) => e.id === 'qq-tools')?.oldLength > 0, '预演列出 6 段旧覆盖及旧长度');
   ok(JSON.parse(fs.readFileSync(promptModulesPath(roleDir), 'utf8')).registryVersion === 39, '预演后文件未改');
   const applied = migrateRolePrompt({ roleDir, backupDir: external, apply: true });
-  ok(applied.ok && !applied.dryRun && applied.from === 39 && applied.to === 41, '应用迁移：39 → 41');
+  ok(applied.ok && !applied.dryRun && applied.from === 39 && applied.to === REGISTRY_VERSION, '应用迁移：39 → 最新');
   ok(applied.backups.roleBackup && fs.existsSync(applied.backups.roleBackup) && applied.backups.externalBackup && fs.existsSync(applied.backups.externalBackup), '角色内 + 外部双备份存在');
   ok(JSON.stringify(JSON.parse(fs.readFileSync(applied.backups.roleBackup, 'utf8'))) === JSON.stringify(oldStore), '角色内备份是写前原文（逐字同）');
   ok(fs.existsSync(path.join(roleDir, 'prompt-modules.v39.bak')), '原有写前 prompt-modules.v39.bak 保留');
   const migrated = readPromptModules(roleDir);
-  eq(migrated.registryVersion, 41, '写回 registry 41');
+  eq(migrated.registryVersion, REGISTRY_VERSION, '写回 registry 最新');
   ok(migrated.layout.wechat.length > 20 && migrated.layout.wechat.includes('wechat-tools'), '补微信默认布局');
   for (const id of ['main-head', 'qq-tools', 'qq-checklist', 'main-checklist', 'spine-address-book', 'bili-materials']) ok(!migrated.segments[id], `核心覆盖 ${id} 已换新默认（不残留旧 body）`);
   ok(migrated.segments['other-custom']?.body === '不该被动的自定义段', '其它自定义段原样保留');

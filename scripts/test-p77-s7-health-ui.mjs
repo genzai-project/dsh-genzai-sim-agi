@@ -327,10 +327,12 @@ const NO_TONE = (tone) => !['bad', 'warn', 'good', 'ok'].includes(tone || '');
     ], counts: { unacked: 0 } },
   });
   const p = pills(tree); const t = tiles(tree); const pr = procRows(tree);
-  ok(p.length === 6 && t.length === 6, `顶栏 6 药丸 + 总控 6 磁贴都在（${p.length}/${t.length}）`);
+  // P80-S9：第七个子系统「游戏」（默认关）也是药丸/磁贴之一；默认关时它是中性的第 7 个。
+  ok(p.length === 7 && t.length === 7, `顶栏 7 药丸 + 总控 7 磁贴都在（含默认关的游戏；实际 ${p.length}/${t.length}）`);
   for (const x of p) {
     ok(x.tone === 'neutral' && NO_TONE(x.tone) && !/\b(bad|warn|good|ok)\b/.test(x.cls), `全关：药丸 ${x.id} tone 中性（不红不黄不绿）`, x.cls);
-    ok(x.text.includes('关') && !x.text.includes('开'), `全关：药丸 ${x.id} 显示「关」`, x.text);
+  // P80-FIX：关闭态不再显示「关」字（顶栏更紧凑）；标题仍必须明确「已关闭」，且不能显示「开」。
+  ok(!x.text.includes('关') && !x.text.includes('开') && x.title.includes('已关闭'), `全关：药丸 ${x.id} 不显示开关字、标题仍说已关闭`, `${x.text} | ${x.title}`);
     ok(!/出错|启动失败|异常|未运行|旧运行态/.test(x.title), `全关：药丸 ${x.id} 标题不把残留写成告警/待办`, x.title);
   }
   for (const x of t) {
@@ -754,16 +756,16 @@ if (EDGE) {
           ok(m.overflowX === 0 && m.pageScrollW <= m.pageClientW + 1, `${tag}：0 横向溢出（root ${m.overflowX} / page ${m.pageScrollW}≤${m.pageClientW}）`);
           ok(m.tilesOverflow === 0 && m.pillOut === 0, `${tag}：无磁贴/药丸溢出或出视口（tilesOverflow ${m.tilesOverflow} / pillOut ${m.pillOut}）`);
           if (id.startsWith('overview')) {
-            ok(m.tiles.length === 6 && m.tiles.every((x) => x.w > 0 && x.h > 0), `${tag}：6 个总控磁贴可见`);
-            ok(m.pills.length === 6 && m.pills.every((x) => x.w > 0 && x.h > 0), `${tag}：6 个顶栏药丸可见`);
+            ok(m.tiles.length === 7 && m.tiles.every((x) => x.w > 0 && x.h > 0), `${tag}：7 个总控磁贴可见（含默认关的游戏）`);
+            ok(m.pills.length === 7 && m.pills.every((x) => x.w > 0 && x.h > 0), `${tag}：7 个顶栏药丸可见（含默认关的游戏）`);
             if (id === 'overview-closed') {
-              ok(m.banner === 0 && m.tileTones === 'neutral,neutral,neutral,neutral,neutral,neutral' && m.pillTones === 'neutral,neutral,neutral,neutral,neutral,neutral', `${tag}：全关无红条、磁贴/药丸全中性（${m.tileTones} | ${m.pillTones}）`);
+              ok(m.banner === 0 && m.tileTones === 'neutral,neutral,neutral,neutral,neutral,neutral,neutral' && m.pillTones === 'neutral,neutral,neutral,neutral,neutral,neutral,neutral', `${tag}：全关无红条、磁贴/药丸全中性（${m.tileTones} | ${m.pillTones}）`);
               ok(m.heroTone === '', `${tag}：生命状态卡中性`);
             } else if (id === 'overview-warn') {
-              ok(m.banner === 0 && m.tileTones === 'warn,warn,warn,warn,warn,warn' && m.pillTones === 'warn,warn,warn,warn,warn,warn', `${tag}：启用未跑全黄无红条（${m.tileTones}）`);
+              ok(m.banner === 0 && m.tileTones === 'warn,warn,warn,warn,warn,warn,neutral' && m.pillTones === 'warn,warn,warn,warn,warn,warn,neutral', `${tag}：启用未跑全黄无红条（游戏默认关→中性；${m.tileTones}）`);
               ok(m.heroTone === 'warn', `${tag}：生命状态卡黄色提示`);
             } else {
-              ok(m.banner === 1 && m.tileTones === 'bad,bad,bad,bad,bad,bad' && m.pillTones === 'bad,bad,bad,bad,bad,bad', `${tag}：真实失败全红 + 红横幅（${m.tileTones}）`);
+              ok(m.banner === 1 && m.tileTones === 'bad,bad,bad,bad,bad,bad,neutral' && m.pillTones === 'bad,bad,bad,bad,bad,bad,neutral', `${tag}：真实失败全红 + 红横幅（游戏默认关→中性；${m.tileTones}）`);
               ok(m.heroTone === 'bad' && m.cards.filter((c) => c.tone === 'bad').length >= 2, `${tag}：生命状态卡红 + 状态卡有红`);
             }
           } else {

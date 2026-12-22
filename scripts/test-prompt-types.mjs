@@ -22,7 +22,7 @@ const specIds = new Set(Object.keys(TYPE_SPECS));
 // ── 1. 覆盖：90 段一段不多、一段不少 ────────────────────────────────────
 {
   ok(REGISTRY_VERSION >= 30, 'registry 30', String(REGISTRY_VERSION));
-  ok(segments.length === 118, '注册表 118 段（P73-S2 追加微信 18 段）', `实际 ${segments.length}`);
+  ok(segments.length === 130, '注册表 130 段（P73-S2 微信 18 + P80-S6 游戏 12）', `实际 ${segments.length}`);
   ok(specIds.size === ids.size, '类型表段数与注册表一致', `${specIds.size} vs ${ids.size}`);
   const missing = [...ids].filter((id) => !specIds.has(id));
   const extra = [...specIds].filter((id) => !ids.has(id));
@@ -47,8 +47,9 @@ const specIds = new Set(Object.keys(TYPE_SPECS));
     ok([1, 2, 3, 4, 5].includes(spec.type), `段 ${item.id} 类型 1–5`, String(spec.type));
     if ([1, 2, 3, 4, 5].includes(spec.type)) counts[spec.type] += 1;
   }
-  ok(counts[1] === 42 && counts[2] === 2 && counts[3] === 50 && counts[4] === 19 && counts[5] === 5,
-    '类型计数 42/2/50/19/5（P73-S2：微信 6 全文 + 9 模板 + 3 值）', JSON.stringify(counts));
+  // P80-S6：游戏面 5 全文（boundary/framework/tools/recap/memory）+ 5 模板（head/mode/status/events/now）+ 2 值（time/token）。
+  ok(counts[1] === 47 && counts[2] === 2 && counts[3] === 55 && counts[4] === 21 && counts[5] === 5,
+    '类型计数 47/2/55/21/5（P80-S6：游戏 5 全文 + 5 模板 + 2 值）', JSON.stringify(counts));
 }
 
 // ── 3. 类型 2：line / book 二选一 ────────────────────────────────────────
@@ -96,7 +97,7 @@ const specIds = new Set(Object.keys(TYPE_SPECS));
 // ── 5. 类型 4：必须有主变量（旧 {{text}} 兼容） ─────────────────────────
 {
   const valueSegs = segments.filter((item) => TYPE_SPECS[item.id]?.type === PROMPT_TYPE.VALUE);
-  ok(valueSegs.length === 19, '类型 4 段 19 个（P73-S2 微信 +3）', String(valueSegs.length));
+  ok(valueSegs.length === 21, '类型 4 段 21 个（P80-S6 游戏 +2）', String(valueSegs.length));
   for (const item of valueSegs) {
     const primary = TYPE_SPECS[item.id]?.primaryVar;
     ok(typeof primary === 'string' && primary.length > 0,

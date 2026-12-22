@@ -237,6 +237,8 @@ export function createTokenBudgetService({
     if (/^genzai-work(?:-|$)/.test(id)) return 'work';
     if (/^genzai-paint(?:-|$)/.test(id)) return 'paint';
     if (/^genzai-wechat(?:-|$)/.test(id)) return 'wechat';
+    // P80-S6：游戏会话（genzai-game-<角色>-<gameId>）记进「游戏」桶。
+    if (/^genzai-game(?:-|$)/.test(id)) return 'game';
     const parent = header.parentSession ?? summary.parentSessionId;
     if (parent) {
       const parentCategory = sessionCategory.get(String(parent)) ?? state.sessions[String(parent)]?.category;
@@ -248,6 +250,7 @@ export function createTokenBudgetService({
     if (preset.startsWith('genzai-bili')) return 'bili';
     if (preset.startsWith('genzai-paint')) return 'paint';
     if (preset.startsWith('genzai-wechat')) return 'wechat';
+    if (preset.startsWith('genzai-game')) return 'game';
     if (preset.startsWith('qq-chat')) return 'qq';
     if (readQqSessionIds().has(id)) return 'qq';
     if (readWechatSessionIds().has(id)) return 'wechat';

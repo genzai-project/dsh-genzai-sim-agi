@@ -7,6 +7,7 @@
 import { json, readBody, isLoopbackReq, sameOrigin } from '../http-guard.js';
 import { API_PREFIX, PLUGIN_NAME, VERSION, pluginLog } from '../plugin-utils.js';
 import { PRIVACY_POLICY_VERSION } from '../privacy.js';
+import path from 'node:path';
 // P15-R2：安全硬闸与本地限流。闸门只读内存结论（探测在 security-runtime 里定时跑）。
 import { securityGate, recordEvent } from '../security-runtime.js';
 import { createRouteLimiter } from '../rate-limit.js';
@@ -31,6 +32,10 @@ import { createDshHandlers } from './dsh.js';
 import { createLocalTextHandler } from './local-text.js';
 // P76-S2：主人能力控制面（状态/偏好/额度/账本/探活；仅主人鉴权，角色令牌 403 CONSOLE_ONLY）。
 import { createCapabilitiesHandler } from '../capabilities/routes.js';
+// P80-S4：「她的声音」音色档案（GET/POST/DELETE，仅主人；母带音频只落 <DATA_HOME>/characters/<id>/voice/）。
+import { createVoiceProfileHandler } from './voice-profile.js';
+// P80-S6：游戏面主人控制面（状态/探活/起停/切换/设置/复盘）；运行态由 supervisor 装配。
+import { createGameHandler } from './game.js';
 // P53-R5：「视频」页状态/设置/测试/边车启停。
 import { createVideoHandler, createVideoLibraryHandler } from './video.js';
 import { createVideoMediaHandler } from './video-media.js';
@@ -191,6 +196,32 @@ export function createRouteRegistrar({ ctx, disposers }) {
     const dshHandlers = createDshHandlers(h);
     const localTextHandler = createLocalTextHandler(h);
     const capabilitiesHandler = createCapabilitiesHandler({ json, readBody, service: deps.capabilityService || null, pluginLog });
+    // P80-S4：音色档案控制面；角色/渠道令牌由 handler 再挡一层 403 CONSOLE_ONLY。
+    const voiceProfileHandler = createVoiceProfileHandler({
+      json, readBody,
+      dataHome: deps.DATA_HOME,
+      workspaceRoot: path.dirname(String(deps.QQBOT_ROOT || deps.DATA_HOME || '')),
+      resolveCharacterId: () => String(deps.readCurrentCharacter?.()?.id || ''),
+      pluginLog,
+    });
+    // P80-S6：游戏面；deps.supervisor 没挂 game* 时 handler 回 503 GAME_NOT_WIRED（不假成功）。
+    const gameRuntime = deps.supervisor && typeof deps.supervisor.gameStatus === 'function'
+      ? {
+          status: () => deps.supervisor.gameStatus(),
+          detect: (options = {}) => deps.supervisor.gameDetect(options),
+          startSession: (gameId, options = {}) => deps.supervisor.gameStart(gameId, options),
+          stop: (options = {}) => deps.supervisor.gameStop(options),
+          switchTo: (gameId, options = {}) => deps.supervisor.gameSwitch(gameId, options),
+          recap: (options = {}) => deps.supervisor.gameRecap(options),
+        }
+      : null;
+    const gameHandler = createGameHandler({
+      json, readBody,
+      readQqConfig: deps.readQqConfig,
+      saveQqConfig: deps.saveQqConfig,
+      gameRuntime,
+      pluginLog,
+    });
     // P53-R5：视频页路由（服务在 index 里装配；缺服务时这里会明确报错，不静默 404）。
     const videoHandler = createVideoHandler({ json, readBody, pluginLog, video: deps.video });
     const videoLibraryHandler = createVideoLibraryHandler({ json, video: deps.video });
@@ -441,6 +472,25 @@ export function createRouteRegistrar({ ctx, disposers }) {
       // P76-S2：主人能力控制面后端（沿用 API 前缀的 DSH 鉴权 + 回环 + 同源；角色/QQ/微信令牌在 handler 里 403）。
       if (pathname === `${API_PREFIX}/capabilities` || pathname.startsWith(`${API_PREFIX}/capabilities/`)) {
         await capabilitiesHandler(req, res, url);
+        return;
+      }
+      // P80-S4：「她的声音」音色档案（上传/替换/删除参考音频与试听状态）。
+      if (pathname === `${API_PREFIX}/voice/profile`) {
+        await voiceProfileHandler(req, res, url);
+        return;
+      }
+      // P80-S6：游戏页（第七子系统）状态/起停/切换/设置/复盘。
+      if (pathname === `${API_PREFIX}/game` || pathname.startsWith(`${API_PREFIX}/game/`)) {
+        await gameHandler(req, res, url);
+        return;
+      }
+      // P80-S6：home_game 的令牌回环（MCP 子进程没有 DSH Cookie；只回环 + x-game-token）。
+      if (pathname === `${API_PREFIX}/game-api` || pathname.startsWith(`${API_PREFIX}/game-api/`)) {
+        if (!deps.gameApi || typeof deps.gameApi.handle !== 'function') {
+          json(res, 503, { ok: false, code: 'GAME_NOT_WIRED', error: '游戏接口还没装配（重启 DSH 后再试）' });
+          return;
+        }
+        await deps.gameApi.handle(req, res, url);
         return;
       }
       // P74-S8 R25：/life、/chat-policies、/memory-access 由桥接控制面实现；宿主只做鉴权内同源转发。

@@ -92,6 +92,13 @@
       "fragment": "优先让她改用 home_capability 受控通道",
       "where": "菜单提示（一次性放行说明）",
       "reason": "同上：说明桌面点「允许这一步」只是一次性放行，付费动作改用受控通道"
+    },
+    {
+      "rule": "home-tool-name",
+      "file": "plugins/dsh-genzai-sim-agi/src-ui/16n-game.js",
+      "fragment": "用现有 home_memory_deep 记进长期记忆",
+      "where": "问号（复盘回写开关说明 HoverHint）",
+      "reason": "说明复盘摘要最后写进哪块长期记忆：这里点名工具是操作指引，改成人话说不清「谁记进哪里」；只在问号里，不在常显主区"
     }
   ]
 }

@@ -94,7 +94,8 @@ ok(scope.MCP_SERVER_NAME === 'genzai' && scope.PAINT_SERVER_NAME === 'paint', '�
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
   ok(presets.includes('genzai-main') && presets.includes('qq-chat-v2'), `预设目录 ${presets.length} 个`);
-  const allowedServers = new Set([scope.MCP_SERVER_NAME, scope.PAINT_SERVER_NAME]);
+  // P80-S6：第三个服务 = game（src/mcp-game-server.js，工具前缀 mcp__game__）。
+  const allowedServers = new Set([scope.MCP_SERVER_NAME, scope.PAINT_SERVER_NAME, scope.GAME_SERVER_NAME]);
   for (const preset of presets) {
     const file = path.join(dir, preset, 'agent.cordis.yml');
     if (!fs.existsSync(file)) continue;
@@ -102,7 +103,7 @@ ok(scope.MCP_SERVER_NAME === 'genzai' && scope.PAINT_SERVER_NAME === 'paint', '�
     const mcp = rows.filter((row) => row.name === '@deepseek-ai/dsh-mcp-client');
     ok(mcp.length >= 1, `${preset}: 至少一行 MCP 客户端`);
     const servers = mcp.map((row) => row.config?.serverName);
-    ok(servers.every((name) => allowedServers.has(name)), `${preset}: serverName 只用 genzai/paint`, servers.join(','));
+    ok(servers.every((name) => allowedServers.has(name)), `${preset}: serverName 只用 genzai/paint/game`, servers.join(','));
     ok(new Set(servers).size === servers.length, `${preset}: 没有重复 serverName`, servers.join(','));
     ok(mcp.every((row) => row.id === `mcp-${row.config?.serverName}`), `${preset}: 行 id = mcp-<serverName>`,
       mcp.map((row) => `${row.id}→${row.config?.serverName}`).join(','));
@@ -122,6 +123,8 @@ ok(scope.MCP_SERVER_NAME === 'genzai' && scope.PAINT_SERVER_NAME === 'paint', '�
   // P73-S4：7 个核心 wx_* 工具在独立模块 src/mcp-wechat-tools.js 注册，同样计入主服务注册清单。
   registered.set(scope.MCP_SERVER_NAME, [...parse('src/mcp-snowluma-safe.js'), ...parse('src/mcp-wechat-tools.js')]);
   registered.set(scope.PAINT_SERVER_NAME, parse('src/mcp-paint-server.js'));
+  // P80-S6：游戏服务自己的 10 个工具（游戏面 preset 挂 mcp-game）。
+  registered.set(scope.GAME_SERVER_NAME, parse('src/mcp-game-server.js'));
 
   const main = new Set(registered.get(scope.MCP_SERVER_NAME));
   const listedMain = [
@@ -152,9 +155,16 @@ ok(scope.MCP_SERVER_NAME === 'genzai' && scope.PAINT_SERVER_NAME === 'paint', '�
   ok(paint.size === 4 && ['paint_status', 'paint_image', 'paint_video', 'paint_music'].every((name) => paint.has(name)),
     '画画服务 4 个工具', [...paint].join(','));
 
+  // P80-S6：游戏服务 = 10 个工具，名字与 tool-scope 的 GAME_TOOL_NAMES 一一对应。
+  const game = new Set(registered.get(scope.GAME_SERVER_NAME));
+  ok(game.size === 10 && [...game].every((name) => scope.GAME_TOOL_NAMES.includes(`${scope.GAME_TOOL_PREFIX}${name}`)),
+    '游戏服务 10 个工具与 GAME_TOOL_NAMES 一致', [...game].join(','));
+  ok([...game].every((name) => name.startsWith('game_')), '游戏工具统一 game_ 前缀（名字里不带产品名）', [...game].join(','));
+
   const allNames = [
     ...[...main].map((name) => `${scope.MCP_PREFIX}${name}`),
     ...[...paint].map((name) => `${scope.PAINT_TOOL_PREFIX}${name}`),
+    ...[...game].map((name) => `${scope.GAME_TOOL_PREFIX}${name}`),
   ];
   const bad = allNames.filter((name) => !/^mcp__[A-Za-z0-9_-]+__[A-Za-z0-9_-]+$/.test(name) || name.length > 64);
   ok(bad.length === 0, '工具名符合 DSH 契约（字符集/≤64）', bad.join(','));
@@ -185,7 +195,8 @@ ok(scope.MCP_SERVER_NAME === 'genzai' && scope.PAINT_SERVER_NAME === 'paint', '�
   // P74-R4：home_memory_access 开放给普通 QQ/微信会话（submit/list 自己的）：qq 55→56、wechat 31→32。
   // P74-S5 R14：微信新增 wx_wait_for_messages（统一聊天等待）→ wechat 32→33。
   // P76-S2：主循环新增唯一统一能力入口 home_capability（只给 main）→ main 22→23。
-    main: 23, qq: 55, wechat: 33, bili: 17, paint: 16,
+  // P80-S6：主循环新增 home_game（只给 main）→ main 23→24；game 面可见 game_* 10 个（不属于 genzai 主服务 registry，见下）。
+    main: 24, qq: 55, wechat: 33, bili: 17, paint: 16,
     work: 11, 'work-safe': 11, 'work-danger': 11, dev: 2,
   };
   for (const [profile, expected] of Object.entries(EXPECTED)) {
@@ -202,8 +213,8 @@ assert.ok(scope.PROFILES.length >= 7, 'profile 清单未丢');
   const match = /server\.tool\(\s*['"]video_cli['"]\s*,\s*'([^']*)'/.exec(source);
   ok(Boolean(match), 'MCP 注册了 video_cli');
   ok(match && match[1].length >= 6 && match[1].length <= 180, `video_cli 描述 ${match?.[1]?.length ?? 0} 字（≤180）`);
-// P76-S2：新增主循环工具 home_capability → 15→16。
-ok(scope.TOOL_GENERATION === 16, 'P76-S2 统一能力入口：工具代际 = 16');
+// P76-S2：新增主循环工具 home_capability → 15→16；P80-S6：新增 home_game → 16→17。
+ok(scope.TOOL_GENERATION === 17, 'P80-S6 游戏面入口：工具代际 = 17');
   ok(scope.VIDEO_TOOL_NAMES.includes('mcp__genzai__video_cli'), 'video_cli 在 VIDEO_TOOL_NAMES');
   ok(scope.VIDEO_TOOL_NAMES.every((name) => scope.allowedToolFor('main', name) && scope.allowedToolFor('bili', name)),
     'video_cli 对 main/bili 可见');

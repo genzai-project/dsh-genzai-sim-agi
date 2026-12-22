@@ -3,10 +3,10 @@
  * P48-R7：三页（开关 / 记忆 / 用量）+ 顶栏胶囊的**静态结构门禁**。
  *
  * 只钉结构 / 文案 / 配置，不钉像素：
- *   - 顶栏六个子系统胶囊（P73-S7 加第六个「微信」，跟 catalog 顺序）、旧四胶囊文案已移除、状态/用量 class 与数据源；
+ *   - 顶栏七个子系统胶囊（P73-S7 加「微信」、P80-S9 加「游戏」，跟 catalog 顺序）、旧四胶囊文案已移除、状态/用量 class 与数据源；
  *   - 开关页顺序 总控 → 进程 → 状态卡，合并卡的 class，旧 FaceStrip/FaceBoard 不再渲染；
  *   - 记忆页四页签、默认瞬时、数字生命卡按钮、填满 class、回放配置、岛屿/回放退出键；
- *   - 用量页七卡（P73-S5 加微信桶）+ 总额 hero + 保存总额、KeyRow 默认收起；
+ *   - 用量页八卡（P73-S5 加微信桶、P80-S9 加游戏桶）+ 总额 hero + 保存总额、KeyRow 默认收起；
  *   - CSS 卫生：顶栏 min-height、滚动条槽位、P48 新块都在 .qbw-v3 下且网格子卡无 height:100%。
  *
  * 像素/尺寸由 `ui-page-budget.mjs`（非门禁）量，不在本文件里断言。
@@ -34,11 +34,11 @@ const contractTest = read(SRC + 'test-client-contract.mjs');
 
 const ok = (cond, msg) => assert.ok(cond, msg);
 
-// ── 1. 顶栏六胶囊（P73-S7：五 → 六，加 wechat；顺序跟 src/subsystems/catalog.js）──────────
-const pillIds = [...app.matchAll(/\{ id: "(main|qq|wechat|bili|work|paint)", name: "/g)].map((m) => m[1]);
-ok(pillIds.length === 6 && new Set(pillIds).size === 6, `顶栏应有六个子系统胶囊，实际：${pillIds.join(',')}`);
-ok(pillIds.join(',') === 'main,qq,wechat,bili,work,paint', `顶栏胶囊顺序应与 catalog 一致（main/qq/wechat/bili/work/paint）：${pillIds.join(',')}`);
-for (const id of ['main', 'qq', 'wechat', 'bili', 'work', 'paint']) {
+// ── 1. 顶栏七胶囊（P73-S7 加 wechat、P80-S9 加 game；顺序跟 src/subsystems/catalog.js）──────────
+const pillIds = [...app.matchAll(/\{ id: "(main|qq|wechat|bili|work|paint|game)", name: "/g)].map((m) => m[1]);
+ok(pillIds.length === 7 && new Set(pillIds).size === 7, `顶栏应有七个子系统胶囊，实际：${pillIds.join(',')}`);
+ok(pillIds.join(',') === 'main,qq,wechat,bili,work,paint,game', `顶栏胶囊顺序应与 catalog 一致（main/qq/wechat/bili/work/paint/game）：${pillIds.join(',')}`);
+for (const id of ['main', 'qq', 'wechat', 'bili', 'work', 'paint', 'game']) {
   ok(pillIds.includes(id), `顶栏缺少子系统胶囊：${id}`);
 }
 for (const old of ['QQ 在线', 'SnowLuma 已连', 'B站 在跑', '今日花费']) {
@@ -53,7 +53,7 @@ ok(
     && app.includes('const tone = truth.tone || ""') && !app.includes('oldRunning ? "warn"'),
   '顶栏胶囊应走共享真值表（data-tone/data-state-key），不再用旧 error/oldRunning 公式',
 );
-ok(app.includes('enabled ? "开" : "关"'), '顶栏胶囊状态文案不是 开/关');
+ok(app.includes('enabled ? "开" : ""'), '顶栏胶囊状态文案不是 开/空（关闭不再显示「关」）');
 ok(app.includes('const usageText = hasUsage ? `¥${cost.toFixed(2)}` : "—";'), '顶栏胶囊拿不到预算时没有显示「—」');
 
 // ── 2. 开关页结构 ────────────────────────────────────────────────────────────
@@ -64,7 +64,7 @@ const iSubsys = returnBlock.indexOf('subsystemCard,');
 const iProc = returnBlock.indexOf('h(ProcessStartCard,');
 const iStatus = returnBlock.indexOf('statusCard);');
 ok(iSubsys >= 0 && iProc > iSubsys && iStatus > iProc, '开关页顺序必须是 总控 → 进程 → 状态 · 参数 · 上下文');
-ok(overview.includes('总控 · 六个子系统'), '总控卡标题缺失（P73-S7 六子系统口径）');
+ok(overview.includes('总控 · 七个子系统'), '总控卡标题缺失（P80-S9 七子系统口径）');
 ok(overview.includes('"h4", null, "状态 · 参数 · 上下文"'), '合并卡标题缺失');
 ok(processes.includes('进程启动'), '进程卡缺少「进程启动」标题');
 for (const cls of ['qbw-p48-status-card', 'qbw-p48-param-table', 'qbw-p48-context-table', 'qbw-p48-now']) {
@@ -118,15 +118,15 @@ ok(!consoleChat.includes('addEventListener("wheel"') && !consoleChat.includes('r
 const scopesMatch = token.match(/const TOKEN_SCOPES = \[([\s\S]*?)\n    \];/);
 ok(scopesMatch, '找不到 TOKEN_SCOPES');
 const scopeIds = [...scopesMatch[1].matchAll(/id: "([a-z]+)"/g)].map((m) => m[1]);
-ok(scopeIds.length === 7, `TOKEN_SCOPES 应为 7 项（含 wechat），实际 ${scopeIds.length}`);
-ok(scopeIds.join(',') === 'main,qq,wechat,bili,work,paint,other', `TOKEN_SCOPES 顺序应与后端七桶一致：${scopeIds.join(',')}`);
+ok(scopeIds.length === 8, `TOKEN_SCOPES 应为 8 项（含 wechat/game），实际 ${scopeIds.length}`);
+ok(scopeIds.join(',') === 'main,qq,wechat,bili,work,paint,game,other', `TOKEN_SCOPES 顺序应与后端八桶一致：${scopeIds.join(',')}`);
 ok(!scopeIds.includes('total'), 'TOKEN_SCOPES 不应再包含 total');
 ok(token.includes('const TOTAL_SCOPE = {') && token.includes('id: "total"'), '缺少独立的 TOTAL_SCOPE');
 ok(token.includes('qbw-p48-token-hero'), '用量页缺少总额 hero');
 ok(token.includes('保存总额'), '用量页 hero 缺少「保存总额」');
 ok(token.includes('const [open, setOpen] = useState(false);'), 'KeyRow 不是默认收起');
 ok(token.includes('保存这张卡'), '系统卡缺少「保存这张卡」');
-ok(token.includes('qbw-budget-grid-auto'), '七张系统卡网格 class 不应被删');
+ok(token.includes('qbw-budget-grid-auto'), '八张系统卡网格 class 不应被删');
 ok(!token.includes('qbw-token-summary'), '用量页源码仍引用旧 summary（P48-R6 已换 hero）');
 ok(token.includes('数字生命卡') === false, '用量页不应出现记忆页文案');
 

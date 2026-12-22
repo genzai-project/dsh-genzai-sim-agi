@@ -24,6 +24,63 @@
       return "云端语音";
     }
 
+    // ── P80-S8：Mirli 发声引擎 +「她的声音」（只读状态 + 主人控制面 /voice/profile）────────
+    // 口径：Mirli 健康只从 /capabilities/status 里过滤 local.mirli.tts（本页只读，不启动 Mirli、不合成）；
+    // 采样率两条链路不同（VoxCPM2 48kHz / CosyVoice3 24kHz），页面不统一写 48k。
+    const VOICE_MIRLI_ADAPTER_ID = "local.mirli.tts";
+    const VOICE_SELF_STATES = {
+      configured: { label: "已配置", tone: "ok" },
+      missing: { label: "未配置", tone: "" },
+      "reference-missing": { label: "参考缺失", tone: "warn" },
+      invalid: { label: "档案损坏", tone: "warn" },
+      unknown: { label: "未读取", tone: "" },
+    };
+    const VOICE_MIRLI_MODEL_HINTS = {
+      "mirli-voxcpm2": "默认音色 · 48kHz",
+      "mirli-cosyvoice3": "克隆她的声音 · 24kHz",
+    };
+    function voiceSelfStateOf(state) {
+      return VOICE_SELF_STATES[String(state || "")] || VOICE_SELF_STATES.unknown;
+    }
+    /** Mirli 适配器的只读视图：state / 原因 / 声明的模型（运行时模型 id 由适配器自己解析，页面不显示）。 */
+    function voiceMirliView(caps) {
+      const adapters = Array.isArray(caps?.adapters) ? caps.adapters : [];
+      const adapter = adapters.find((row) => String(row?.id || "") === VOICE_MIRLI_ADAPTER_ID) || null;
+      if (!adapter) return { state: "unknown", label: "未读取", tone: "", reasons: [], modelText: "" };
+      const state = String(adapter.health?.state || "unconfigured");
+      const label = state === "ready" ? "已就绪" : state === "unavailable" ? "不可达" : "未配置";
+      const tone = state === "ready" ? "ok" : state === "unavailable" ? "warn" : "";
+      const reasons = (Array.isArray(adapter.health?.reasons) ? adapter.health.reasons : [])
+        .map((row) => (row && (row.hint || row.code)) || "").filter(Boolean);
+      const models = (Array.isArray(adapter.capabilities) ? adapter.capabilities : [])
+        .flatMap((cap) => (Array.isArray(cap.models) ? cap.models : []))
+        .map((row) => String((row && typeof row === "object" ? row.id : row) || "")).filter(Boolean);
+      const modelText = models
+        .map((id) => (VOICE_MIRLI_MODEL_HINTS[id] ? `${id}（${VOICE_MIRLI_MODEL_HINTS[id]}）` : id))
+        .join(" · ");
+      return { state, label, tone, reasons, modelText };
+    }
+    /** 页面上只留人话：抹掉绝对路径 / Bearer / sk- 再截断（与 16g 的脱敏同一口径）。 */
+    function voiceSafeText(text, max = 80) {
+      let out = String(text ?? "")
+        .replace(/[A-Za-z]:\\[^\s"'，；、）)]+/g, "<本机路径>")
+        .replace(/\/(?:Users|home)\/[^\s"'，；、）)]+/g, "<本机路径>")
+        .replace(/Bearer\s+[A-Za-z0-9._-]+/gi, "Bearer ***")
+        .replace(/\bsk-[A-Za-z0-9._-]+/g, "sk-***")
+        .replace(/\s+/g, " ")
+        .trim();
+      const limit = Math.max(8, Number(max) || 80);
+      if (out.length > limit) out = `${out.slice(0, limit - 1)}…`;
+      return out;
+    }
+    function voiceSizeText(bytes) {
+      const value = Math.max(0, Number(bytes) || 0);
+      if (!value) return "—";
+      if (value < 1024) return `${value} B`;
+      if (value < 1024 * 1024) return `${Math.round(value / 1024)} KB`;
+      return `${(value / 1024 / 1024).toFixed(1)} MB`;
+    }
+
     /**
      * 火山引擎备选（cloud.volcengine.tts）的新架构配置表单。
      * - 只调主人接口 /voice/providers/cloud.volcengine.tts/config；不调任何已退役接口；
@@ -178,6 +235,14 @@
       const [err, setErr] = useState("");
       const [loading, setLoading] = useState(true);
       const [refreshing, setRefreshing] = useState(false);
+      // P80-S8：Mirli 只读健康 +「她的声音」档案（主人控制面）。
+      const [mirliCaps, setMirliCaps] = useState(null);
+      const [profile, setProfile] = useState(null);
+      const [profileErr, setProfileErr] = useState("");
+      const [profileBusy, setProfileBusy] = useState("");
+      const [profileMsg, setProfileMsg] = useState(null);
+      const [refText, setRefText] = useState("");
+      const selfFileRef = useRef(null);
       const load = useCallback(async (force) => {
         if (force) setRefreshing(true); else setLoading(true);
         try {
@@ -194,6 +259,26 @@
           setBudget(b && b.ok !== false && b.budget ? b.budget : null);
         } catch {
           setBudget(null);
+        }
+        // P80-S8：Mirli 只读健康（/capabilities/status 过滤 local.mirli.tts）；读不到就如实「未读取」。
+        try {
+          const caps = await api("/capabilities/status");
+          setMirliCaps(caps && caps.ok !== false ? caps : null);
+        } catch {
+          setMirliCaps(null);
+        }
+        // P80-S8：「她的声音」档案（GET /voice/profile，仅主人）。接口没接上时本卡只显示状态，不造假按钮。
+        try {
+          const p = await api("/voice/profile");
+          if (!p || p.ok === false) throw new Error((p && p.error) || "读不到她的声音档案");
+          setProfile(p);
+          setProfileErr("");
+          if (p.profile) setRefText(String(p.profile.referenceText || ""));
+        } catch (e) {
+          setProfile(null);
+          // 接口没挂上（旧宿主 / 未重启）时别把原始路由串甩给主人。
+          const notWired = Number(e && e.status) === 404;
+          setProfileErr(notWired ? "「她的声音」接口没接上：重启 DSH 后再看" : voiceSafeText((e && (e.hint || e.message)) || "读不到她的声音档案", 120));
         }
         setLoading(false);
         setRefreshing(false);
@@ -234,6 +319,74 @@
           : "付费未启用：需在「用量与额度」页底部设置三档额度并显式启用该付费适配器；未启用时零请求，不会自动转云。";
       };
       const badge = (text, tone) => h("span", { className: ("qbw-badge " + (tone || "")).trim() }, text);
+
+      // ── P80-S8：「她的声音」主人操作（上传/替换参考音频、删除走回收）──────────────
+      const mirli = voiceMirliView(mirliCaps);
+      const selfProfile = profile && profile.profile ? profile.profile : null;
+      const selfState = voiceSelfStateOf(selfProfile ? selfProfile.state : "unknown");
+      const selfReady = Boolean(selfProfile && selfProfile.state === "configured");
+      const profileLimits = profile && profile.limits ? profile.limits : {};
+      const previewUrl = String((selfProfile && (selfProfile.previewUrl || selfProfile.mediaUrl)) || (profile && profile.previewUrl) || "");
+      const selfVoiceBusy = profileBusy !== "";
+      const pickSelfFile = () => { try { selfFileRef.current?.click(); } catch {} };
+      const selfMsg = (tone, text) => ({ tone, text });
+      const uploadSelfFile = async (file) => {
+        if (!file || selfVoiceBusy) return;
+        const name = String(file.name || "").toLowerCase();
+        if (!/\.(wav|mp3)$/.test(name)) {
+          setProfileMsg(selfMsg("bad", "只收 WAV / MP3；别的格式不会被复制进数据目录。"));
+          return;
+        }
+        if (Number(file.size) > 10 * 1024 * 1024) {
+          setProfileMsg(selfMsg("bad", "参考音频超过 10MB：裁到 60 秒以内再传。"));
+          return;
+        }
+        if (!String(refText || "").trim()) {
+          setProfileMsg(selfMsg("bad", "先写一句这段参考音频的转写；克隆时必须用它。"));
+          return;
+        }
+        setProfileBusy("upload");
+        try {
+          const buffer = await file.arrayBuffer();
+          const bytes = new Uint8Array(buffer);
+          let binary = "";
+          const step = 0x8000;
+          for (let i = 0; i < bytes.length; i += step) binary += String.fromCharCode(...bytes.subarray(i, i + step));
+          const r = await api("/voice/profile", { method: "POST", body: { audioBase64: btoa(binary), referenceText: String(refText || "").trim() } });
+          if (!r || r.ok === false) throw new Error((r && r.error) || "保存失败");
+          setProfile((prev) => ({ ...(prev ?? {}), ...r, profile: r.profile || (prev && prev.profile) }));
+          setProfileErr("");
+          setProfileMsg(selfMsg("ok", r.replaced ? "已替换参考音频；旧文件进回收站，可恢复。" : "已保存参考音频；用 voice=self 说话时才会在 ta 本机建克隆。"));
+        } catch (e) {
+          const code = e && e.code ? `${e.code} · ` : "";
+          setProfileMsg(selfMsg("bad", `${code}${(e && e.message) || "保存失败"}${e && e.hint ? `；${e.hint}` : ""}`));
+        } finally {
+          setProfileBusy("");
+          if (selfFileRef.current) selfFileRef.current.value = "";
+        }
+      };
+      const removeSelfVoice = async () => {
+        if (selfVoiceBusy) return;
+        if (!(await askConfirm({
+          title: "删除她的声音参考？",
+          message: "参考音频会移进回收站（可恢复）。删完 voice=self 会明确失败，不会拿默认音色冒充。",
+          confirmText: "删除",
+          danger: true,
+        }))) return;
+        setProfileBusy("delete");
+        try {
+          const r = await api("/voice/profile", { method: "DELETE" });
+          if (!r || r.ok === false) throw new Error((r && r.error) || "删除失败");
+          setProfile((prev) => ({ ...(prev ?? {}), ...r, profile: r.profile || null }));
+          setRefText("");
+          setProfileMsg(selfMsg("ok", r.recycled ? "已删除参考音频（进回收站，可恢复）。" : "已删除参考音频。"));
+        } catch (e) {
+          const code = e && e.code ? `${e.code} · ` : "";
+          setProfileMsg(selfMsg("bad", `${code}${(e && e.message) || "删除失败"}${e && e.hint ? `；${e.hint}` : ""}`));
+        } finally {
+          setProfileBusy("");
+        }
+      };
 
       // ── 首屏状态条：现在能做什么 / 刷新 ───────────────────────────────────
       const heroNode = h(StatusHero, {
@@ -337,6 +490,82 @@
               : h("div", { className: "qbw-voice-note" }, "本地歌曲生成当前不可用：不会用说话的声音冒充，不会自动下载权重，也不会自动改用云端付费歌曲。")),
           ));
 
+      // ── P80-S8：Mirli 发声引擎 +「她的声音」（两张对称卡；1100/760 单列）─────────
+      // Mirli 只读：服务/模型/显存；模型与采样率按两条链路分开写（VoxCPM2 48kHz / CosyVoice3 24kHz）。
+      const mirliService = (data && data.mirli && data.mirli.service) || null;
+      const mirliVram = mirliService && Number.isFinite(Number(mirliService.vramFreeMb))
+        ? `${Number(mirliService.vramFreeMb)} MB 可用${Number.isFinite(Number(mirliService.vramTotalMb)) ? ` / ${Number(mirliService.vramTotalMb)} MB` : ""}`
+        : "接口未接（后端还没把 Mirli 显存读数带上页面）";
+      const mirliCard = h(InfoCard, {
+        id: "voice-mirli", title: "Mirli 发声引擎",
+        summary: `本机免费 · ${mirli.label}`,
+        actions: badge(mirli.label, mirli.tone),
+        help: "Mirli 是本机的发声引擎（127.0.0.1 回环，不出网、免费）：默认音色走 VoxCPM2（48kHz），克隆她的声音走 CosyVoice3（24kHz）。本卡只读状态，不启动 Mirli、不合成、不下载权重；没在跑就如实显示未配置/不可达，不会假就绪。",
+      },
+        h("div", { className: "qbw-voice-provider-sub", "data-voice-mirli": "1" }, h("b", null, "服务："), mirli.label),
+        h("div", { className: "qbw-voice-provider-sub" }, h("b", null, "模型："), mirli.modelText || "未读到声明的模型（调用时按 /api/models 解析）"),
+        h("div", { className: "qbw-voice-provider-sub" }, h("b", null, "显存："), mirliVram),
+        mirli.reasons.length ? h("div", { className: "qbw-voice-note qbw-voice-diag" }, "未就绪原因：" + voiceSafeText(mirli.reasons.join("；"), 120)) : null,
+        h("div", { className: "qbw-voice-note" }, "说话默认走 VoxCPM2（48kHz）；克隆她的声音走 CosyVoice3（24kHz）——两条链路采样率不同，不统一按 48k 写。"));
+
+      // 「她的声音」：档案摘要（已配置/参考缺失/未配置）+ 试听 + 上传/替换 + 删除（走回收）。
+      const selfSummary = selfReady
+        ? [
+          `格式：${selfProfile.format || "wav"}`,
+          `时长：${selfProfile.durationMs ? `${(Number(selfProfile.durationMs) / 1000).toFixed(1)} 秒` : "—"}`,
+          `大小：${voiceSizeText(selfProfile.bytes)}`,
+          `克隆：${selfProfile.voiceIdBound ? "已在本机 Mirli 上绑定音色" : "还没绑定（第一次用 voice=self 时建）"}`,
+          `更新：${selfProfile.updatedAt ? String(selfProfile.updatedAt).replace("T", " ").slice(0, 16) : "—"}`,
+        ].join(" · ")
+        : "";
+      const selfCard = h(InfoCard, {
+        id: "voice-self", title: "她的声音",
+        summary: selfState.label,
+        actions: [badge(selfState.label, selfState.tone),
+          selfReady ? h(Btn, {
+            key: "delete", kind: "qbw-btn2", "data-voice-self-delete": "1",
+            disabled: selfVoiceBusy, onClick: () => { void removeSelfVoice(); },
+          }, profileBusy === "delete" ? "删除中…" : "删除") : null],
+        help: "参考音频只在本机数据目录（不上传、不出网），克隆必须同时给一句这段音频的转写（Mirli 的 reference_text）。上限 60 秒 / 10MB，只收 WAV / MP3；替换与删除都进回收站，可恢复。删掉后 voice=self 会明确失败，不会拿默认音色冒充。",
+      },
+        h("input", {
+          ref: selfFileRef, type: "file", accept: "audio/wav,audio/mpeg,audio/x-wav,.wav,.mp3",
+          style: { display: "none" }, "data-voice-self-file": "1", onChange: (e) => { void uploadSelfFile(e.target.files && e.target.files[0]); },
+        }),
+        profileErr ? h(ErrorBar, {
+          message: profileErr,
+          hint: "接口没接上时这张卡只显示状态；重启 DSH 后再点重试。",
+          retryText: "重试", onRetry: () => { void load(true); },
+        }) : null,
+        h("div", { className: "qbw-voice-provider-sub", "data-voice-self-state": selfProfile ? selfProfile.state : "unknown" }, h("b", null, "档案："), selfState.label),
+        selfReady && selfSummary ? h("div", { className: "qbw-voice-provider-sub" }, selfSummary) : null,
+        !selfReady && !profileErr ? h("div", { className: "qbw-voice-note" }, selfProfile && selfProfile.reason ? selfProfile.reason : "还没有配置她的声音：上传一段 10–30 秒干净人声，再写一句转写。") : null,
+        previewUrl
+          ? h("audio", { className: "qbw-voice-audio", src: previewUrl, controls: true, preload: "metadata", "data-voice-self-preview": "1" })
+          : (selfReady ? h("div", { className: "qbw-voice-note", "data-voice-self-preview": "pending" }, "试听接口待接：后端还没返回可播放的参考音频地址；可以先在本机数据目录里听。") : null),
+        // 档案接口读不到时不给假按钮：只留状态 + 重试。
+        profileErr ? null : h("div", { className: "qbw-voice-formgrid" },
+          h("label", { className: "qbw-voice-field" },
+            h("span", { className: "qbw-voice-field-label" }, selfReady ? "替换参考音频" : "上传参考音频"),
+            h(Btn, { kind: "qbw-btn2", "data-voice-self-pick": "1", disabled: selfVoiceBusy, onClick: pickSelfFile },
+              profileBusy === "upload" ? "上传中…" : (selfReady ? "选择新文件" : "选择 WAV / MP3")),
+            h("span", { className: "qbw-voice-field-hint" },
+              `≤${Math.round((Number(profileLimits.maxDurationMs) || 60000) / 1000)} 秒 · ≤${Math.round((Number(profileLimits.maxBytes) || 10 * 1024 * 1024) / 1024 / 1024)}MB；只在本机`)),
+          h("label", { className: "qbw-voice-field" },
+            h("span", { className: "qbw-voice-field-label" }, "这段参考音频的转写"),
+            h("input", {
+              className: "qbw-voice-input", value: refText, maxLength: 200, "data-voice-self-text": "1",
+              placeholder: "例：今天有点困，我先去睡了，晚安。",
+              onChange: (e) => setRefText(e.target.value),
+            }),
+            h("span", { className: "qbw-voice-field-hint" }, "克隆必填；只在本机 Mirli 里用，不外发"))),
+        profileMsg ? h("div", {
+          className: "qbw-voice-note " + (profileMsg.tone === "bad" ? "qbw-voice-err" : profileMsg.tone === "ok" ? "qbw-voice-okmsg" : ""),
+          role: "status", "data-voice-self-msg": "1",
+        }, profileMsg.text) : null,
+        h("div", { className: "qbw-voice-note" }, "参考音频只在本机；替换/删除都进回收站，可恢复。"));
+      const mirliBoard = h(CardGrid, { cols: 2, id: "voice-mirli" }, mirliCard, selfCard);
+
       // ── 去「用量与额度」页底部：三档额度 + 显式启用付费适配器 ──────────────
       const budgetBar = h("div", { className: "qbw-voice-budgetbar", "data-voice-budget-entry": "1" },
         h("div", { className: "qbw-voice-budgetbar-main" },
@@ -349,6 +578,7 @@
         err ? h("div", { className: "qbw-voice-note qbw-voice-err", role: "status", style: { marginTop: "var(--qbw-space-1)" } }, "刷新失败：" + err + "（下面显示的是上次读到的状态）") : null,
         h("div", { className: "qbw-status-grid qbw-voice-grid", "data-voice-cards": "4" },
           ...cards.map((c) => h(StatusCard, { key: c.key, title: c.title, value: c.value, sub: c.sub, tone: c.tone }))),
+        mirliBoard,
         cloudCard,
         localCard,
         budgetBar);

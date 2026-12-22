@@ -3,14 +3,14 @@
   "generatedBy": "scripts/build-client.mjs",
   "css": {
     "name": "console.css",
-    "sha256": "9cab8d1009c748f0179505f86c4772d4a9e2bd1eb29e92734f7800260c759fe9",
-    "bytes": 403428
+    "sha256": "9a9df5d084cfe87a0cb270a95b856580e911aea68b3f7db5de914d094be76789",
+    "bytes": 410094
   },
   "files": [
     {
       "name": "01-core.js",
-      "sha256": "beeb026fa0b0474cae7fb0f67ef2918fcd2f595f0bef7b9eb4e797c997ddf7bf",
-      "bytes": 411109
+      "sha256": "07079abbbdb8cc19cb8a77a3d6ec7c1bdf4ce6de7f0fdddddac9674068168e2e",
+      "bytes": 417858
     },
     {
       "name": "02-runtime.js",
@@ -24,7 +24,7 @@
     },
     {
       "name": "03b-status.js",
-      "sha256": "dfd098e7c4757d3f85baeb366ed708ba4c7d3a30bdd207634780b98c261a2ae9",
+      "sha256": "5dddd018de36a4cf892d53c89f51271780ac84a3e44aaf6aa78d98cb4b294647",
       "bytes": 9530
     },
     {
@@ -39,8 +39,8 @@
     },
     {
       "name": "05-schema.js",
-      "sha256": "8bf9dad7f78739a46a7cbed6ffeff142b2e5f58aadc7a41efda134fd1a39caab",
-      "bytes": 94836
+      "sha256": "4ebff640a186a9409c5963b33ebe25576a43f00b8c89456a9c76091d9566b170",
+      "bytes": 97440
     },
     {
       "name": "05b-capabilities.js",
@@ -59,8 +59,8 @@
     },
     {
       "name": "07-overview.js",
-      "sha256": "4f05bfd4da3c053297348b0cd73d1b28b83e1cdbffdcb01ff2f34fab5c51414e",
-      "bytes": 68966
+      "sha256": "271c6542b3199e16f596bbdc1b9d144f50046f2dc889e2e29a2a3962f4546f0d",
+      "bytes": 71268
     },
     {
       "name": "07a-health-banner.js",
@@ -84,8 +84,8 @@
     },
     {
       "name": "08c-prompt-inject.js",
-      "sha256": "a5bcb401f3c69fcf38eb133fb031e51b3e0528da9866e87ae2bf5be9975547f5",
-      "bytes": 96385
+      "sha256": "b4c1d4b08d007f3bfa8e365280cd6eb6fef7f4872a667a02c695d265f4c1c9c0",
+      "bytes": 96394
     },
     {
       "name": "09-qq.js",
@@ -109,8 +109,8 @@
     },
     {
       "name": "11-persona-memory.js",
-      "sha256": "fe9fd6e03f5c6e5f12534aab247d00c8d9968eb044b24a06c7b05921422d8719",
-      "bytes": 30206
+      "sha256": "15fc32d40ef87c42086f84b2e1f796bdbb3e4ae028a22c6c20bbd6be47188e25",
+      "bytes": 45782
     },
     {
       "name": "11b-memory-v2.js",
@@ -129,8 +129,8 @@
     },
     {
       "name": "12-tabs-memory.js",
-      "sha256": "d9db2a9894935d7e71b0e4a403480de5cf185566f6751bcf8e679d8bda767c82",
-      "bytes": 41455
+      "sha256": "bdbfa93fb8e74580c96c08ac813466b42a8c1c8a1ea6dcf976d903579f800e15",
+      "bytes": 41605
     },
     {
       "name": "12c-character-profile.js",
@@ -149,8 +149,8 @@
     },
     {
       "name": "14-token.js",
-      "sha256": "5129af4180c87a3d49b5e661adfddc9912eea23373055070ed60c4b12f0a8c1a",
-      "bytes": 39858
+      "sha256": "aab93219c2e0cfcd4fc42aa28730f640c2ab82dbf73648bfaaa0224eff63bad2",
+      "bytes": 40495
     },
     {
       "name": "16-security.js",
@@ -174,13 +174,13 @@
     },
     {
       "name": "16e-params.js",
-      "sha256": "222574db4d2ff26d78a31c54e30c6c3eef5f0abc5b38239219cb1d490f1f1f50",
-      "bytes": 15299
+      "sha256": "8a55e69669c10b3e680237af6ac5f72008ae0ac186eec7b8ccf7b2ecb703f24f",
+      "bytes": 15448
     },
     {
       "name": "16g-paint.js",
-      "sha256": "475ecab8c4fa5637fbae81943b16de51f9344520097cd9bd8723be1eefb6bb84",
-      "bytes": 66027
+      "sha256": "c828c91d845246c308d5295b45d4a82bdfaadc1c71a6248d44047f89563d22eb",
+      "bytes": 77163
     },
     {
       "name": "16h-tools.js",
@@ -201,6 +201,11 @@
       "name": "16m-identity-pill.js",
       "sha256": "1da946db01e3ed9671d081bb59c7a8a402bf5c9e6bbc2676ac5824d97f3ea445",
       "bytes": 8876
+    },
+    {
+      "name": "16n-game.js",
+      "sha256": "2661f62fc310ed40f59a5369eddb9481ead1700741c5d8ebc3729af240f6f001",
+      "bytes": 37680
     },
     {
       "name": "16p-pet.js",
@@ -224,8 +229,8 @@
     },
     {
       "name": "16z-capability-music.js",
-      "sha256": "195308ff5110ce599d1c3f5c2e1a975794d1387f4e46c86764a8cad7df71ab3a",
-      "bytes": 60152
+      "sha256": "148f8cea46f48d014cd9b942b244cdc8cc1350d78478860cf2796cad25f5d39d",
+      "bytes": 60199
     },
     {
       "name": "16z-capability-text.js",
@@ -239,13 +244,13 @@
     },
     {
       "name": "17-app.js",
-      "sha256": "a48dd1f6aa3b8e7d05f77a419894a5a239c35ae1ddc215834e76208cfe2b7d4d",
-      "bytes": 86298
+      "sha256": "e9f66a294ffb3509fd88c7f664e1721ae85dee888c866b999fe9864ae6c074ba",
+      "bytes": 88126
     }
   ],
   "output": {
     "file": "lib/client.js",
-    "sha256": "cdfb2f24ef693c9dd15c8949285e146460b457078c8a6b90e1b84da391d207d9",
-    "bytes": 2393612
+    "sha256": "d03d07d9a6469ff59ad1922fc206c91e04c2e02aab2d85d48dae7af6c6ae599a",
+    "bytes": 2472480
   }
 }

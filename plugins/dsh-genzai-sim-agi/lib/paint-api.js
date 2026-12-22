@@ -106,6 +106,7 @@ export function createPaintApiService({
       try {
         const result = await service.generate({
           kind: body?.kind,
+          engine: body?.engine,
           prompt: body?.prompt,
           model: body?.model,
           mode: body?.mode,

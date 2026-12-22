@@ -54,7 +54,7 @@ try {
   // ── 1. 注册表 / 类型 / 布局 ─────────────────────────────────────────────
   {
     ok(REGISTRY_VERSION >= 30, 'registry 30', String(REGISTRY_VERSION));
-ok(PROMPT_SEGMENTS.length === 118, '118 段（P73-S2 加微信 18 段）', String(PROMPT_SEGMENTS.length));
+ok(PROMPT_SEGMENTS.length === 130, '130 段（P80-S6 加游戏 12 段）', String(PROMPT_SEGMENTS.length));
     ok(DEFAULT_LAYOUTS.work.length === 23, '工作默认布局 23 段', String(DEFAULT_LAYOUTS.work.length));
     ok(DEFAULT_LAYOUTS.work.every((id, index) => id === EXPECTED_LAYOUT[index]), '工作布局顺序逐位一致');
     ok(GLOBALS.every((id) => !DEFAULT_LAYOUTS.work.includes(id)), '工作不再内联 9 个全局段');
@@ -68,8 +68,8 @@ ok(PROMPT_SEGMENTS.length === 118, '118 段（P73-S2 加微信 18 段）', Strin
       ok(Boolean(type), `段 ${item.id} 有类型`);
       if (type) counts[type] += 1;
     }
-ok(counts[1] === 42 && counts[2] === 2 && counts[3] === 50 && counts[4] === 19 && counts[5] === 5,
-  '类型计数 42/2/50/19/5（P73-S2 微信 +6 全文/+9 模板/+3 值）', JSON.stringify(counts));
+ok(counts[1] === 47 && counts[2] === 2 && counts[3] === 55 && counts[4] === 21 && counts[5] === 5,
+  '类型计数 47/2/55/21/5（P80-S6 游戏 +5 全文/+5 模板/+2 值；上代 42/2/50/19/5）', JSON.stringify(counts));
     ok(!PROMPT_SEGMENTS.find((item) => item.id === 'global-style'), 'global-style 定义已删');
     ok(!PROMPT_SEGMENTS.find((item) => item.id === 'token-usage'), 'token-usage 定义已删');
     ok(PROMPT_SEGMENTS.filter((item) => item.retired).length === 0, '退役段已删除');

@@ -1,10 +1,10 @@
 /* ============================================================================
  * 14-token —— 用量与额度页（P12-R3：一个系统一张卡）
  *
- * 结构固定（P48-R6：总额从七卡里拆出来做顶部 hero；P63-R8：hero 下加只读周报）：
+ * 结构固定（P48-R6：总额从分系统卡里拆出来做顶部 hero；P63-R8：hero 下加只读周报）：
  *   ① 顶部 hero：今日总额 + 提醒/价目表 + 总额度（人民币/token + 两条进度 + 保存总额）
- *   ② 周报（本周/本月 × 七项，只读；不新增导航/接口）
- *   ③ 3 列网格：主循环 / QQ / 微信 / B站 / 工作 / 画画 / 后台其他（七张同构卡，各自保存）
+ *   ② 周报（本周/本月 × 八项，只读；不新增导航/接口）
+ *   ③ 3 列网格：主循环 / QQ / 微信 / B站 / 工作 / 画画 / 游戏 / 后台其他（八张同构卡，各自保存）
  *   ④ 官方余额 + DeepSeek 统一入口（整条；旧分系统凭据只在这里折叠留档/清理，不再进各卡）
  *   ⑤ 历史（7 / 30 / 90 天，保留 90 天）
  *   ⑥ 能力与额度（P76-FIX：唯一挂载点，默认折叠，整页最末）
@@ -60,8 +60,8 @@
       return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text.slice(5) : text;
     };
 
-    // 七张卡的固定顺序与文案：顺序 = 页面顺序，改顺序只改这里。
-    // 七张卡额度各自独立、各自保存；模型调用统一走 deepseek-official（同一份默认 DeepSeek 凭据），
+    // 八张卡的固定顺序与文案：顺序 = 页面顺序，改顺序只改这里。
+    // 八张卡额度各自独立、各自保存；模型调用统一走 deepseek-official（同一份默认 DeepSeek 凭据），
     // 卡内不再有「密钥」行；旧分系统凭据只在页首统一入口的折叠面板里留档/清理。总额在顶部 hero，不在这张网格里。
     const TOKEN_SCOPES = [
       {
@@ -95,20 +95,26 @@
         hint: "到顶后不派新的画画任务，正在生成的图会跑完；画画页会显示「额度到顶」。调高后下一次检查自动继续。",
       },
       {
+        // P80-S9：第七子系统「游戏」的额度卡（数据侧八桶 S6 已就位，这里补第八张卡）。
+        id: "game", title: "游戏", icon: "♘",
+        subtitle: "看简报 / 说话 / 复盘（实验）",
+        hint: "到顶后不再起新的游戏会话，正在跑的那局会收尾并写复盘；游戏页会显示「额度到顶」。调高后下一次启动自动继续。游戏默认关、标「实验」。",
+      },
+      {
         id: "other", title: "后台其他", icon: "⋯",
         subtitle: "桌宠 / 生成角色卡等后台任务",
         hint: "不属于以上任何分项的后台任务：桌宠对话、从记忆生成角色卡等。它们各自受限，也都计入总额。",
       },
     ];
 
-    // 总额：P48-R6 从七卡里拆出来单独做 hero（不参与网格，也不在 TOKEN_SCOPES 里）。
+    // 总额：P48-R6 从分系统卡里拆出来单独做 hero（不参与网格，也不在 TOKEN_SCOPES 里）。
     const TOTAL_SCOPE = {
       id: "total", title: "总额", icon: "Σ",
-      subtitle: "天花板：七类一起算",
-      hint: "总额是额外天花板，不是七类相加的结果：主循环 / QQ / 微信 / B站 / 工作 / 画画 / 后台其他 的分项额度仍各自生效，谁先到 100% 就按谁停。金额与 token 是两套独立额度，可以只填一种。",
+      subtitle: "天花板：八类一起算",
+      hint: "总额是额外天花板，不是八类相加的结果：主循环 / QQ / 微信 / B站 / 工作 / 画画 / 游戏 / 后台其他 的分项额度仍各自生效，谁先到 100% 就按谁停。金额与 token 是两套独立额度，可以只填一种。",
     };
 
-    // hero 的保存提示要用中文标题；TOKEN_SCOPES 现在有七张分系统卡。
+    // hero 的保存提示要用中文标题；TOKEN_SCOPES 现在有八张分系统卡。
     const ALL_TOKEN_SCOPES = [...TOKEN_SCOPES, TOTAL_SCOPE];
 
     function LimitField({ label, unit, value, onChange, disabled, hint }) {
@@ -280,7 +286,7 @@
         : null);
     }
 
-    /** 一张系统卡：用量 + 额度 + 进度 + 7 天 + 自己的保存。七张卡结构完全一致。 */
+    /** 一张系统卡：用量 + 额度 + 进度 + 7 天 + 自己的保存。八张卡结构完全一致。 */
     function SystemCard({
       meta, usage, pair, ratios, blocked, history, todayDay,
       disabled, saving, dirty, error, onChange, onSave,
@@ -334,7 +340,7 @@
     ];
 
     /**
-     * 运营周报（只读）：本周/本月 × 七项占比 + 合计 + 日均 + 较上期 + 最贵一天。
+     * 运营周报（只读）：本周/本月 × 八项占比 + 合计 + 日均 + 较上期 + 最贵一天。
      * 数据由后端在 `/token-budget-history?days=90` 的 `reports` 里算好（同一份纯逻辑
      * `src/token-report.js`，页面不重复算）；切页签只换数据，不重新请求。
      * 按子系统统计，不按角色：现有账本没有角色归属，页面写明，不造假。
@@ -451,6 +457,7 @@
                 h("th", null, "B站"),
                 h("th", null, "工作"),
                 h("th", null, "画画"),
+                h("th", null, "游戏"),
                 h("th", null, "其他"),
                 h("th", null, "合计 ¥"))),
               h("tbody", null, ...rows.map((item) => h("tr", { key: item.day, className: item.day === today ? "is-today" : "" },
@@ -461,6 +468,7 @@
                 h("td", null, pick(item, "bili")),
                 h("td", null, pick(item, "work")),
                 h("td", null, pick(item, "paint")),
+                h("td", null, pick(item, "game")),
                 h("td", null, pick(item, "other")),
                 h("td", null, fmtMoney(item?.total?.cost)))))))
           : h("div", { className: "qbw-hint" }, loading ? "正在读取历史…" : "还没有历史：从今天开始记，明天 0 点后这里会出现第一天。"));
@@ -518,7 +526,7 @@
       })();
 
       // P77-S4：官方余额 + DeepSeek 统一入口（唯一密钥口径）合成 hero 底部一行；
-      // 旧分系统凭据只在这里折叠留档/清理，不再出现在七张分系统卡里。
+      // 旧分系统凭据只在这里折叠留档/清理，不再出现在八张分系统卡里。
       const officialLine = h("div", { className: "qbw-p48-hero-official" },
         h("div", { className: "qbw-p48-hero-official-balance", "data-official-balance": "1" },
           h("span", { className: "qbw-kicker" }, "官方余额 · DeepSeek"),
@@ -552,7 +560,7 @@
               h("div", { className: "qbw-kicker" }, `今日总额 · ${budget.day ?? "—"} · 每天 00:00 重置`),
               h(HoverHint, {
                 label: "用量说明",
-                text: "数据来源：DSH 会话事件实时累计，只算 GENZAI 自己的会话（主循环/QQ/微信/B站/工作/画画/后台其他），不含你在 DSH 里自己的对话。总额是额外天花板，不是七类相加的结果；金额与 token 是两套独立额度，两种都填时先到的那条生效；80% 弹窗每天只弹第一次，到 100% 才真正停。",
+                text: "数据来源：DSH 会话事件实时累计，只算 GENZAI 自己的会话（主循环/QQ/微信/B站/工作/画画/游戏/后台其他），不含你在 DSH 里自己的对话。总额是额外天花板，不是八类相加的结果；金额与 token 是两套独立额度，两种都填时先到的那条生效；80% 弹窗每天只弹第一次，到 100% 才真正停。",
               })),
             h("div", { className: "qbw-token-value" },
               h("b", null, fmtTokenNum(totalUsage.tokens)),
@@ -573,7 +581,7 @@
                   `当前：${peak.label || (peak.peak ? "高峰" : "空闲（半价）")}`),
                 peakDetail ? h("span", { className: "qbw-hint" }, peakDetail) : null)
               : null,
-            h("div", { className: "qbw-hint" }, "主循环 + QQ + 微信 + B站 + 工作 + 画画 + 后台其他；每张卡看 7 天，底部有 90 天历史。")),
+            h("div", { className: "qbw-hint" }, "主循环 + QQ + 微信 + B站 + 工作 + 画画 + 游戏 + 后台其他；每张卡看 7 天，底部有 90 天历史。")),
           h("div", { className: "qbw-p48-hero-right" },
             h("div", { className: "qbw-p48-hero-head" },
               h("h4", null, "总额度",
@@ -602,10 +610,10 @@
                 : h("span", { className: "qbw-hint" }, totalLimitSet ? "未改" : "总额未设"))),
           officialLine),
 
-        // ② 周报（P63-R8：只读，hero 与七卡之间；不新增导航/接口，不按角色）
+        // ② 周报（P63-R8：只读，hero 与八卡之间；不新增导航/接口，不按角色）
         h(ReportCard, { reportHistory }),
 
-        // ③ 七张系统卡（3 列自动换行，窄屏 2/1 列）
+        // ③ 八张系统卡（3 列自动换行，窄屏 2/1 列；P80-S9 加游戏后 1440 是 3+3+2）
         h("div", { className: "qbw-budget-grid qbw-budget-grid-auto" },
           ...TOKEN_SCOPES.map((meta) => h(SystemCard, {
             key: meta.id,

@@ -46,10 +46,10 @@ const eq = (a, b, label) => ok(a === b, label, `实际 ${JSON.stringify(a)} 期�
 
 // ── 1. catalog：六项，按 main/qq/wechat/bili/work/paint ────────────────────
 {
-  eq(SUBSYSTEM_CATALOG.length, 6, 'catalog 六项');
-  eq(SUBSYSTEM_IDS.join(','), 'main,qq,wechat,bili,work,paint', 'catalog 顺序（微信紧跟 QQ）');
+  eq(SUBSYSTEM_CATALOG.length, 7, 'catalog 七项（P80-S6 加游戏；微信仍是第六面）');
+  eq(SUBSYSTEM_IDS.join(','), 'main,qq,wechat,bili,work,paint,game', 'catalog 顺序（微信紧跟 QQ；P80-S6 末尾加游戏）');
   eq(Object.keys(SUBSYSTEM_LABELS).join(','), SUBSYSTEM_IDS.join(','), 'labels 与 ids 同源');
-  eq(DEPENDENT_IDS.join(','), 'qq,wechat,bili,work,paint', '微信 dependent=true');
+  eq(DEPENDENT_IDS.join(','), 'qq,wechat,bili,work,paint,game', '微信 dependent=true（游戏同样依赖主循环，P80-S6）');
   eq(DISPATCHER_IDS.join(','), 'main,qq,wechat,bili,work', '微信 dispatch=true');
   eq(WRITEBACK_IDS.join(','), 'qq,wechat,bili,work,paint', '微信 writeback=true');
   const wx = subsystemDef('wechat');
@@ -152,11 +152,11 @@ const eq = (a, b, label) => ok(a === b, label, `实际 ${JSON.stringify(a)} 期�
 
   // 内核脊梁面：默认含 wechat；非法面过滤；显式列表保留主人选择
   ok(DEFAULT_KERNEL_CONFIG.spinePlatforms.includes('wechat'), '默认 spinePlatforms 含 wechat');
-  eq(DEFAULT_KERNEL_CONFIG.spinePlatforms.join(','), 'main,qq,wechat,bili,paint,work', '默认脊梁面顺序');
+  eq(DEFAULT_KERNEL_CONFIG.spinePlatforms.join(','), 'main,qq,wechat,bili,paint,work,game', '默认脊梁面顺序（P80-S6 末尾加游戏）');
   ok(normalizeKernelConfig({ spinePlatforms: ['main', 'wechat', 'nope', 'wechat'] }).spinePlatforms.join(',') === 'main,wechat', 'spinePlatforms 去重并过滤未知面');
   eq(spineEnabledFor({ kernel: { spinePrompt: true, spinePlatforms: ['main'] } }, 'wechat'), false, '显式只开 main 时 wechat 不走脊梁');
   eq(spineEnabledFor({}, 'wechat'), true, '缺省时 wechat 启用脊梁布局');
-  eq(normalizeKernelConfig(null).spinePlatforms.length, 6, '脊梁面 6 个');
+  eq(normalizeKernelConfig(null).spinePlatforms.length, 7, '脊梁面 7 个（P80-S6 加游戏）');
 }
 
 // ── 4. 能力矩阵：微信面拿 QQ 同档只读+申请，有自己的位，没有 qq.send/本地工具 ──

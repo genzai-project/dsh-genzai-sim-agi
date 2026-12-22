@@ -170,6 +170,15 @@ export function spinePaintLayout(characterDir) {
 }
 
 /**
+ * P80-S6：游戏面的实际段顺序（九节脊梁；默认 20 段）。
+ * - 只带 store.layout.game 里存的段；未知自定义段追加末尾；空布局尊重主人。
+ * - 游戏会话的提示词与 home_prompt(read/list) 必须共用这一份。
+ */
+export function spineGameLayout(characterDir) {
+  return currentSpineLayout(characterDir, 'game');
+}
+
+/**
  * P45-R7：工作的实际段顺序（mapping §4.4 九节）。
  * - 只带旧工作布局里仍启用的内建段；work-writeback 退役不追加（正文并入 work-framework）；
  * - 未知自定义段追加末尾；空布局尊重主人（返回空）；
