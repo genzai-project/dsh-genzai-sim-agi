@@ -34,7 +34,7 @@ node scripts/version.mjs check
 7. 把 zip 传到网盘；用户放进 `updates-inbox/` 后在「更新与关于」点安装。
 
 > 1.0.x–1.17.x 的逐版结论（含 §3「两个已知事实」与 §3.1–§3.8）已归档：
-> 见 `archive/VERSIONS-history.md`（内部资料，不随公开仓库提供）；本页只留当前几条结论。
+> 见 [`archive/VERSIONS-history.md`](archive/VERSIONS-history.md)；本页只留当前几条结论。
 
 ## 3. 两个已知事实（别踩）
 
@@ -284,14 +284,14 @@ node scripts/version.mjs check
 - **已知边界（不写通过）**：主循环 V2 主回复 `socialV2.send.maxMessageChars` 默认 500 字不变（本轮只做发送侧分段）；24px 图标偏软（建议品牌位最小 32px，`maskable` 鲸 76%）；2.0.1 APK 已构建/签名/上传但未在真机覆盖安装验证；真机/启动器图标、真实 DSH 重启后逐页目检、真实 QQ/微信/B站 收发仍未验（见 `_work/P79/RELEASE-NOTES-2.0.1.md` 与 `_work/P79/ACCEPTANCE.md`）。
 - **回滚**：重新安装 2.0.0 发行包，或用「更新与关于」回到升级前备份；本地 tag 可 `git tag -d v2.0.1`；公开仓库可 force-push 回 P78 快照 `e66bf86` 并删 `v2.0.1` tag/Release；数据未动，回滚不需要迁移。
 
-## 3.24 2.1.0（P80，2026-12-22；**本地发布**；仓库未配远端，未 push、未建 GitHub Release、未出 APK）
+## 3.24 2.1.0（P80，2026-12-22；**已发布为 GitHub 正式版（Latest）**：https://github.com/genzai-project/dsh-genzai-sim-agi/releases/tag/v2.1.0 ；公开 tag `v2.1.0` → `7665c05e`；APK 未构建）
 
 - **版本**：2.0.1 → **2.1.0**（根/插件 `package.json`、`README.md`/`README.en.md` 版本行、`CHANGELOG.md` 2.1.0 段、`docs/PROJECT-STATE.md` 生成器同步）。
 - **范围**：Tela H3 本地出片；Mirli VoxCPM2/CosyVoice3 发声与「她的声音」音色档案；ComfyUI ACE-Step 歌曲；MOSS 分人；第七子系统「游戏」（MC/Mindustry，默认关/实验）；七子系统 UI/额度/提示词/门禁/文案收口。
 - **验证**：全量 `test-audit` **871/871**；Tela 640×384/39 帧/带声真机；网关 `image-qwen21` 1024×1024 真出图；Mirli VoxCPM2 3.52s/48k、CosyVoice3 4.02s/24k；MOSS 合成双声线 4 段；ACE 20.04s/48k 双声道；DSH 重启后顶栏/开关/游戏/画画/听音页面目检。
 - **未验**：经「画画」子系统派单出图/出片；MC/Mindustry 真机（MC 跳过）；干净机安装/升级/回滚（本次构建后演练）；公开树/APK；人工听感。
-- **发布物**：`_work/P80/release/2.1.0/` 的 `genzai-2.1.0-win-x64.zip` + `.sha256` + `update-manifest.json` + `build-receipt.json`（工作区，不进 git）。仓库无远端，因此没有 GitHub 资产；本地 annotated tag `v2.1.0`。
-- **回滚**：代码回 `1c212228`（2.0.1）；外部网关用 `_work/P80/s5/backup/`；游戏默认关；画画配置备份在 `_work/P80/`；删 `v2.1.0` tag/构建目录即可回退本地发布。
+- **发布物**：GitHub Release `v2.1.0` 资产 `genzai-2.1.0-win-x64.zip`（24,238,861 B，SHA-256 `c56b823d…e6984`）+ `.sha256` + `update-manifest.json`；本地构建目录 `_work/P80/release/2.1.0/`。
+- **回滚**：代码回 `1c212228`（2.0.1）；外部网关用 `_work/P80/s5/backup/`；游戏默认关；画画配置备份在 `_work/P80/`；公开 Release/tag 可删 `v2.1.0` 并重新发布。
 
 ## 4. 不做什么
 

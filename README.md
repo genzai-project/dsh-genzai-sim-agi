@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/genzai-project/dsh-genzai-sim-agi/releases/latest"><b>下载 2.0.1</b></a>
+  <a href="https://github.com/genzai-project/dsh-genzai-sim-agi/releases/latest"><b>下载 2.1.0</b></a>
   &nbsp;·&nbsp;
   <a href="docs/INSTALL.md"><b>安装说明</b></a>
   &nbsp;·&nbsp;
@@ -26,7 +26,7 @@
 
 > **公开测试｜AI 开发披露**：2.0 是 GENZAI 的**首个公开版**，大规模使用 AI 辅助开发，**未做全面测试**，遇到 bug 是正常的。自动化门禁全绿只代表那批检查通过，不等于所有场景都验过。多角色、群聊、角色互聊在 2.1+，不在这一版。
 >
-> **2.1.0 为本地发布，尚未上公开 Release；上面的下载入口仍是公开的 2.0.1。**
+> **2.1.0 已发布为 GitHub 正式版（Latest）；上面的下载入口直接下最新版。**
 >
 > **外部能力需自备**：本体不内置模型、平台运行时、平台账号、语音包和技能。DSH、Node.js、SnowLuma（QQ）、微信客户端、Electron、ffmpeg、模型与 TTS、ComfyUI、B站 账号等由你自行准备并接入；清单见 [需自备与致谢](docs/ACKNOWLEDGEMENTS.md)。
 

@@ -1,10 +1,10 @@
 > 本文件保留 **1.x 发布记录**。0.x、`[Unreleased]`、`[未发布]` 的历史已归档到
 > `_work/archive-2026-11-28/CHANGELOG-surfcore-era.md`（P75-S8 起冷存到 `E 盘冷档 genzai-backup/P75/2026-12-19\_work\archive-2026-11-28\CHANGELOG-surfcore-era.md`，见工作区 `_work/ARCHIVED-P75-S8.md`）；需要追溯时去那里看。
 
-## 2.1.0（2026-12-22，P80；本地发布，仓库未配远端）
+## 2.1.0（2026-12-22，P80；GitHub **正式版（Latest）**）
 
 > 一句话：2.1.0 是「她多了一双手、一张嘴、一个游戏房」——**出片**（Tela H3 本地视频引擎）、**说话**（Mirli + 她自己的声音）、**唱歌**（ACE-Step 歌曲不再是「未配置」）、**游戏**（第七个子系统，默认关、标「实验」）。
-> **状态**：2026-12-22 本地发布：版本 2.1.0、全量 871/871、Windows zip 与本地 tag 已备；**仓库没有配置远端，未 push、未建 GitHub Release**。下面逐条只写「做到什么程度 + 证据在哪」，未验的如实标着，不写「通过」。
+> **状态**：2026-12-22 已发布为 GitHub **正式版（Latest）**：tag `v2.1.0` → 公开提交 `7665c05e`，Release 含 Windows zip / `.sha256` / `update-manifest.json`；全量 871/871。下面逐条只写「做到什么程度 + 证据在哪」，未验的如实标着，不写「通过」。
 
 - **出片：画画页加「视频引擎」**（Tela H3）——`paint_video` 增 `engine`（`auto` / `comfyui` / `tela`，默认 `auto`），页面可切、Tela 有状态卡（已就绪/未配置/不可达 + 原因 + 刷新）、任务与成片带引擎徽标。**同一个单队列 + 同一把 GPU 租约**，两个引擎不会同时抢 8GB 显存；排队时说清在等谁；`auto` 只在 Tela 就绪且 ComfyUI 不可达/忙时选 Tela。取消 = 结束**本次自有进程树**（不按进程名杀，不动主人开着的程序）；失败统一 `TELA_NOT_CONFIGURED`/`TELA_UNAVAILABLE`/`TELA_OOM`/`TELA_TIMEOUT`/`TELA_BAD_OUTPUT`。**未验**：经适配器/`paint_video` 的真机出片、取消、`auto` 选择（直接 CLI 已真机出 640×384/39 帧/带声，峰值 7.12 GiB）。
 - **说话：发声页接 Mirli**（`local.mirli.tts`）——`mirli-voxcpm2`（48kHz，默认音色）与 `mirli-cosyvoice3`（24kHz，参考音频克隆）；按需启动器（并发去重 → 探测 → spawn → 轮询 → 超时只清自有进程树；端口被非自有进程占用就 `MIRLI_PORT_BUSY`，**零 kill**）；两把请求头（回环 `host` + `x-soundbox`），错误映射成 `CAPABILITY_*` + 人话。**未验**：经适配器的 `speak`、取消、按需启动/停止（VoxCPM2 3.52s/48k 与 CosyVoice3 克隆 4.02s/24k 已由直接冒烟验过）。
@@ -13,7 +13,7 @@
 - **冒烟**：MOSS 分人**真跑通过**（合成双声线 16.11s → 2 个 speaker、4 段带时间码；`VERIFICATION.verified=true`，门禁要求「有真跑 pass 证据才许 ready」）；**真人分人准确率、长音频/噪声/重叠仍未验**。ComfyUI 真出图**已补跑**（共享模型路径接通后 `image-qwen21` 出 1024×1024 PNG）；Tela 出片已真机；**经画画子系统派单出图/出片仍未验**。
 - **第七子系统「游戏」（默认关、标「实验」）**——catalog 第七项 `game`，界面「游戏」页；MC（Numen MCP）与 Mindustry（伴生网关）各一个常驻会话 `subsystem:game:mc|mindustry`，**同一时间只活跃一局**；她是**队友/参谋/观赏**三档（默认队友），**不代打、不操控玩家本体、不模拟键鼠**；工具面第三种前缀 `mcp__game__*`（10 个工具，独立 `src/mcp-game-server.js`），`home_game` 只给主循环（起停/切换是主人的控制面）；额度从七桶到八桶；提示词加 game 面（12 段/20 段布局/4 场景，registry 版本 +1）；`TOOL_GENERATION` 16→17。**已落地**：真适配器（MC 走 Numen BRAIN MCP，运行时按 `tools/list` 的 inputSchema 自适应；Mindustry 走伴生网关 `/v1/*`，动作只放送资源/建小结构/维修/停止，永不调 takeover/resume）与游戏页（`16n-game.js`：状态头 + 两张对称游戏卡 + 折叠设置卡 + 事件流/复盘 + 三档身份，起停/切换/保存都走站内确认）。宿主接线（`lib/index.js`/`supervisor.js`）已合并；**未验**：MC/Mindustry 真机一局（MC 按主人选择跳过）、事件流/真人复盘；离线证据见 `_work/P80/s6|s7|s9/`。
 - **文档与门禁**：新增 `docs/TOOL-SURFACE.md`（三套工具前缀 + 每 profile 拿什么）；全站「六子系统」→「七子系统」（历史句标「当时」）；`docs/SUBSYSTEMS.md` 加 §14 游戏、`GENZAI-SETTINGS.md` 加 §4.2 游戏配置；`tests.manifest.json` 重生成（新测试纳入）；`test-capability-map` / `test-capability-tool-surface` 把 `home_game`、`mcp__game__*`、`game` profile 纳入合法面。
-- **发布形态**：**本地发布**。Windows zip / SHA-256 / update-manifest 已构建，隔离安装/升级/回滚与公开树扫描见 `_work/P80/release/2.1.0/`；仓库无远端，未 push、未建 GitHub Release、未出 APK。
+- **发布形态**：**GitHub 正式版（Latest）**。Release `v2.1.0` 提供 Windows zip / `.sha256` / `update-manifest.json`；公开树扫描 0 命中。APK 未构建。
 
 ## 2.0.1（2026-12-21，发布后收尾；GitHub **正式版（Latest）**；2.0.0 留作历史）
 
@@ -199,7 +199,7 @@
 - **P75-S6 外围页、桌宠壳与移动端（R14–R16）**：QQ/微信/桌宠/手机/工具/关于/画画/同类账号/群策略等页面去内部代号、配置键、工具名、外露路径与原始错误码；工具页过期指针删除；B站重复登录卡合并；桌宠长常显压短、未安装/待批准按五色；能力页空库/未接入/未运行改中性并重生成 `05b-capabilities.js`；`console.css` 中性灰走语义 token；09-qq/09b/10-bili/16g 内联离档 px→token；新增 `test-p75-s6-periph-ui` 227 断言、72 张离线截图 0 横向溢出；P-17/P-19/P-23 按 S1 关闭不重开，P-24 归 S8。
 - **P75-S7 全站一致性与回归（R17–R18）**：收口能力页（音乐/视频）未配置/空库/未安装/未运行改中性、失败才红；语音自检失败主区人话、`route/error` 进 HelpTip；参数中心组标题去旧称、组说明去工具名；新增可见文案扫描门禁 `test-p75-s7-visible-copy`（15 条规则 / 20 条精确白名单、92 项断言，剥注释并只豁免 `?`/折叠真实片段）；5 个旧测试陈旧 pin 最小同步；重拍 `ui/final/` 114 张截图 0 横向溢出；S7 收尾全量门禁 794/794，UI 四件/隐私/边界/文档门禁通过（以 `PROJECT-STATE.md` 与 `_work/P75/s7/` 日志为准）。
 - **P75-S7b 桌宠残影专项（EXTRA-05，`4b891d66`）**：主人新报透明窗移动/切形态后旧表面残影；`pet-app/src/gpu-compat.js` + `main.js` 在 app ready 前**默认软件合成**（`app.disableHardwareAcceleration()`），`GENZAI_PET_GPU=1`/`--pet-gpu` 显式 opt-in 恢复 GPU；新增 `test-pet-gpu-compat` 34 断言；隔离 offscreen smoke（软件合成）exit 0；**真机是否消失待 S9 重启桌宠确认，不宣称已修好**；若软件合成仍复现则假说被反证。
-- **P75-S8 空间清理、会话交接与文档同步（R19–R21）**：按 D5 文件卫生 A/B/C/D 与 Top10 重测并以「先核实 → 先留档到非 D 盘并全量 SHA-256 校验 → 再移出 D」执行——P72 `s6/pilot-alpha/_cache`（32 张 RGBA 帧缓存 + matte json，8.75 GiB，可由 `process_pilot_alpha.py` 从 `renders/<shot>/v001.mp4` 重派生，`REPORT-R17.md` 明示中间件）直接回收；android `app/build`、`.gradle`、`.kotlin` 构建产物直接回收；P70/P53/P71/P68、P72 其余交付物/证据、旧轮次 `P32–P69`、旧归档、三个显式回收站、`.tmp-tests`、仓库 `_work/P17-ui` 及 `data/` 的可再生缓存/旧轮转档/旧 telemetry/旧 TTS wav/临时物、父级过期 JVM/调试散文件 → 整目录留档到 `E 盘冷档 genzai-backup/P75/2026-12-19\`（含逐文件 sha256 manifest）后移出 D；角色/记忆/聊天/附件/密钥/在用配置/运行依赖/`data/pet/packs`/`data/backups`/快照、`<本机路径>` 全部未动（旧空壳 58+1 与 overview-cache 留 S9 统一维护窗口，dry-run 脚本与命令见 `HANDOFF.md`）；实测释放量与回退见 `_work/P75/s8/RESULT.md`、`CLEANUP-MANIFEST.md`。文档：新增 `docs/DATA-HYGIENE.md`（C3）；`FILE-MAP.md` §10 登记大文档拆分状态（C1）并加 §11；`docs/cases/README.md` 保留/归档规则（C2）；`scripts/README.md`/`scripts/legacy/README.md` legacy 定位（C4）+ D4-Q5 归档 `scripts/legacy/probe-tools.mjs`、`probe-bili-card-formats.mjs`（`probe-auth.mjs` 因被 `clean-dead-workspaces.mjs` import 保留作共享助手；`package.json#probe:tools` 路径同步）；插件 README 生成物说明（C5）；`roles/README.md` 入库范围（C6）；`docs/archive/README.md` 归档准入与节奏（C8）；`docs/UI-GEN3-DESIGN.md` §4/§6 桌宠口径改为「技能组一级页签 `pet`」（P-24）；`docs/ROUNDS.md`/`SESSION-BRIEF.md`/本小节未发布记录；旧归档/回收站冷存后的引用路径同步（PET/PET-ASSETS/THIRD-PARTY/FILE-MAP/README/CONTEXT-MAP/PROJECT-BOUNDARIES/旧 case 补记）。未决：S9 真机（重启后不再新增空壳、主循环/画画/QQ 真链路、参考图自动存、软件合成残影等）未验前不写通过；S8 待 lead 复核 G8。
+- **P75-S8 空间清理、会话交接与文档同步（R19–R21）**：按 D5 文件卫生 A/B/C/D 与 Top10 重测并以「先核实 → 先留档到非 D 盘并全量 SHA-256 校验 → 再移出 D」执行——P72 `s6/pilot-alpha/_cache`（32 张 RGBA 帧缓存 + matte json，8.75 GiB，可由 `process_pilot_alpha.py` 从 `renders/<shot>/v001.mp4` 重派生，`REPORT-R17.md` 明示中间件）直接回收；android `app/build`、`.gradle`、`.kotlin` 构建产物直接回收；P70/P53/P71/P68、P72 其余交付物/证据、旧轮次 `P32–P69`、旧归档、三个显式回收站、`.tmp-tests`、仓库 `_work/P17-ui` 及 `data/` 的可再生缓存/旧轮转档/旧 telemetry/旧 TTS wav/临时物、父级过期 JVM/调试散文件 → 整目录留档到 `E 盘冷档 genzai-backup/P75/2026-12-19\`（含逐文件 sha256 manifest）后移出 D；角色/记忆/聊天/附件/密钥/在用配置/运行依赖/`data/pet/packs`/`data/backups`/快照、`D:\AI\dsh-home` 全部未动（旧空壳 58+1 与 overview-cache 留 S9 统一维护窗口，dry-run 脚本与命令见 `HANDOFF.md`）；实测释放量与回退见 `_work/P75/s8/RESULT.md`、`CLEANUP-MANIFEST.md`。文档：新增 `docs/DATA-HYGIENE.md`（C3）；`FILE-MAP.md` §10 登记大文档拆分状态（C1）并加 §11；`docs/cases/README.md` 保留/归档规则（C2）；`scripts/README.md`/`scripts/legacy/README.md` legacy 定位（C4）+ D4-Q5 归档 `scripts/legacy/probe-tools.mjs`、`probe-bili-card-formats.mjs`（`probe-auth.mjs` 因被 `clean-dead-workspaces.mjs` import 保留作共享助手；`package.json#probe:tools` 路径同步）；插件 README 生成物说明（C5）；`roles/README.md` 入库范围（C6）；`docs/archive/README.md` 归档准入与节奏（C8）；`docs/UI-GEN3-DESIGN.md` §4/§6 桌宠口径改为「技能组一级页签 `pet`」（P-24）；`docs/ROUNDS.md`/`SESSION-BRIEF.md`/本小节未发布记录；旧归档/回收站冷存后的引用路径同步（PET/PET-ASSETS/THIRD-PARTY/FILE-MAP/README/CONTEXT-MAP/PROJECT-BOUNDARIES/旧 case 补记）。未决：S9 真机（重启后不再新增空壳、主循环/画画/QQ 真链路、参考图自动存、软件合成残影等）未验前不写通过；S8 待 lead 复核 G8。
 - **P75-S9 统一维护窗口与重启核对（R22–R23）**：主人两次配合关闭重开（首版看守误计 DSH 后台子进程，修正只认无参数主进程后第二次触发）。看守 `_work/P75/s9/cleanup-when-closed.mjs` 在 DSH 主进程+桌宠完全退出 1.8s 后执行：58 个确认无内容空壳（main30/paint25/bili2/wechat1，共 21,262B）整份留档到 E 盘 `genzai-backup/P75/s9/<时间戳>/`，逐文件 SHA-256 校验 122 个文件全一致后才移出 D；`overview-cache.v3` 64 shard 备份后移除、DSH 重启重建。重开后只读复核：main **17** / paint **1** / bili **4** / wechat **16** / qq **3**；四组空壳候选 **0**；manualReview=1（项目 standard 草稿壳保留）；缓存 64 shards / 253 entries / 磁盘 297 / 孤儿 0 / 候选缓存 0；重启本身未新增 `session-<uuid>` 壳。**真机主动交互项（主循环回一条、派一张画出画、QQ 在线普通消息与带图触发词自动存参考图、真实睡眠交付/群 tick、真实页面逐页点击）本轮未执行，如实记未验，不写通过。** 本机留档映射见工作区 `_work/P75/s9/R22.md`、`DONE.json`、`_work/P75/ACCEPT.md`。
 - **P75-S10 全量回归、安静门禁与未发布收口（R24–R25）**：预审全量发现 2 个收尾问题并修（`921dd181`：动作图 Electron 自检显式走 GPU 路径，避免默认软件合成拖慢 7.2s/1.2s 窗口，70/70；`docs/DATA-HYGIENE.md` 去本机 E 盘绝对路径，发布隐私 0 命中）；主人报告屏幕蓝/绿/橙方块在重启为软件合成的桌宠后仍出现，复盘时点与后台全量门禁里的真 Electron 桌宠自检窗口吻合 → 给 `test-pet-motion-runtime-electron` / `test-pet-edge-alpha` 增加 `GENZAI_TEST_NO_GUI=1` 安静开关（命中打印明确 SKIP、默认行为不变；真 Electron 用例此前单独/在旧全量中通过，motion 70/70；S7b 隔离 smoke 通过），lead 主人用机期间用安静模式跑全量，不弹测试窗（`d5f530fc`，案例 `2026-12-19-p75-s10-quiet-electron-gates.md`）。最终安静全量 **795/795 scripts passed**（672.1s，`_work/P75/s10/R24-final-audit-run2.log`；其中 2 个 Electron 用例按安静开关明确 SKIP，未冒充已跑）；UI 四件、清单/基线/项目状态、隐私/边界/文档门禁通过（以 `_work/P75/s10/` 与 `PROJECT-STATE.md` 为准）。**未发布收口：版本号仍 1.30.0 / v1.X.X，无新 tag、不 push、不发布；待主人定版本/标签。**
 - **未发布·未验/保留**：以上为未发布记录；真机未验项（主循环/画画主动回合、QQ 带图自动存在线路、真实睡眠交付/群 tick、真实页面点击、方块是否彻底消失）见 `_work/P75/ACCEPT.md` §2–§3，不冒充通过；EXTRA-03 bili 换段并发 1 例、project standard 草稿壳、excluded 旧 `test-client-contract`、D4/D5 观察项、S8 保留/待确认项均留待后续。版本号、tag、发布与是否收口仍由主人拍板。
@@ -922,7 +922,7 @@
   C8 行为逐项对照（文字 6 类 / 音乐 7 类）全等；视频页**不迁**（6 条缺口记录在案）。
 - **⑥ 工程债**：测试域命名 `test-<域>-<行为>` + 归档脚本（默认 dry-run，**永不 apply**，门禁只增不减）；
   28+1 个孤儿脚本 **A7 → `scripts/legacy/`、B10 → 工作区隔离（不删）、C12 → `scripts/README.md` 索引 + 5 个 npm 别名**；
-  新门禁 `test-script-index`；git 本地裸仓库镜像 `<本机路径>`（`--check` 0 差异、幂等），
+  新门禁 `test-script-index`；git 本地裸仓库镜像 `E:\_mirrors\genzai.git`（`--check` 0 差异、幂等），
   收口清单固定「镜像 + tag」两步。
 - **兼容**：单角色行为逐字不变；`fleet.json` 缺失/损坏回退 `current.json`；桥接对外 API 与 `/api/status` 字段不变；
   手机协议 `v:1` 不变（新增 action 旧壳会忽略）。
@@ -1101,7 +1101,7 @@
   0 横向溢出；`ui-tabs`/`ui-themes` 新增 `--mock-mobile` 与手机页自动点「一键自检」）。
 - **文档**：[`docs/MOBILE.md`](docs/MOBILE.md) §2/§4.2/§6.1/§9、[`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md) §4/§4.1、
   [`docs/UI-GEN3-DESIGN.md`](docs/UI-GEN3-DESIGN.md) §4、[`docs/FILE-MAP.md`](docs/FILE-MAP.md)；
-  case `docs/cases/2026-12-07-p57-r15-r16-desktop.md`（内部资料，不随公开仓库提供）。
+  case [`docs/cases/2026-12-07-p57-r15-r16-desktop.md`](docs/cases/2026-12-07-p57-r15-r16-desktop.md)。
 
 ### P57-R12–R14 手机端「手感」
 
@@ -1120,7 +1120,7 @@
 - **门禁**：新增 `test-mobile-pacing`（127 断言）、`test-works-visible`（64 断言）；
   `test-mobile-media` 扩 20MB/24MB/密文体量/超时/压缩决策；`test-mobile-ui` 补文案与状态位断言。
   全量 `test-audit` 见 R17 收口。**不 bump、不 tag/push/发布。**
-- **case**：`docs/cases/2026-12-07-p57-r12-r14-touch.md`（内部资料，不随公开仓库提供）。
+- **case**：[`docs/cases/2026-12-07-p57-r12-r14-touch.md`](docs/cases/2026-12-07-p57-r12-r14-touch.md)。
 
 ### P57-R9–R11 手机端「她的房间」界面
 
@@ -1136,7 +1136,7 @@
   手机端解密成 blob 再显示（不拼带 token 的明文 URL）；头像走只读 `GET /m/avatar.png`（只服务 `assets/deepseek娘.png`）。
 - **门禁**：`test-mobile-works` 80 断言；`test-mobile-ui` 364；`test-p56-mobile-e2e` 65；`test-mobile-security` 713；
   `mobile-ui-shot` 五屏 + 配对/等待/被移出/离线四态 × 三尺寸 × 深浅 = 54 张、0 溢出。**不 bump、不 tag/push/发布**。
-- **文档**：[`docs/MOBILE.md`](docs/MOBILE.md) §2/§8 按新界面重写；`docs/cases/2026-12-07-p57-r9-r11-mobile-room.md`（内部资料，不随公开仓库提供）。
+- **文档**：[`docs/MOBILE.md`](docs/MOBILE.md) §2/§8 按新界面重写；[`docs/cases/2026-12-07-p57-r9-r11-mobile-room.md`](docs/cases/2026-12-07-p57-r9-r11-mobile-room.md)。
 
 ## [1.15.0] - 2026-12-07
 
@@ -1164,7 +1164,7 @@
   清单 **1615 / 0 问题**；doc-links/术语/个人路径/编码/pwsh-safety 绿；版本 **1.15.0**（R13 收口）；
   真机部分已验证、完整清单未签收（按 `_work/P56/PHONE-CHECK.md` 补签）；不 tag/push/发布。
 - **文档**：[`docs/MOBILE.md`](docs/MOBILE.md)、[`docs/MOBILE-PROTOCOL.md`](docs/MOBILE-PROTOCOL.md)、
-  `docs/cases/2026-12-07-p56-mobile.md`（内部资料，不随公开仓库提供）；真机清单 `_work/P56/PHONE-CHECK.md`。
+  [`docs/cases/2026-12-07-p56-mobile.md`](docs/cases/2026-12-07-p56-mobile.md)；真机清单 `_work/P56/PHONE-CHECK.md`。
 
 ## [1.14.0] - 2026-12-06
 
@@ -1178,7 +1178,7 @@
 - **场景与首次/续接（R8/R9）**：新增 `src/prompt-scenarios.js`，五面 **25 个场景**（main 2 / qq 5 / bili 11 / work 6 / paint 1），页面只露中文名；QQ 事件收 4 类（首次/被叫/定时/补历史 + 兜底），删 6 个旧 reason 段、加 3 个新段；段元数据加 `turn`（first/continue/both），新增仅续接段 `spine-continue`；主循环 tick **452 字**（首启 3531）、QQ 续接 **913 字**（真实角色约 1466）、B站 **246 字**、画画 **588 字**；工作永远首次、长度不变；提示词页加「首次/续接」开关。
 - **数据/迁移**：当前角色 registry 30→39（应用后 19/28/41/23/17），迁移前整份备份在 `_work/P55/backup/2026-12-06T11-33-37Z/`，角色目录留 `prompt-modules.pre-p55.bak`；`main-pointer` 正文并入 `spine-address-book` 并标「迁移自 main-pointer」。
 - **门禁/状态**：全量 `test-audit` **574/574**（迁移测试移入 `scripts/legacy/` 后 gate 计数从 596 降到 574，22 个 legacy 测试手动跑）；UI 五件绿（render **270**）；`test-pwsh-safety` 0；`install.mjs --check` 0；`release-manifest --verify-ref HEAD` 0 问题；doc-links/术语/个人路径绿；`git status` 干净。**版本 1.14.0 收口（不 tag/push/发布）；真机 UI/QQ 细项按 `_work/P55/MORNING-2.md` 抽查。**
-- **case**：`docs/cases/2026-12-06-p55-event-map.md`（内部资料，不随公开仓库提供）、`docs/cases/2026-12-06-p55-qq-notes.md`（内部资料，不随公开仓库提供）、`docs/cases/2026-12-06-p55-same-account-scenario.md`（内部资料，不随公开仓库提供）。
+- **case**：[`docs/cases/2026-12-06-p55-event-map.md`](docs/cases/2026-12-06-p55-event-map.md)、[`docs/cases/2026-12-06-p55-qq-notes.md`](docs/cases/2026-12-06-p55-qq-notes.md)、[`docs/cases/2026-12-06-p55-same-account-scenario.md`](docs/cases/2026-12-06-p55-same-account-scenario.md)。
 - **重启②（2026-12-06 21:30）**：工具代际 **5→6**；主循环旧会话按代际归档、新会话 bootstrap **3674 字**；桥接 3100 正常、模式固定 `reserved2`；`GET /api/socialV2/qq-note?action=list` 控制台 **200**（0 条）、宿主新路由已注册。主人确认收口 **1.14.0**（2026-12-06）；真机 UI/QQ 细项（场景页 / QQ 4 事件 / 首次续接 / 技巧卡读写 / 同类账号页 / 三尺寸）按 MORNING-2 抽查，不 tag/push。
 
 ## [1.13.0] - 2026-12-06
@@ -1195,7 +1195,7 @@
 - **R14 真机/收口（2026-12-06）**：12:59 完全重启后 `TOOL_GENERATION` 4→5，旧主循环会话归档、新会话 `mxbdgo90`；角色在真实会话里已用 `home_music`：`status` 看到 Qwen2-Audio 运行（5,972MiB）、CLAP 就绪（native, 588.1MB），并跑了两段 `deep`（20–60s / 55–80s）拿到乐器/情绪/氛围；随后继续 B站 视频分析（0177–0187），全程只看不互动、材料不足明说、机器描述重复时不当证据。主循环 wait 75 次/叫醒 69 次/超时 5 次/0 错误，0177–0187 全 done、无僵尸单；上下文 174,893/300k。TTS 真合成仍未验（本机 8765 是视频边车不是 voxd）；Qwen 峰值 7.8/8.15GiB，空闲 10 分钟自动卸。
 - **已知未验/限制**：TTS 本机 8765 无 voxd（`MUSIC_TTS_DOWN`）；Qwen2-Audio 8GB 余量小（峰值 ~7.8/8.15GB）；流式 zh-14M 对歌声/口音弱；B站 不能直剪（先下载到本地）；说话人未知人数阈值保守；CLAP 首次加载 15–48s（热后 0.3–1s）；主循环页面 `heartbeatText` 仍显示 12/5 旧文案（heartbeatAt 正常，属显示小问题）。
 - **R14 修复（CLAP 原生 + 角色 home_music）**：laion-clap 与 torch 2.15/transformers 4.57 不兼容（`weights_only`/RoBERTa `position_ids`/`get_*_embedding` 签名），四组语义标签实际不可用；改用 `transformers.ClapModel/ClapProcessor` + `laion/clap-htsat-unfused`（8 文件 / 617,895,823 B 到 `models/clap-native`，manifest+sha256），旧 1.86GB 权重保留 fallback；固定 10s 窗口消掉 `rand_trunc` 随机性，返回全部 60 条分数（原 top12 会缺乐器/场景组）；真跑 30s 歌 **情绪 治愈/欢快/希望、乐器 人声/长笛/钢琴、流派 流行/摇滚/古风、场景 夜晚/睡前/开车**，首载 15.7s、热后 0.35–0.99s、峰值 1,041MiB。新增角色工具 **`home_music`**（status/deep/speak/stop，只给 main/bili，`TOOL_GENERATION` 4→5）：宿主新增 `music-api.js` + `src/music-tool.js`，`deep` 由宿主解析 BV/本地文件名并抽 30s wav，自动 `deepStart`（voice 租约）；`deepListen`/`tts` 默认开但只在调用时加载，空载 0 进程/0 显存。真跑 Qwen2-Audio：**加载 55.3s、推理 3.85s、deep 全链路 6.9s、nvidia-smi 峰值 7,838–7,882/8,151MiB**，输出情绪=悲伤/乐器=钢琴、小提琴/流派=古典；修掉模型转义 JSON 导致解析失败的 bug（`parse_json_reply` 支持双层字符串/`\"`/围栏/废话，instruments/genre 字符串归一数组）。TTS 当前 8765 是视频边车，真实返回 `MUSIC_TTS_DOWN`。提示词 registry 37→38（两条清单加 home_music），只清 v37 出厂覆盖；新增 `test-home-music-tool` 70 项 / `test-prompt-migration-v37`。全量 **584/584**；UI 五件绿（build 31 模块 / 1,317,729 B）。
-- **case**：`docs/cases/2026-12-06-p54-reliability.md`（内部资料，不随公开仓库提供）、`docs/cases/2026-12-06-p54-video-ask-library-clips.md`（内部资料，不随公开仓库提供）、`docs/cases/2026-12-06-p54-music-page-voice.md`（内部资料，不随公开仓库提供）、`docs/cases/2026-12-06-p54-r14-clap-native-home-music.md`（内部资料，不随公开仓库提供）。
+- **case**：[`docs/cases/2026-12-06-p54-reliability.md`](docs/cases/2026-12-06-p54-reliability.md)、[`docs/cases/2026-12-06-p54-video-ask-library-clips.md`](docs/cases/2026-12-06-p54-video-ask-library-clips.md)、[`docs/cases/2026-12-06-p54-music-page-voice.md`](docs/cases/2026-12-06-p54-music-page-voice.md)、[`docs/cases/2026-12-06-p54-r14-clap-native-home-music.md`](docs/cases/2026-12-06-p54-r14-clap-native-home-music.md)。
 
 ## [1.12.0] - 2026-12-05
 
@@ -1238,15 +1238,15 @@
 
 ### P51 安全加固：项目 data 进每日备份（+ 卷影脚本待管理员执行）
 - **数据覆盖**：`backup-dsh.ps1` 新增 `data-<stamp>.zip`（characters/state/billing/memory/paint/local-text/extensions/backups + data 根 json + `bili/*.json`；排除 `runtime`/`shots`/`pet`/`videos`/`ffmpeg`），D+E 各留 7 份、内容校验（缺 `characters/index.json`、`config.json`、`bridge.json` 即失败）；真跑 DSH **12.37MB / 112 条**、data **8.14MB / 1955 条**。
-- **权限**：备份成功后收紧 `<本机路径>`、`<本机路径>` ACL（当前用户 + SYSTEM + Administrators，先授权再断继承），静态门禁 0 违规。
+- **权限**：备份成功后收紧 `D:\AI\backups`、`E:\AI\backups` ACL（当前用户 + SYSTEM + Administrators，先授权再断继承），静态门禁 0 违规。
 - **卷影/还原点**：`_work/P51/` 提供管理员脚本（C/D 系统保护、C 20GB / D 30GB 卷影、**每 12 小时 03:50/15:50** `GENZAI-Shadow-Daily`、测试文件验证「以前的版本」）；2026-12-04 22:52 主人确认可恢复。
 - **边界**：备份/卷影同盘，无异地/加密副本；File History 待外接盘。编辑会话不 bump、不 tag/push。
 
 ## [1.10.0] - 2026-12-04
 
 ### P50 灾后重建：数据根搬家 + 六通道恢复 + 防复发门禁（收口；不单独 bump）
-- **事故与恢复**：本机用户目录被临时测速脚本误删，`~/.dsh` 被清空重建；`D:` 盘项目/数据/模型未受损。恢复：插件栈与工作区、六条模型通道（5 个 `genzai-*` + ollama 3 模型）、五把 key（主人界面自贴）、SnowLuma/QQ、Ollama 程序搬 `<本机路径>`、备份 D+E 双份并做恢复演练。
-- **数据根**：`DSH_HOME=<本机路径>`；`~/.dsh` 改名保留、4 个 junction 重建；`move-dsh-home.ps1` 带前置断言/回滚/门牌校验。
+- **事故与恢复**：本机用户目录被临时测速脚本误删，`~/.dsh` 被清空重建；`D:` 盘项目/数据/模型未受损。恢复：插件栈与工作区、六条模型通道（5 个 `genzai-*` + ollama 3 模型）、五把 key（主人界面自贴）、SnowLuma/QQ、Ollama 程序搬 `D:\AI\ollama-app`、备份 D+E 双份并做恢复演练。
+- **数据根**：`DSH_HOME=D:\AI\dsh-home`；`~/.dsh` 改名保留、4 个 junction 重建；`move-dsh-home.ps1` 带前置断言/回滚/门牌校验。
 - **防复发**：新增 `scripts/test-pwsh-safety.mjs`（只读自动变量赋值、递归删除护栏、递归强删无 `-LiteralPath`、`format`/`takeown`/`icacls`）进全量门禁；8 处 preset 与 6 个开发脚本/`bootstrap.ps1`/`resolve-node.cmd` 改 `DSH_HOME` 优先；MCP 子进程显式带 `DSH_HOME`（下次重启生效）。
 - **路由块健壮性**：`setup-dsh-routes --check` 改语义比较；`--apply`/`--revert` 原字节保留 DSH 插入的外来行（如 `agent-default-model`）。
 - **修复**：SnowLuma WebUI 端口识别（根目录 `config/runtime.json`，5099）；控制台令牌三方一致（旧程序根配置的过期令牌）；`bili_cli` 描述压回 180 字内。
