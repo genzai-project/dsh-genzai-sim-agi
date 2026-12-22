@@ -64,10 +64,10 @@
     ]
   },
   "counts": {
-    "gate": 859,
-    "asserts": 45496,
-    "isolated": 142,
-    "fast": 542,
+    "gate": 871,
+    "asserts": 46587,
+    "isolated": 144,
+    "fast": 551,
     "excluded": 60
   },
   "domains": {
@@ -75,9 +75,9 @@
     "prompt": 70,
     "qq": 99,
     "bili": 93,
-    "work": 78,
-    "main": 58,
-    "ui": 79,
+    "work": 85,
+    "main": 60,
+    "ui": 82,
     "bridge": 161,
     "character": 84,
     "config-security": 102,
@@ -2751,7 +2751,7 @@
         "gate"
       ],
       "fast": true,
-      "asserts": 18
+      "asserts": 20
     },
     {
       "file": "scripts/test-capability-origin-credential.mjs",
@@ -2803,7 +2803,7 @@
         ]
       },
       "fast": false,
-      "asserts": 84
+      "asserts": 88
     },
     {
       "file": "scripts/test-character-card-template.mjs",
@@ -3669,6 +3669,35 @@
       "asserts": 108
     },
     {
+      "file": "scripts/test-game-adapters.mjs",
+      "domain": [
+        "main"
+      ],
+      "tags": [
+        "gate"
+      ],
+      "isolated": {
+        "reason": "用到固定端口 3000/3001/3100/3199（并行会抢端口）",
+        "source": "static",
+        "rules": [
+          "fixed-port"
+        ]
+      },
+      "fast": false,
+      "asserts": 166
+    },
+    {
+      "file": "scripts/test-game-core.mjs",
+      "domain": [
+        "main"
+      ],
+      "tags": [
+        "gate"
+      ],
+      "fast": false,
+      "asserts": 189
+    },
+    {
       "file": "scripts/test-gate-events.mjs",
       "domain": [
         "bridge"
@@ -3700,7 +3729,7 @@
         "gate"
       ],
       "fast": true,
-      "asserts": 103
+      "asserts": 117
     },
     {
       "file": "scripts/test-group-dispatch.mjs",
@@ -4411,7 +4440,7 @@
         "gate"
       ],
       "fast": true,
-      "asserts": 68
+      "asserts": 70
     },
     {
       "file": "scripts/test-md-to-plain.mjs",
@@ -4768,6 +4797,35 @@
       ],
       "fast": false,
       "asserts": 23
+    },
+    {
+      "file": "scripts/test-mirli-launcher.mjs",
+      "domain": [
+        "work"
+      ],
+      "tags": [
+        "gate"
+      ],
+      "fast": true,
+      "asserts": 65
+    },
+    {
+      "file": "scripts/test-mirli-voice.mjs",
+      "domain": [
+        "work"
+      ],
+      "tags": [
+        "gate"
+      ],
+      "isolated": {
+        "reason": "用到固定端口 3000/3001/3100/3199（并行会抢端口）",
+        "source": "static",
+        "rules": [
+          "fixed-port"
+        ]
+      },
+      "fast": false,
+      "asserts": 96
     },
     {
       "file": "scripts/test-mobile-app-update.mjs",
@@ -6225,6 +6283,8 @@
           "fixed-port"
         ]
       },
+      "timeoutSec": 300,
+      "timeoutReason": "无头 Edge 全矩阵（关键状态 × 浅/深 × 三种宽度）离线串行实测 116–177s，90s 会误判超时",
       "fast": false,
       "asserts": 220
     },
@@ -6419,6 +6479,8 @@
           "fixed-port"
         ]
       },
+      "timeoutSec": 300,
+      "timeoutReason": "无头 Edge 全矩阵（三平台 on/off/error × 浅/深 × 三种宽度）离线串行实测 100s，90s 会误判超时",
       "fast": false,
       "asserts": 189
     },
@@ -6504,6 +6566,61 @@
       ],
       "fast": true,
       "asserts": 28
+    },
+    {
+      "file": "scripts/test-p80-game-ui.mjs",
+      "domain": [
+        "ui"
+      ],
+      "tags": [
+        "gate"
+      ],
+      "fast": true,
+      "asserts": 76
+    },
+    {
+      "file": "scripts/test-p80-moss-flag.mjs",
+      "domain": [
+        "work"
+      ],
+      "tags": [
+        "gate"
+      ],
+      "fast": true,
+      "asserts": 46
+    },
+    {
+      "file": "scripts/test-p80-paint-ui.mjs",
+      "domain": [
+        "ui"
+      ],
+      "tags": [
+        "gate"
+      ],
+      "fast": true,
+      "asserts": 34
+    },
+    {
+      "file": "scripts/test-p80-song-adapter.mjs",
+      "domain": [
+        "work"
+      ],
+      "tags": [
+        "gate"
+      ],
+      "fast": true,
+      "asserts": 93
+    },
+    {
+      "file": "scripts/test-p80-voice-ui.mjs",
+      "domain": [
+        "ui"
+      ],
+      "tags": [
+        "gate"
+      ],
+      "fast": true,
+      "asserts": 36
     },
     {
       "file": "scripts/test-pacing-typing.mjs",
@@ -6785,6 +6902,17 @@
       ],
       "fast": true,
       "asserts": 25
+    },
+    {
+      "file": "scripts/test-paint-video-engine.mjs",
+      "domain": [
+        "work"
+      ],
+      "tags": [
+        "gate"
+      ],
+      "fast": true,
+      "asserts": 72
     },
     {
       "file": "scripts/test-paint-video.mjs",
@@ -7862,7 +7990,7 @@
         "gate"
       ],
       "fast": true,
-      "asserts": 63
+      "asserts": 64
     },
     {
       "file": "scripts/test-prompt-segments.mjs",
@@ -7946,7 +8074,7 @@
         "gate"
       ],
       "fast": true,
-      "asserts": 29
+      "asserts": 31
     },
     {
       "file": "scripts/test-prompt-switches.mjs",
@@ -9268,7 +9396,7 @@
         "gate"
       ],
       "fast": true,
-      "asserts": 44
+      "asserts": 51
     },
     {
       "file": "scripts/test-subsystems-config.mjs",
@@ -9332,6 +9460,17 @@
       },
       "fast": false,
       "asserts": 67
+    },
+    {
+      "file": "scripts/test-tela-adapter.mjs",
+      "domain": [
+        "work"
+      ],
+      "tags": [
+        "gate"
+      ],
+      "fast": true,
+      "asserts": 118
     },
     {
       "file": "scripts/test-terminology.mjs",
@@ -9523,7 +9662,7 @@
         "gate"
       ],
       "fast": true,
-      "asserts": 58
+      "asserts": 59
     },
     {
       "file": "scripts/test-token-official.mjs",
@@ -10231,6 +10370,17 @@
       ],
       "fast": true,
       "asserts": 8
+    },
+    {
+      "file": "scripts/test-voice-profile.mjs",
+      "domain": [
+        "work"
+      ],
+      "tags": [
+        "gate"
+      ],
+      "fast": true,
+      "asserts": 67
     },
     {
       "file": "scripts/test-voice-prompt-fix.mjs",

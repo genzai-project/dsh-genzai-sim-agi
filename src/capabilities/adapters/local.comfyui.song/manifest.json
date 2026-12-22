@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "id": "local.comfyui.song",
+  "displayName": "本机歌曲生成 · ACE-Step 1.5（ComfyUI 原生工作流，本地免费）",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": {
+    "name": "comfyui-ace-step",
+    "vendor": "local",
+    "implementation": "既有 GENZAI 画画子系统 kind=music（createPaintService → 网关 127.0.0.1:8190 → ComfyUI 8188，audio-local.js generateSong 跑 ACE-Step 工作流）；本适配器只委托它并登记统一 MediaRef"
+  },
+  "description": "本机免费歌曲/纯音乐生成：ACE-Step 1.5 按歌词与风格标签生成带人声歌曲（不给歌词则纯音乐）。复用画画子系统的单队列与 GPU 租约；未启用或网关/ComfyUI 未运行时健康如实 unconfigured/unavailable，不自动启动服务、不自动下载权重/工作流。是 text2music 歌曲生成，不是指定音色/指定话语的歌声合成（sing 仍不提供）。",
+  "capabilities": [
+    {
+      "id": "song",
+      "modes": ["default"],
+      "models": [
+        {
+          "id": "comfyui-ace-step-1.5",
+          "label": "ACE-Step 1.5（ComfyUI 原生工作流 · 支持歌词）",
+          "input": ["text"],
+          "output": ["audio"],
+          "limits": { "maxDurationSec": 120, "maxInputChars": 1200 },
+          "params": {
+            "prompt": { "type": "string" },
+            "lyrics": { "type": "string" },
+            "instrumental": { "type": "boolean" },
+            "durationSec": { "type": "integer", "min": 30, "max": 120, "default": 30 }
+          }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": { "schema": { "type": "object", "properties": {}, "additionalProperties": false } },
+  "secrets": [],
+  "access": {
+    "callers": ["main"],
+    "network": "loopback",
+    "readsLocalFiles": true,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "requiresLease": true,
+    "guards": ["life", "profile", "selfWork", "intent"]
+  },
+  "health": {
+    "checks": [
+      { "id": "paint-gateway", "kind": "tcp", "target": "127.0.0.1:8190", "hint": "无界工作台/画画网关未监听（只读探测，不自动启动）；到画画页手动启动后再试" }
+    ],
+    "timeoutMs": 1600,
+    "cacheTtlMs": 3000,
+    "fixHint": "主人配置 subsystems.paint.enabled=false 或 paint.musicEnabled=false 时健康=unconfigured；网关/ComfyUI 未运行则 unavailable。健康只读，不启动服务、不出歌。"
+  },
+  "cost": { "billable": false, "unit": "request", "estimate": "exact_or_upper_bound", "unknownPrice": "deny" },
+  "tests": {
+    "offline": ["scripts/test-p80-song-adapter.mjs"],
+    "liveChecklist": [
+      "等 lead 的 GPU 窗口：主人授权 subsystems.paint.enabled=true 后启动 ComfyUI 8188 + 网关 8190，经 home_capability adapter=local.comfyui.song 真出一首 30 秒带歌词的歌（参数 tags+lyrics+durationSec:30），ffprobe 校验时长与非静音",
+      "再跑一首纯音乐（instrumental:true），确认没有 lyrics 时也能出；核对单队列/GPU 租约/作品库旧文件与统一作品索引",
+      "网关未启动时健康为 unavailable、零生成请求；排队中任务可取消、运行中如实不可中断；真跑通过后把 SONG_SMOKE.verified 置 true 并写证据"
+    ]
+  },
+  "source": {
+    "license": "项目自有画画子系统代码 + ComfyUI 原生 ACE-Step 1.5 工作流（上游 MIT）；不新增第三方依赖、不随包分发模型/工作流权重",
+    "licenseNote": "ACE-Step 1.5 权重（diffusion 4.46GB / text encoders 3.45+1.11GB / vae 0.31GB，合计 9.33GB）已由主人装在主机的 ComfyUI models 下；工作流 ACE-Step-1.5-文生音乐.json（21,928 B，13 节点，ComfyUI UI 格式）在 user/default/workflows。本轮不下载、不改权重。",
+    "verifiedAt": "2026-12-22",
+    "evidence": ["_work/P80/s5/REPORT.md", "_work/P80/s5/gateway-patch.diff"]
+  },
+  "notes": "P80-S5 只做到「代码 + 网关补丁 + 离线契约」：真出歌等 lead 的 GPU 窗口（画画子系统 enabled=false 是主人闸口，S5 不改配置）。health=ready 只代表引擎可达、可以发起生成，不代表已验过音质/人声；未真跑前 home_capability 页面不得把 song 写成「已验收」。参数收窄到内核 song 契约里的四个：prompt（风格标签，映射成 ACE-Step 的 tags）/ lyrics / instrumental / durationSec(30–120，默认 30)；genre/mood/vocals 明确拒绝（不静默丢弃），bpm/language/keyscale/gender/precision 不开放。网关侧 /v1/audio/song 已改为优先 ACE-Step（engine=auto），工作流缺席才回退 YuE2；engine=ace 时缺席直接 503 song_workflow_missing，不静默降级。回滚：还原 _work/P80/s5/backup/server.js 与 backup/audio-local.js，删除本适配器目录与 song-hooks.js 即可（paint-hooks.js 里 3 行合并也要撤）。"
+}

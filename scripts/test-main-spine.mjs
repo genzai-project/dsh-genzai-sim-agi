@@ -16,7 +16,7 @@ function ok(cond, label, extra = '') {
   else { failures += 1; console.error(`❌ ${label} ${extra}`); }
 }
 
-ok(REGISTRY_VERSION >= 30 && PROMPT_SEGMENTS.length === 118, 'registry ≥30 / 正式段 118（P73-S2 加微信 18 段）');
+ok(REGISTRY_VERSION >= 42 && PROMPT_SEGMENTS.length === 130, 'registry ≥42 / 正式段 130（P80-S6 加游戏 12 段，registry 41→42）');
 ok(SPINE_SEGMENTS.length === 6, '6 个 spine 段（R9 加 spine-continue）');
 ok(SPINE_LAYOUTS.main.length === 19, 'main 脊梁 19 段', String(SPINE_LAYOUTS.main.length));
 ok(DEFAULT_LAYOUTS.main.length === 19, 'DEFAULT_LAYOUTS.main 切到 19 段');

@@ -169,7 +169,19 @@ try {
   ok(svcSrc.includes('audioCenter &&') || svcSrc.includes('audioCenter ?'), 'music-service 静态：状态含 hear、新栈委托只在注入时启用');
   const indexSrc = fs.readFileSync(path.join(ROOT, 'plugins', 'dsh-genzai-sim-agi', 'lib', 'index.js'), 'utf8');
   ok(indexSrc.includes('createAudioHooks') && indexSrc.includes('createAudioCenter') && indexSrc.includes('understandAudioMusic'), 'index.js 静态装配：audioHooks 注入 adapterHooks、audioCenter 注入 music、旧 home_music deep 有新栈委托');
-  ok(/adapterHooks:\s*\{\s*\.\.\.textHooks,\s*\.\.\.audioHooks,\s*\.\.\.paintHooks\s*\}/.test(indexSrc), 'index.js 静态装配：文字/听音/发声 hooks 与 P76-S6 画画 hooks 合并注入（不覆盖 Qwen4）');
+  // P80：adapterHooks 现在不止 text/audio/paint（还有 tela 观影、mirli 发声；以后还会加），
+  // 所以按「展开形态 + 文字 hooks 仍在首位」判，而不是钉死一份手写键序列：
+  // ① 仍然是 `adapterHooks: { ...a, ...b, ... }` 的合并形态（不是被某一组 hooks 整体替换）；
+  // ② textHooks（Qwen4/Ollama 文字真源）仍在，且是第一个展开的（不会被后面的 hooks 覆盖掉）；
+  // ③ 听音/发声、画画、观影三组都在同一个对象里合并注入。
+  const adapterHooksBody = (indexSrc.match(/adapterHooks:\s*\{[^}]*\}/) || [''])[0];
+  const spreadIds = [...adapterHooksBody.matchAll(/\.\.\.\s*([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
+  // 对象体里除展开项之外不应再出现 `键: 值`（那会绕过合并、直接覆盖某组 hooks）。
+  const literalKeys = adapterHooksBody.replace(/^adapterHooks\s*:\s*/, '').replace(/\.\.\.\s*[A-Za-z_$][\w$]*/g, '').replace(/[{}\s,]/g, '');
+  ok(spreadIds.length >= 4 && spreadIds[0] === 'textHooks'
+    && ['audioHooks', 'paintHooks', 'telaHooks'].every((id) => spreadIds.includes(id))
+    && literalKeys === '',
+  `index.js 静态装配：文字/听音/发声/画画/观影 hooks 合并注入同一 adapterHooks、文字 hooks 在前（不覆盖 Qwen4；实际展开 ${spreadIds.join(' + ') || '（没找到）'}）`);
   ok(indexSrc.includes('createPaintHooks') && indexSrc.includes('createPaintCenter'), 'P76-S6：index.js 装配画画 hooks 与只读状态 paintCenter');
 } catch (error) {
   failures += 1;

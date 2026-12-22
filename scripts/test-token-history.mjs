@@ -118,9 +118,9 @@ check(sameDay.days.length === 1 && near(sameDay.days[0].qq.cost, 9), '今天同�
   await handler.tokenBudgetHistory({ method: 'GET' }, {}, new URL('http://x/api/token-budget-history?days=999'));
   check(calls[0]?.code === 200 && calls[0]?.body?.requested === HISTORY_RETENTION_DAYS, '路由把 days 夹到 90');
   // P63-R8：同一份响应附带周报（不新增接口）；空历史也要给出可读的零报表。
-  // P73-S5：周报 scopeRows 六项 → 七项（加微信桶）。
-  check(calls[0]?.body?.reports?.week?.range === 'week' && calls[0]?.body?.reports?.week?.scopeRows?.length === 7,
-    '历史响应附带本周周报（七项，含微信桶）');
+  // P73-S5：周报 scopeRows 六项 → 七项（加微信桶）；P80-S6：七项 → 八项（加游戏桶）。
+  check(calls[0]?.body?.reports?.week?.range === 'week' && calls[0]?.body?.reports?.week?.scopeRows?.length === 8,
+    '历史响应附带本周周报（八项，含微信/游戏桶）');
   check(calls[0]?.body?.reports?.month?.range === 'month' && calls[0]?.body?.reports?.month?.total?.tokens === 0,
     '历史响应附带本月周报（空历史给 0，不报错）');
   await handler.tokenBudgetHistory({ method: 'GET' }, {}, new URL('http://x/api/token-budget-history'));

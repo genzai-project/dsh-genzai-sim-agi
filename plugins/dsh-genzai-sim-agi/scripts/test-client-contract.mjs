@@ -200,8 +200,8 @@ assert.ok(!source.includes('角色之家 · 主编排'), '开关页不应再有�
 assert.ok(source.includes('h(OverviewTab, {') && source.includes('qq: normalizedQq, setQq: setQqPath'), 'OverviewTab 必须收到主编排所需的 qq/setQq');
 assert.ok(pluginHostSource.includes('createOrchestratorService') && pluginHostSource.includes('orchestrator.status('), '宿主没有装配主编排/overview 状态');
 // 2026-11-14 四子系统总控：四个开关默认关，保存不自动启动桥接。
-// P73-S7：六子系统口径（加微信，跟 src/subsystems/catalog.js：main/qq/wechat/bili/work/paint）。
-assert.ok(source.includes('qbw-subsys-card') && source.includes('总控 · 六个子系统'), '开关页缺少六子系统总控卡');
+// P73-S7 加微信、P80-S9 加游戏：七子系统口径（跟 src/subsystems/catalog.js：main/qq/wechat/bili/work/paint/game）。
+assert.ok(source.includes('qbw-subsys-card') && source.includes('总控 · 七个子系统'), '开关页缺少七子系统总控卡');
 assert.ok(source.includes('overview?.subsystems'), '总控卡没有读宿主 subsystems 运行态');
 assert.ok(source.includes('main?.running') || source.includes('subStatus.main'), '总控卡没有主循环运行态');
 assert.ok(pluginHostSource.includes('createSubsystemSupervisor'), '宿主没有装配四子系统总控');
@@ -249,7 +249,7 @@ assert.ok(source.includes('onDirtyChange') && source.includes('当前页有未�
 assert.ok(source.includes('PageErrorBoundary') && source.includes('这一页出错了'), '缺少页面错误边界');
 assert.ok(source.includes('最近唤醒'), '诊断页缺少最近唤醒卡');
 assert.ok(source.includes('snapshotNote'), '角色卡存档缺少 append-only 语义提示');
-assert.ok(source.includes('主循环 + QQ + 微信 + B站 + 工作 + 画画 + 后台其他'), '额度页缺少七类口径提示');
+assert.ok(source.includes('主循环 + QQ + 微信 + B站 + 工作 + 画画 + 游戏 + 后台其他'), '额度页缺少八类口径提示');
 assert.ok(source.includes('/token-budget-history'), '额度页缺少历史接口');
 
 // 设置页 IA（2026-10-24 大清理）：人设/角色合并，关键设置常驻，其余进「高级设置」。
@@ -351,8 +351,8 @@ assert.ok(source.includes('permissionLevels') && source.includes('程序权限')
 // 2026-11-14 R8：工作执行态 + 验证码说明（P33-R3：12 位码改为主人私聊发，工作会话看不到）。
 assert.ok(source.includes('执行中') && source.includes('6 位计划码显示在工作会话里'), '工作卡缺少执行态/验证码说明');
 assert.ok(source.includes('pendingCommands'), '工作卡缺少待执行命令数');
-// R9：只保留二代模式；旧入口不再出现在下拉里。
-assert.ok(source.includes('工具仿真"') && source.includes('旧版固定为 reserved2') && source.includes('不再提交 /mode'), '运行模式缺少 P55-R3 只读说明');
+// R9/P79：只保留二代模式；旧入口不再出现在下拉里。运行模式已是预留位，说明用当前人话，不再露出内部值 reserved2。
+assert.ok(source.includes('工具仿真"') && source.includes('没有可切换的模式') && source.includes('运行模式是预留位'), '运行模式缺少只读说明');
 assert.ok(!source.includes('closed-agent（封闭）') && !source.includes('chat（一代普通）'), '旧模式仍出现在下拉里');
 // R10.1：开关页只留“四子系统 + 进程启动”两层；主编排不再单独占开关卡。
 assert.ok(source.includes('进程层 · 不是角色开关') && source.includes('角色之家上下文'), '开关页缺少两层说明/上下文开关');

@@ -591,8 +591,12 @@ activeCommands,
             ? true
             : switches.bili === true;
       // P58-R12：画画/工作队列跨角色共用；队首属于谁就用谁的目录/人格（FIFO，串行 1 个）。
-      await ctx.fns.reconcilePaint(ownedCommandQueue('paint'), switches, cfg);
-      await ctx.fns.reconcileWork(ownedCommandQueue('work'), switches, workConfig(), cfg);
+    await ctx.fns.reconcilePaint(ownedCommandQueue('paint'), switches, cfg);
+    // P80-S6：游戏面节拍（60 秒节流；enabled=false 时不启动，意外在跑则停）。
+    try { await ctx.fns.reconcileGame?.(); } catch (error) {
+      ctx.log?.(`[game] reconcile 失败：${String(error?.message || error).slice(0, 120)}`);
+    }
+    await ctx.fns.reconcileWork(ownedCommandQueue('work'), switches, workConfig(), cfg);
       await reconcileDispatched(current.dir, { ...switches, bili: biliDispatchOn });
       return ctx.fns.status();
     } finally {

@@ -140,8 +140,10 @@ export function jobPublicView(raw = {}) {
     startedAt: entry.startedAt,
     ms: entry.ms,
   };
-  if (entry.characterId) view.characterId = entry.characterId;
-  if (entry.abandoned) view.abandoned = true;
+    if (entry.characterId) view.characterId = entry.characterId;
+    // P80-S8：视频任务已解析的引擎（auto 最终选了 comfyui/tela）；没有就不写，页面不猜。
+    if (entry.engine) view.engine = String(entry.engine).slice(0, 16);
+    if (entry.abandoned) view.abandoned = true;
   if (Number(entry.progress) > 0) view.progress = Math.min(1, Number(entry.progress));
   if (entry.files.length) view.files = entry.files.slice(0, 8);
   if (entry.error) view.error = entry.error;

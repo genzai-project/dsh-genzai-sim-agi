@@ -1,4 +1,4 @@
-﻿// P44：身份唯一出口 + 五面一体 + 第一人称口吻门禁（棘轮）。
+// P44：身份唯一出口 + 五面一体 + 第一人称口吻门禁（棘轮）。
 // R2 起有 PENDING_VOICE/PENDING_PRESETS；R3–R8 逐轮删；R10 必须为空。
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,7 +33,7 @@ const byId = new Map(PROMPT_SEGMENTS.map((s) => [s.id, s]));
   const unity = byId.get('self-unity');
   ok(Boolean(unity), '存在 self-unity');
   const u = unity ? textOf(unity) : '';
-  for (const name of ['主循环', 'QQ/微信', 'B站', '工作', '画画']) {
+  for (const name of ['主循环', 'QQ/微信', 'B站', '工作', '画画', '游戏']) {
     ok(u.includes(name), `self-unity 含“${name}”`);
   }
   for (const line of ['短时记忆按场合隔离', '最近记忆按权限注入', 'home_memory_access', '权限不共享', '不是外人']) {
@@ -42,10 +42,10 @@ const byId = new Map(PROMPT_SEGMENTS.map((s) => [s.id, s]));
   ok(!/[你您]/.test(u), 'self-unity 不含“你/您”');
 }
 
-// ── 2. 五个布局：身份/一体性在最前 ───────────────────────────────────────
+// ── 2. 七个布局：身份/一体性在最前 ───────────────────────────────────────
 {
-  // P73-S2：第六面微信 26 段（九节脊梁，与 QQ 同构）。
-  const expected = { main: 19, qq: 28, wechat: 26, bili: 42, work: 23, paint: 17 };
+  // P73-S2：第六面微信 26 段（九节脊梁，与 QQ 同构）；P80-S6：第七面游戏 20 段。
+  const expected = { main: 19, qq: 28, wechat: 26, bili: 42, work: 23, paint: 17, game: 20 };
   for (const platform of PLATFORMS) {
     const ids = DEFAULT_LAYOUTS[platform] ?? [];
     ok(ids[0] === 'self-who' && ids[1] === 'self-unity', `${platform} 前两位是 self-who/self-unity`, ids.slice(0, 2).join(','));

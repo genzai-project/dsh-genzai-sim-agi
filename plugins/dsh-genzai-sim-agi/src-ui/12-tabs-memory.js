@@ -413,7 +413,7 @@
             h("span", { className: "qbw-badge " + (diagOk ? "ok" : "bad"), "data-diag-overall": diag?.overall || (diagOk ? "ok" : "fail") }, diagOk ? "通过（无失败）" : `${diagCounts.fail} 项必须项失败`),
             h(HoverHint, {
               label: "体检说明",
-              text: "按实际看：基础环境（安装/注册/配置/预设/角色）、六个子系统（主循环/QQ/微信/B站/工作/画画，各自按开关与真实运行态判断：关闭=中性，启用未跑=黄提示，真实失败才红）、平台 / 需自备（登录、模型、语音、ffmpeg、ComfyUI 等外部能力，未配置只是可选、不计失败）、安全与可选（ACL/明文令牌/隐私策略）。红色 = 必须项真的失败；黄色 = 建议处理（不拖红整体）；灰色 = 已关闭/启动中/待任务/无法确认/需自备。子系统项只体检，不自动修。",
+        text: "按实际看：基础环境（安装/注册/配置/预设/角色）、七个子系统（主循环/QQ/微信/B站/工作/画画/游戏；前六个有开关/运行态，游戏没有常驻进程，用下面单独的只读块展示）、平台 / 需自备（登录、模型、语音、ffmpeg、ComfyUI 等外部能力，未配置只是可选、不计失败）、安全与可选（ACL/明文令牌/隐私策略）。红色 = 必须项真的失败；黄色 = 建议处理（不拖红整体）；灰色 = 已关闭/启动中/待任务/无法确认/需自备。子系统项只体检，不自动修。",
             }),
             diagAt ? h("span", { className: "qbw-hint", title: "诊断结果缓存 20 秒；点「重新体检」强制刷新" }, `上次体检 ${diagAt}`) : null),
           // P64-R3：体检没通过时，落点就在卡头——不用再回上面找「重新体检」。
@@ -638,6 +638,8 @@
         h(LimitReportCard, { events: limitEvents, goTab, onAck: ackGate, onMute: muteLimit }),
         actionBar,
         cards,
+        // P80-S9：第七子系统「游戏」的只读诊断块（运行时/预设/端口 8765·17800/最近错误）。
+        h(GameDiagCard, { toast }),
         installModal,
         err ? h("div", { className: "qbw-err" }, err) : null);
     }

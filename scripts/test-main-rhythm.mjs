@@ -443,7 +443,7 @@ ok((indexSrc.match(/createRhythmService\(/g) || []).length === 1 && indexSrc.inc
   ok(WAKE_REASONS.includes('rhythm-self') && WAKE_REASONS.includes('rhythm-active') && RETIRED_WAKE_REASONS.join(',') === 'tick,think,heartbeat,offline-resume,recall', 'WAKE_REASONS 新增 rhythm-self/rhythm-active；旧 tick/think/heartbeat/offline-resume/recall 列入 RETIRED');
   ok(wakeReasonPriority('rhythm-self') > wakeReasonPriority('self') && wakeReasonPriority('rhythm-active') > wakeReasonPriority('rhythm-self') && wakeReasonPriority('rhythm-active') < wakeReasonPriority('resume') && wakeReasonPriority('rhythm-active') < wakeReasonPriority('command'), '节律理由优先级：高于自选任务/意向，低于 resume 与真实事件（不抢 detail）');
   ok(rr.WAKE_REASON_EVENT_IDS['rhythm-self']?.join(',') === 'rhythm.self-heartbeat' && rr.WAKE_REASON_EVENT_IDS['rhythm-active']?.join(',') === 'rhythm.active-heartbeat' && rr.eventDef('rhythm.self-heartbeat')?.producers?.includes('plugins/dsh-genzai-sim-agi/lib/role-runtime/rhythm-service.js'), 'WAKE_REASON_EVENT_IDS/event-catalog 对齐 rhythm 事件与真实生产者');
-  eq(TOOL_GENERATION, 16, '工具代际 12→13（home_subsystem set-rhythm 动作/schema 变化）');
+  eq(TOOL_GENERATION, 17, '工具代际 16→17（P80-S6 新增 home_game + 独立 mcp__game__* 服务）');
 
   const d = DEFAULT_SUBSYSTEMS_CONFIG.main.rhythm;
   ok(d && d.enabled === true && d.selfMinutes === 30 && d.activeMinutes === 7.5 && d.stateIntervalSeconds === 45 && d.realEventCooldownMs === 300000 && d.minBudgetRemaining === 0 && Array.isArray(d.quietHours) && d.quietHours.length === 0, 'subsystems.main.rhythm 默认：enabled=true/30/7.5/45s/冷却 300000/阈值 0/quietHours=[]');

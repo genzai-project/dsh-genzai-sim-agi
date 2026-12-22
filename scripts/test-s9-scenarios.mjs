@@ -507,7 +507,7 @@ try {
     ok(scope.mcpToolInScope('main', 'home_capability') === true && scope.mcpToolInScope('qq', 'home_capability') === false && scope.mcpToolInScope('wechat', 'home_capability') === false && scope.mcpToolInScope('bili', 'home_capability') === false && scope.mcpToolInScope('work', 'home_capability') === false && scope.mcpToolInScope('paint', 'home_capability') === false && scope.mcpToolInScope('dev', 'home_capability') === false, 'MCP 注册期 scope：仅 main 放行 home_capability（QQ/微信/B站/工作/画画/开发不注册 schema）');
     ok(!scope.QQ_TOOL_NAMES.includes(full) && !scope.WX_TOOL_NAMES.includes(full) && !scope.WECHAT_ALLOWED_HOME_TOOL_NAMES.includes('home_capability'), 'QQ/微信工具名单不含 home_capability');
     ok(scope.VIDEO_TOOL_NAMES.length === 1 && scope.VIDEO_TOOL_NAMES[0] === 'mcp__genzai__video_cli' && scope.allowedToolFor('main', 'mcp__genzai__video_cli') === true && scope.allowedToolFor('bili', 'mcp__genzai__video_cli') === true && scope.allowedToolFor('main', 'mcp__genzai__home_music') === true, '旧 video_cli/home_music 可见面未变（兼容）');
-    ok(scope.TOOL_GENERATION === 16, '工具代际仍 16（S9 未新增顶层工具）');
+ok(scope.TOOL_GENERATION === 17, '工具代际 17（S9 未新增；17 来自 P80-S6 第七子系统「游戏」的 home_game + mcp__game__*）');
   }
 } finally {
   for (const fn of cleanup) { try { fn(); } catch {} }

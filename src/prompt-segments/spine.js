@@ -62,9 +62,9 @@ export const spineSegments = [
     group: 'materials', kind: 'module', inject: 'inline',
     body: '【地址簿】\n'
       + '- 角色卡 home://character-card｜内心 home://inner-state｜短时 home://memory/short｜长时索引 home://memory/long-index｜关键索引 home://memory/key-index｜技巧 home://skills/index。\n'
-      + '- 地图 home://prompt/project-map｜六面手册用 home_prompt(action="list"|"read")：<面>-framework / <面>-tools（main/qq/wechat/bili/work/paint）；每天第一次启动给完整手册，之后精简。\n'
+      + '- 地图 home://prompt/project-map｜七面手册用 home_prompt(action="list"|"read")：<面>-framework / <面>-tools（main/qq/wechat/bili/work/paint/game）；每天第一次启动给完整手册，之后精简。\n'
       + '- 记忆先读索引再 read；技巧 home_skill(list) 即可，细节再 search；地址不是内容，不复述路径。',
-    description: '统一地址簿：角色之家/六面框架工具/记忆索引；正文按需读。',
+    description: '统一地址簿：角色之家/七面框架工具/记忆索引；正文按需读。',
     guide: '先索引再 read；技巧 list 即可，细节再 search。',
   }),
 ];

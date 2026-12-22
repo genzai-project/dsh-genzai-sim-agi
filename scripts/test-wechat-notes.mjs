@@ -213,7 +213,7 @@ try {
   ok(mcpSource.includes("'home_wechat_note'") && mcpSource.includes("agentApi('/api/wechat/note'"), 'MCP 注册 home_wechat_note 并走 /api/wechat/note');
   const toolDecl = /server\.tool\(\s*'home_wechat_note'\s*,[\s\S]{0,260}?\{/.exec(mcpSource);
   ok(Boolean(toolDecl), 'home_wechat_note 有 schema');
- eq(TOOL_GENERATION, 16, 'P74-S7 R22/R23：TOOL_GENERATION 15');
+eq(TOOL_GENERATION, 17, 'P80-S6：TOOL_GENERATION 17（第七子系统「游戏」新增 home_game + 独立 mcp__game__*）');
   ok(HOME_TOOL_NAMES.includes('mcp__genzai__home_wechat_note'), 'home_wechat_note 在 HOME_TOOL_NAMES');
   ok(allowedToolFor('main', 'mcp__genzai__home_wechat_note') === true, 'main 可见 home_wechat_note');
   ok(allowedToolFor('wechat', 'mcp__genzai__home_wechat_note') === true, 'wechat 可见 home_wechat_note');

@@ -2,7 +2,7 @@
  * @file src/subsystems/catalog.js
  * @role 子系统唯一静态目录：id、标签、图标、会话 key、工作区、preset、依赖/派单/回写能力
  * @exports SUBSYSTEM_CATALOG, SUBSYSTEM_IDS, SUBSYSTEM_LABELS, DEPENDENT_IDS,
- *          DISPATCHER_IDS, WRITEBACK_IDS, subsystemDef, isSubsystemId
+ *          DISPATCHER_IDS, WRITEBACK_IDS, GAME_IDS, subsystemDef, isSubsystemId, isGameId
  * @depends 无（纯数据，不读配置/不读文件）
  * @note 这里是“以后加系统只改一处”的入口；config/registry/apply/commands/state/UI
  *       都从这份目录派生。新增子系统时先加一项，再写它自己的运行时和页面。
@@ -104,6 +104,25 @@ export const SUBSYSTEM_CATALOG = Object.freeze([
     workspaceDirName: 'paint-agents',
     workspaceTitle: 'GENZAI-画画',
   }),
+  // P80-S6：第七个子系统「游戏」。每个游戏一个常驻会话（subsystem:game:<gameId>），
+  // 同一时间只活跃一个；能不能动手由游戏内模组/MCP 决定，不模拟键鼠（拍板 D4/D6/D7）。
+  entry({
+    id: 'game',
+    label: '游戏',
+    icon: '♘',
+    kind: 'game',
+    description: '和主人一起玩 MC / Mindustry：队友/参谋/观赏三档，不代打、不操控玩家本体。',
+    dependent: true,
+    dispatch: false,
+    writeback: false,
+    persistent: true,
+    sessionKey: 'subsystem:game',
+    preset: 'genzai-game-mc',
+    presetByGame: Object.freeze({ mc: 'genzai-game-mc', mindustry: 'genzai-game-mindustry' }),
+    games: Object.freeze(['mc', 'mindustry']),
+    workspaceDirName: 'game-agents',
+    workspaceTitle: 'GENZAI-游戏',
+  }),
 ]);
 
 export const SUBSYSTEM_IDS = Object.freeze(SUBSYSTEM_CATALOG.map((item) => item.id));
@@ -120,6 +139,14 @@ export const WRITEBACK_IDS = Object.freeze(
   SUBSYSTEM_CATALOG.filter((item) => item.writeback === true).map((item) => item.id),
 );
 
+/**
+ * P80-S6：游戏子系统支持的 gameId（唯一名单；registry 的 `subsystem:game:<gameId>` 只认这两个）。
+ * 放在 catalog 里，避免 registry/config/preset/页面各写一份。
+ */
+export const GAME_IDS = Object.freeze(
+  [...new Set(SUBSYSTEM_CATALOG.flatMap((item) => (Array.isArray(item.games) ? item.games : [])))],
+);
+
 const BY_ID = new Map(SUBSYSTEM_CATALOG.map((item) => [item.id, item]));
 
 /** 取一条子系统定义；未知 id 返回 null。 */
@@ -130,4 +157,9 @@ export function subsystemDef(id) {
 /** 是否是已知子系统 id。 */
 export function isSubsystemId(id) {
   return BY_ID.has(String(id ?? '').trim());
+}
+
+/** P80-S6：是否是已知 gameId（mc / mindustry）。 */
+export function isGameId(id) {
+  return GAME_IDS.includes(String(id ?? '').trim());
 }

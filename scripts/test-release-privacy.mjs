@@ -125,9 +125,18 @@ const SAFE_PATH_GROUPS = [
       'D:/elsewhere', 'D:/missing.png', 'D:/a.json', 'D:/sub.srt', 'D:/x.mp4', 'D:/a.png',
       'C:/secret', 'C:/tmp', 'C:/out', 'C:/test',
       'C:/Temp', 'C:/repo', 'C:/pet-test-dir', 'C:/definitely-not-exists', 'C:/genzai-demo',
-      'C:/a', 'C:/a.png', 'C:/A', 'C:/x', 'C:/elsewhere', 'C:/old', 'E:/character-card',
+      'C:/a', 'C:/a.png', 'C:/A', 'C:/x', 'C:/elsewhere', 'C:/old', 'C:/fake', 'C:/win', 'C:/AI/',
+      'X:/', 'D:/custom', 'D:/inherited', 'E:/character-card',
       'E:/inner-state', 'E:/memory', 'E:/prompt'],
     loose: ['D:/genzai-test-', '<本机路径>'],
+  },
+  {
+    // P80：Tela / Mirli / Mindustry 是本机自备外部引擎，默认路径是产品默认值（均可用 env/配置覆盖），
+    // 不含密钥或用户数据；--strict 仍会逐条列出供发布前复核。
+    id: 'external-engines',
+    reason: '本机自备外部引擎/伴生工具的默认路径（Tela/Mirli/Mindustry/协议文档），只含路径，不含密钥或数据',
+    strict: true,
+    prefixes: ['<本机路径>', '<本机路径>', '<本机路径>', '<本机路径>', '<本机路径>'],
   },
 ];
 

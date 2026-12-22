@@ -24,14 +24,22 @@ export const DEFAULT_MAX_MEDIA_BYTES = 500 * 1024 * 1024;
 export const MAX_CLI_TEXT_OUTPUT = 4 * 1024 * 1024;
 
 /**
- * 本轮（P76-S4，2026-12-19）真实本地冒烟结论；未验证的能力不会被健康报成 ready。
- * 证据：_work/P76/s4/logs/smoke-*.log（工作区外，不进 git）。
+ * 本轮真实本地冒烟结论；未验证的能力不会被健康报成 ready。
+ * 证据：_work/P76/s4/logs/smoke-*.log（P76）；_work/P80/s5/logs/（P80 MOSS 真跑，工作区外，不进 git）。
+ * P80-S5（2026-12-22）：MOSS 真跑通过——隔离目录 transformers 5.6.0（P76 venv 的 4.57.6 缺 torch_compilable_check）
+ * + 16.11s 合成双人样本（SAPI 中文女声/英文男声）→ speakers=[S01,S02]、4 段带时间码；CPU 约 22s。
+ * 注意：样本是合成的，**不是真人音质/分人准确率验收**；不随包分发 transformers 隔离目录。
  */
 export const VERIFICATION = Object.freeze({
   'fun-asr-nano-2512': Object.freeze({ verified: true, at: '2026-12-19', evidence: '_work/P76/s4/logs/smoke-local-models.log' }),
   'firered-vad-f32': Object.freeze({ verified: true, at: '2026-12-19', evidence: '_work/P76/s4/logs/smoke-local-models.log' }),
   'mel-band-roformer': Object.freeze({ verified: true, at: '2026-12-19', evidence: '_work/P76/s4/logs/smoke-local-models.log' }),
-  'moss-transcribe-diarize': Object.freeze({ verified: false, at: '', evidence: '' }),
+  'moss-transcribe-diarize': Object.freeze({
+    verified: true,
+    at: '2026-12-22',
+    evidence: '_work/P80/s5/logs/moss-smoke-2026-12-21T17-23-59-291Z.json',
+    note: '真跑通过：合成双人样本 16.11s → 两个说话人、4 段带时间码；需隔离目录 transformers>=5.6（GENZAI_AUDIO_SIDECAR_PYTHONPATH），旧 venv 的 4.57.6 缺 torch_compilable_check。样本为合成，不是真人分人准确率验收',
+  }),
   'hearttranscriptor': Object.freeze({ verified: true, at: '2026-12-19', evidence: '_work/P76/s4/logs/smoke-heart.log', note: '隔离 venv（只读复用旧 venv 的 torch/transformers）CPU 19.5s 出歌词；模型为 Whisper notimestamps，不支持 tags/summary/时间码，不伪造' }),
   'campplus-zh-en': Object.freeze({ verified: true, at: '2026-12-19', evidence: '_work/P76/s4/logs/smoke-campplus.log', note: '仅 onnxruntime 加载+合成特征推理探活（输入 x[-1,-1,80]→embedding[1,192]，0.67s）；未验说话人识别准确度，不作为分人能力开放' }),
 });
@@ -81,6 +89,10 @@ export function resolveAudioPaths({ repoRoot = '', env = process.env } = {}) {
     path.join(modelsRoot, 'speaker', 'campplus-zh-en', '3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx'),
   ]);
   const venvPython = String(e.GENZAI_AUDIO_VENV_PYTHON || path.join(workspaceRoot, '_work', 'P76', 's4', 'venv', 'Scripts', 'python.exe'));
+  // P80-S5：MOSS 的 remote code 需要较新的 transformers；不升级全局/P76 venv，只把一个隔离目录放进侧车的 PYTHONPATH。
+  // 默认候选（耐久位置，和模型同盘）：env 没设且目录存在就自动用，DSH 重启后不需要额外环境变量；env 显式设置永远优先。
+  const durableSidecarPy = path.join(modelsRoot, 'pydeps', 'moss-transformers-5.6');
+  const sidecarPythonPathRaw = String(e.GENZAI_AUDIO_SIDECAR_PYTHONPATH || (isDir(durableSidecarPy) ? durableSidecarPy : '')).trim();
   const ffmpeg = String(e.GENZAI_FFMPEG || '<本机路径>');
   const ffprobe = String(e.GENZAI_FFPROBE || '<本机路径>');
   return {
@@ -88,6 +100,7 @@ export function resolveAudioPaths({ repoRoot = '', env = process.env } = {}) {
     cliPath: String(e.GENZAI_AUDIOCPP_CLI || DEFAULT_CLI),
     asrModel, vadModel, sepModel,
     mossDir, heartDir, campplusModel, venvPython,
+    sidecarPythonPath: sidecarPythonPathRaw ? path.resolve(sidecarPythonPathRaw) : '',
     ffmpeg, ffprobe,
     mirliUrl: String(e.GENZAI_MIRLI_URL || DEFAULT_MIRLI_URL).replace(/\/+$/, ''),
     // HF 动态模块缓存只写工作区外 _work/P76/s4（不写用户主目录 ~/.cache，避免权限/污染）
@@ -376,8 +389,16 @@ export async function runSidecar({ script, args = [], paths, run = runProcess, s
   if (!isFile(file)) throw domainError('CAPABILITY_NOT_CONFIGURED', '侧车脚本缺失', '升级/重装插件后重试');
   const hfHome = paths.hfCacheDir || path.join(os.tmpdir(), 'genzai-s4-hf-cache');
   try { fs.mkdirSync(hfHome, { recursive: true }); } catch { /* 由 Python 侧报错 */ }
+  // 隔离 transformers（GENZAI_AUDIO_SIDECAR_PYTHONPATH）优先于 venv 自带版本；等价于只给本次子进程加 PYTHONPATH。
+  const sidecarPyPath = [String(paths.sidecarPythonPath || '').trim(), String(env?.PYTHONPATH || '').trim()].filter(Boolean).join(path.delimiter);
   const r = await run(paths.venvPython, ['-X', 'utf8', file, ...args], {
-    timeoutMs: Number(timeoutMs) || paths.sidecarTimeoutMs, signal, env: { ...env, PYTHONIOENCODING: 'utf-8', HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1', TOKENIZERS_PARALLELISM: 'false', HF_HOME: hfHome, HF_MODULES_CACHE: path.join(hfHome, 'modules'), XDG_CACHE_HOME: path.join(hfHome, 'xdg') }, maxOutput: MAX_CLI_TEXT_OUTPUT,
+    timeoutMs: Number(timeoutMs) || paths.sidecarTimeoutMs, signal,
+    env: {
+      ...env, PYTHONIOENCODING: 'utf-8', HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1', TOKENIZERS_PARALLELISM: 'false',
+      HF_HOME: hfHome, HF_MODULES_CACHE: path.join(hfHome, 'modules'), XDG_CACHE_HOME: path.join(hfHome, 'xdg'),
+      ...(sidecarPyPath ? { PYTHONPATH: sidecarPyPath } : {}),
+    },
+    maxOutput: MAX_CLI_TEXT_OUTPUT,
   });
   if (!r.ok) {
     if (r?.aborted || r?.code === 'AUDIO_CANCELLED') throw domainError('CAPABILITY_CANCELLED', '本地侧车已取消');
@@ -443,13 +464,36 @@ let depsCache = null;
 export async function probeSidecarDeps({ paths, run = runProcess, force = false } = {}) {
   const key = paths?.venvPython || '';
   if (!force && depsCache && depsCache.key === key && Date.now() - depsCache.at < 60000) return depsCache.value;
-  let value = { python: isFile(paths.venvPython), torch: false, transformers: false, onnxruntime: false, soundfile: false, ready: false, detail: '' };
+  let value = { python: isFile(paths.venvPython), torch: false, transformers: false, onnxruntime: false, soundfile: false, ready: false, detail: '', transformersVersion: '', torchCompilableCheck: null };
   if (value.python) {
-    const r = await run(paths.venvPython, ['-c', 'import importlib.util as u, json; print(json.dumps({k: bool(u.find_spec(k)) for k in ["torch","transformers","onnxruntime","soundfile"]}))'], { timeoutMs: 20000, maxOutput: 4096 });
+    // P80-S5：顺带确认侧车实际用到的 transformers 是否带 torch_compilable_check（MOSS remote code 需要它）。
+    // 走与侧车相同的 PYTHONPATH，所以隔离目录装没装、版本够不够，健康里能直接看出来。
+    const probeCode = [
+      'import importlib.util as u, json',
+      'd = {k: bool(u.find_spec(k)) for k in ["torch","transformers","onnxruntime","soundfile"]}',
+      'try:',
+      '    import transformers, transformers.utils as tu',
+      '    d["transformersVersion"] = transformers.__version__',
+      '    d["torchCompilableCheck"] = hasattr(tu, "torch_compilable_check")',
+      'except Exception:',
+      '    d["transformersVersion"] = ""',
+      '    d["torchCompilableCheck"] = False',
+      'print(json.dumps(d))',
+    ].join('\n');
+    const sidecarPyPath = [String(paths.sidecarPythonPath || '').trim(), String(process.env.PYTHONPATH || '').trim()].filter(Boolean).join(path.delimiter);
+    const r = await run(paths.venvPython, ['-c', probeCode], {
+      timeoutMs: 20000, maxOutput: 4096,
+      ...(sidecarPyPath ? { env: { ...process.env, PYTHONPATH: sidecarPyPath } } : {}),
+    });
     if (r.ok) {
       try {
         const d = JSON.parse(String(r.stdout || '').trim().split(/\r?\n/).filter(Boolean).pop() || '{}');
-        value = { ...value, torch: d.torch === true, transformers: d.transformers === true, onnxruntime: d.onnxruntime === true, soundfile: d.soundfile === true };
+        value = {
+          ...value,
+          torch: d.torch === true, transformers: d.transformers === true, onnxruntime: d.onnxruntime === true, soundfile: d.soundfile === true,
+          transformersVersion: String(d.transformersVersion || ''),
+          torchCompilableCheck: typeof d.torchCompilableCheck === 'boolean' ? d.torchCompilableCheck : null,
+        };
       } catch { /* 保持 false */ }
     } else value.detail = r.timedOut ? 'timeout' : 'probe_failed';
   }
@@ -482,6 +526,9 @@ export async function readAudioStackStatus({ repoRoot = '', env = process.env, p
   const heartOk = dirHasFiles(paths.heartDir, ['config.json', 'model.safetensors', 'tokenizer.json']);
   const camOk = isFile(paths.campplusModel);
   const sidecarReady = deps.ready === true;
+  // MOSS remote code 需要 transformers.utils.torch_compilable_check；探针未知（旧注入/fake）时按「不阻断」处理，保持向后兼容。
+  const mossTfOk = deps.torchCompilableCheck !== false;
+  const mossReady = mossOk && sidecarReady && mossTfOk;
   const onnxReady = sidecarReady && deps.onnxruntime === true;
   const models = {
     asr: {
@@ -499,7 +546,20 @@ export async function readAudioStackStatus({ repoRoot = '', env = process.env, p
     },
     diarize: {
       id: 'moss-transcribe-diarize', label: 'MOSS-Transcribe-Diarize（分人转写）', engine: 'transformers 隔离侧车', runtime: '隔离 venv (torch/transformers) · 本地', free: true,
-      installed: mossOk && sidecarReady, ...check(mossOk && sidecarReady, VERIFICATION['moss-transcribe-diarize'].verified, !mossOk ? 'MOSS 权重目录不完整' : '隔离 venv 普通依赖缺失（torch/transformers/soundfile）', VERIFICATION['moss-transcribe-diarize'].verified ? '' : '本轮真机冒烟未通过/未验证，不报可用'), verifiedAt: VERIFICATION['moss-transcribe-diarize'].at || '', capabilities: ['diarize'],
+      installed: mossReady,
+      ...check(
+        mossReady,
+        VERIFICATION['moss-transcribe-diarize'].verified,
+        !mossOk
+          ? 'MOSS 权重目录不完整'
+          : (!sidecarReady
+            ? '隔离 venv 普通依赖缺失（torch/transformers/soundfile）'
+            : '隔离 venv 的 transformers 版本过旧（缺 torch_compilable_check）；把 transformers>=5.6 装到隔离目录并设到 GENZAI_AUDIO_SIDECAR_PYTHONPATH'),
+        VERIFICATION['moss-transcribe-diarize'].verified ? '' : '本轮真机冒烟未通过/未验证，不报可用',
+      ),
+      verifiedAt: VERIFICATION['moss-transcribe-diarize'].at || '',
+      capabilities: ['diarize'],
+      transformersVersion: deps.transformersVersion || '',
       dependencyDetail: deps.detail || '',
     },
     music: {

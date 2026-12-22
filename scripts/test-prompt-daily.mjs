@@ -28,7 +28,7 @@ const nextDay = Date.parse('2026-12-20T00:01:00+08:00');
 const cfg = { promptDaily: { enabled: true }, timezone: 'Asia/Shanghai' };
 
 try {
-  eq(daily.DAILY_PROMPT_SURFACES.join(','), 'main,qq,wechat,bili,paint', '五个常驻面登记（工作不参与按日手册）');
+  eq(daily.DAILY_PROMPT_SURFACES.join(','), 'main,qq,wechat,bili,paint,game', '六个常驻面登记（工作不参与按日手册；P80-S6 加游戏）');
   ok(daily.dailyPromptEnabled({}) === true && daily.dailyPromptEnabled(cfg) === true, '按日注入默认开');
   ok(daily.dailyPromptEnabled({ promptDaily: { enabled: false } }) === false, 'promptDaily.enabled=false 可单独回退');
   eq(daily.localDayKey(Date.parse('2026-12-19T15:59:59Z'), 'Asia/Shanghai'), '2026-12-19', '角色时区 23:59 仍算当天');

@@ -1,7 +1,7 @@
 {
   "$comment": "P62-R5 生成物：拆分前 readPromptModules 的归一/迁移输出；scripts/test-prompt-segments.mjs 逐字段比对。",
   "generator": "_work/P62/gen-r5-store-fixture.mjs（一次性，不进仓库）",
-  "registryVersion": 40,
+  "registryVersion": 42,
   "cases": [
     {
       "name": "default",
@@ -9,7 +9,7 @@
       "store": null,
       "expected": {
         "version": 4,
-        "registryVersion": 41,
+        "registryVersion": 42,
         "updatedAt": "",
         "layout": {
           "main": [
@@ -176,6 +176,28 @@
             "paint-task",
             "paint-inbox",
             "paint-now",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "game": [
+            "self-who",
+            "self-unity",
+            "game-head",
+            "game-mode",
+            "spine-loop",
+            "spine-recovery",
+            "game-framework",
+            "game-tools",
+            "game-boundary",
+            "backend-capabilities",
+            "game-recap",
+            "game-memory",
+            "memory-digest",
+            "game-status",
+            "game-events",
+            "game-time",
+            "game-token",
+            "game-now",
             "spine-continue",
             "spine-address-book"
           ]
@@ -397,6 +419,28 @@
             "paint-task",
             "paint-inbox",
             "paint-now",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "game": [
+            "self-who",
+            "self-unity",
+            "game-head",
+            "game-mode",
+            "spine-loop",
+            "spine-recovery",
+            "game-framework",
+            "game-tools",
+            "game-boundary",
+            "backend-capabilities",
+            "game-recap",
+            "game-memory",
+            "memory-digest",
+            "game-status",
+            "game-events",
+            "game-time",
+            "game-token",
+            "game-now",
             "spine-continue",
             "spine-address-book"
           ]
@@ -644,6 +688,27 @@
             "paint-inbox",
             "paint-now",
             "spine-continue"
+          ],
+          "game": [
+            "self-who",
+            "self-unity",
+            "game-head",
+            "game-mode",
+            "spine-loop",
+            "spine-recovery",
+            "game-framework",
+            "game-tools",
+            "game-boundary",
+            "backend-capabilities",
+            "game-recap",
+            "game-memory",
+            "memory-digest",
+            "game-status",
+            "game-events",
+            "game-time",
+            "game-token",
+            "game-now",
+            "spine-continue"
           ]
         },
         "segments": {
@@ -876,6 +941,28 @@
             "paint-now",
             "spine-continue",
             "spine-address-book"
+          ],
+          "game": [
+            "self-who",
+            "self-unity",
+            "game-head",
+            "game-mode",
+            "spine-loop",
+            "spine-recovery",
+            "game-framework",
+            "game-tools",
+            "game-boundary",
+            "backend-capabilities",
+            "game-recap",
+            "game-memory",
+            "memory-digest",
+            "game-status",
+            "game-events",
+            "game-time",
+            "game-token",
+            "game-now",
+            "spine-continue",
+            "spine-address-book"
           ]
         },
         "segments": {
@@ -1024,7 +1111,7 @@
       },
       "expected": {
         "version": 4,
-        "registryVersion": 41,
+        "registryVersion": 42,
         "updatedAt": "2026-03-03T03:04:05.000Z",
         "layout": {
           "main": [
@@ -1082,6 +1169,28 @@
             "self-who",
             "paint-head",
             "paint-framework"
+          ],
+          "game": [
+            "self-who",
+            "self-unity",
+            "game-head",
+            "game-mode",
+            "spine-loop",
+            "spine-recovery",
+            "game-framework",
+            "game-tools",
+            "game-boundary",
+            "backend-capabilities",
+            "game-recap",
+            "game-memory",
+            "memory-digest",
+            "game-status",
+            "game-events",
+            "game-time",
+            "game-token",
+            "game-now",
+            "spine-continue",
+            "spine-address-book"
           ]
         },
         "segments": {
@@ -1324,6 +1433,28 @@
             "paint-task",
             "paint-inbox",
             "paint-now",
+            "spine-continue",
+            "spine-address-book"
+          ],
+          "game": [
+            "self-who",
+            "self-unity",
+            "game-head",
+            "game-mode",
+            "spine-loop",
+            "spine-recovery",
+            "game-framework",
+            "game-tools",
+            "game-boundary",
+            "backend-capabilities",
+            "game-recap",
+            "game-memory",
+            "memory-digest",
+            "game-status",
+            "game-events",
+            "game-time",
+            "game-token",
+            "game-now",
             "spine-continue",
             "spine-address-book"
           ]

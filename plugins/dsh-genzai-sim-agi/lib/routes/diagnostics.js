@@ -5,7 +5,7 @@ import { readJsonObject } from '../plugin-utils.js';
  * @role 诊断页：只读体检 / 基础环境修复（新手安装）/ doctor-fix / 备份与恢复
  * @exports createDiagnosticsHandler
  * @depends 由 index.js 注入 store/桥接/安装任务/诊断辅助等依赖（不反向 import index）
- * @note P77-S7：分组改为 基础环境 → 六子系统（主循环/QQ/微信/B站/工作/画画）→ 平台 / 需自备 → 安全与可选；
+ * @note P77-S7：分组改为 基础环境 → 六个有开关/进程的子系统（主循环/QQ/微信/B站/工作/画画），游戏另用 16n-game.js 的只读块 → 平台 / 需自备 → 安全与可选；
  *       diag.ok 只由 level=fail 决定（warn 只提示、optional 是需自备/未配置）；counts / state 由 summarizeDiagnostics 统一算。
  *       诊断只读（工作目录可写是唯一既有探针，且仅在工作子系统启用时执行）；
  *       「新手安装（基础环境）」只补本机依赖/注册/配置/白名单并按需启动桥接，不下载项目本体，不安装 SnowLuma/模型/权重。

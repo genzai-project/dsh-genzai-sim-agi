@@ -12,7 +12,7 @@ function ok(cond, label, extra = '') {
 }
 
 ok(REGISTRY_VERSION >= 30, 'registry 30');
-ok(PROMPT_SEGMENTS.length === 118, '正式注册表 118 段（P73-S2 追加微信 18 段）');
+ok(PROMPT_SEGMENTS.length === 130, '正式注册表 130 段（P80-S6 追加游戏 12 段）');
 ok(SPINE_SEGMENTS.length === 6, '6 个脊梁段（R9 加 spine-continue）');
 ok(SPINE_SEGMENTS.map((item) => item.id).sort().join(',') === 'spine-address-book,spine-continue,spine-heartbeat,spine-loop,spine-recovery,spine-task-ledger', '新段 id 与映射一致');
 ok(SPINE_SEGMENTS.every((item) => item.type > 0 && item.typeLabel), '脊梁段都有类型');
@@ -20,7 +20,7 @@ ok(SPINE_SEGMENTS.every((item) => PROMPT_SEGMENTS.some((def) => def.id === item.
 ok(Object.keys(SPINE_TYPE_SPECS).length === 6, '脊梁类型表 6 条');
 
 const defaultCounts = Object.fromEntries(Object.entries(DEFAULT_LAYOUTS).map(([key, value]) => [key, value.length]));
-ok(JSON.stringify(defaultCounts) === JSON.stringify({ main: 19, qq: 28, wechat: 26, bili: 42, work: 23, paint: 17 }), 'DEFAULT_LAYOUTS 切到九节脊梁（P73-S2 加微信 26 段）', JSON.stringify(defaultCounts));
+ok(JSON.stringify(defaultCounts) === JSON.stringify({ main: 19, qq: 28, wechat: 26, bili: 42, work: 23, paint: 17, game: 20 }), 'DEFAULT_LAYOUTS 切到九节脊梁（P80-S6 加游戏 20 段）', JSON.stringify(defaultCounts));
 ok(Object.keys(DEFAULT_LAYOUTS).every((key) => DEFAULT_LAYOUTS[key] === SPINE_LAYOUTS[key]), '默认布局就是 SPINE_LAYOUTS');
 ok(DEFAULT_LAYOUTS.qq.includes('qq-wake-tail'), 'D1 qq-wake-tail 保持 KEEP');
 ok(PROMPT_SEGMENTS.filter((item) => item.retired).length === 0, '退役段已删除（无 retired 元数据）');
@@ -51,6 +51,9 @@ ok(SPINE_LAYOUTS.main.includes('spine-task-ledger') && !SPINE_LAYOUTS.paint.incl
 ok(SPINE_LAYOUTS.paint.length === 17 && SPINE_LAYOUTS.paint.at(-1) === 'spine-address-book', 'paint 脊梁 17 段', String(SPINE_LAYOUTS.paint.length));
 ok(!SPINE_LAYOUTS.paint.includes('paint-writeback'), 'paint-writeback 不进脊梁');
 ok(SPINE_LAYOUTS.paint.includes('paint-framework') && SPINE_LAYOUTS.paint.includes('paint-task'), 'paint 脊梁含框架/任务');
+// P80-S6：游戏 20 段（九节；三档/看-说-动/复盘都进布局）。
+ok(SPINE_LAYOUTS.game.length === 20 && SPINE_LAYOUTS.game.at(-1) === 'spine-address-book', 'game 脊梁 20 段', String(SPINE_LAYOUTS.game.length));
+ok(['game-head', 'game-mode', 'game-framework', 'game-tools', 'game-boundary', 'game-recap', 'game-memory'].every((id) => SPINE_LAYOUTS.game.includes(id)), 'game 脊梁含身份/档位/框架/工具/边界/复盘/记忆');
 // P45-R7：工作 22 段（mapping §4.4）；work-writeback 退役不进脊梁。
 ok(SPINE_LAYOUTS.work.length === 23 && SPINE_LAYOUTS.work.at(-1) === 'spine-address-book', 'work 脊梁 23 段', String(SPINE_LAYOUTS.work.length));
 ok(!SPINE_LAYOUTS.work.includes('work-writeback'), 'work-writeback 不进脊梁');

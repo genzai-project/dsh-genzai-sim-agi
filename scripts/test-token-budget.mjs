@@ -169,6 +169,8 @@ try {
   }), 'utf8');
   const legacyDaily = readDailyUsage(dir, '2026-10-26');
   check(legacyDaily.main.cost === 0 && legacyDaily.work.cost === 0 && legacyDaily.paint.cost === 0, '旧快照缺的三类按 0');
+  // P80-S6：旧快照没有 game（游戏桶是这轮才加的）→ 按 0，total 不受影响。
+  check(legacyDaily.game.cost === 0 && legacyDaily.game.tokens === 0, '旧快照缺的游戏桶按 0');
   check(near(legacyDaily.total.cost, 6) && legacyDaily.total.tokens === 600, '旧快照 total 按分项重算（不信旧 total）');
   const legacyAsToday = readDailyUsage(dir, '2026-10-27');
   check(legacyAsToday.stale === true && legacyAsToday.total.cost === 0, '旧日快照不被当成今天继续算');
@@ -214,8 +216,11 @@ try {
   });
   check(near(five.total.cost, 1.6), '总额 = 主循环 + QQ + B站 + 工作 + 其他');
   check(five.total.tokens === 700_000, '总额 token = 五类之和');
-  // P73-S5：加微信桶 → 七类分项 + total = 8；顺序 main/qq/wechat/bili/work/paint/other/total。
-  check(SCOPES.length === 8 && SCOPES[0] === 'main' && SCOPES[1] === 'qq' && SCOPES[2] === 'wechat' && SCOPES.at(-1) === 'total', '口径常量：七类 + total、微信在 QQ 之后、total 在最后');
+  // P73-S5：加微信桶 → 七类分项 + total = 8；P80-S6：加游戏桶 → 八类分项 + total = 9。
+  // 顺序 main/qq/wechat/bili/work/paint/game/other/total（game 在 paint 之后、other 之前）。
+  check(SCOPES.length === 9 && SCOPES[0] === 'main' && SCOPES[1] === 'qq' && SCOPES[2] === 'wechat'
+    && SCOPES.includes('game') && SCOPES.indexOf('game') === SCOPES.indexOf('paint') + 1 && SCOPES.at(-1) === 'total',
+  '口径常量：八类 + total、微信在 QQ 之后、游戏在画画之后、total 在最后');
   check(DEFAULT_LIMITS.main.cny === null && DEFAULT_LIMITS.work.cny === null, '主循环 / 工作默认不限');
   check(normalizeLimits({ main: { cny: 2 } }).main.cny === 2, '主循环额度可单独设置');
   const mainOver = evaluateBudget(normalizeUsage({ main: { cost: 2.01 } }), normalizeLimits({ main: { cny: 2 } }), { scopes: ['main', 'total'] });

@@ -112,10 +112,10 @@ const prim = readUi('03-primitives.js');
 const css = readUi('console.css');
 
 // ── R11：M1–M5 + 状态色 ──────────────────────────────────────────────────────
-ok(SCENARIO_GROUPS.length === 6 && SCENARIO_GROUPS.map((g) => g.label).join(',') === '主循环,QQ,微信,B站,工作,画画', '场景分组实际为六板块（scenarioGroups）');
+ok(SCENARIO_GROUPS.length === 7 && SCENARIO_GROUPS.map((g) => g.label).join(',') === '主循环,QQ,微信,B站,工作,画画,游戏', '场景分组实际为七板块（scenarioGroups；P80-S6 末尾加游戏）');
 notIncludes(p08c, '五板块', '08c 提示词页不再出现「五板块」');
-includes(p08c, '"全局（六板块共享）"', '08c 全局作用域选项写六板块');
-includes(p08c, '默认六板块共用', '08c 共享段 title/HoverHint 写六板块');
+includes(p08c, '"全局（七板块共享）"', '08c 全局作用域选项写七板块');
+includes(p08c, '默认七板块共用', '08c 共享段 title/HoverHint 写七板块');
 includes(p07b, '{ id: "pet", name: "桌宠", icon: "⚘", tab: "pet", auto: false }', '07b 桌宠行进参数页指向 pet');
 includes(p07b, '未安装：去「桌宠」页看状态', '07b 桌宠未安装文案指向桌宠页');
 notIncludes(p07b, '技能 → 桌宠', '07b 不再提示旧路径「技能 → 桌宠」');

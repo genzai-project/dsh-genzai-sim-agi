@@ -32,7 +32,7 @@ function ok(cond, label, extra = '') {
 const NAME = 'mcp__genzai__home_music';
 
 // ── 1) 工具面 ───────────────────────────────────────────────────────────────
-ok(TOOL_GENERATION === 16, '工具代际 = 14（P74-S5 R14 微信新增 wx_wait_for_messages；上代 13 为 P74-R11）', String(TOOL_GENERATION));
+ok(TOOL_GENERATION === 17, '工具代际 = 17（P80-S6 第七子系统「游戏」新增 home_game + 独立 mcp__game__*；上代 16 为 P76-S2 home_capability）', String(TOOL_GENERATION));
 ok(HOME_TOOL_NAMES.includes(NAME), 'home_music 在 HOME_TOOL_NAMES');
 ok(allowedToolFor('main', NAME), 'main 可用 home_music');
 ok(allowedToolFor('bili', NAME), 'bili 可用 home_music');

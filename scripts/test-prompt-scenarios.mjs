@@ -12,8 +12,8 @@ function ok(cond, label, extra = '') {
 }
 
 try {
-  // ── 1. 总量与五面覆盖（C4：main 2 / qq 5 / bili 11 / work 6 / paint 1） ──
-  ok(SCENARIOS.length === 30, `场景共 30 个（P73-S2 加微信 5 个；${SCENARIOS.length}）`);
+  // ── 1. 总量与七面覆盖（main 2 / qq 5 / wechat 5 / bili 11 / work 6 / paint 1 / game 4） ──
+  ok(SCENARIOS.length === 34, `场景共 34 个（P80-S6 加游戏 4 个；${SCENARIOS.length}）`);
   const ids = SCENARIOS.map((item) => item.id);
   ok(new Set(ids).size === ids.length, '场景 id 唯一');
   ok(SCENARIOS.every((item) => item.label && !item.label.includes(':')), '每个场景都有中文名，且名字不露原始键');
@@ -21,7 +21,7 @@ try {
   ok(SCENARIOS.every((item) => item.id.startsWith(`${item.platform}:`)), '场景 id 前缀等于所属面');
   ok(SCENARIOS.every((item) => typeof item.stage === 'string' && item.stage.length > 0), '每个场景都有 stage');
   ok(SCENARIOS.every((item) => [true, false].includes(item.default)), 'default 是布尔值');
-  const expectedCounts = { main: 2, qq: 5, wechat: 5, bili: 11, work: 6, paint: 1 };
+  const expectedCounts = { main: 2, qq: 5, wechat: 5, bili: 11, work: 6, paint: 1, game: 4 };
   for (const [platform, count] of Object.entries(expectedCounts)) {
     ok(scenariosFor(platform).length === count, `${platform} 场景数 ${count}`);
   }
@@ -29,20 +29,21 @@ try {
   ok(scenariosFor('').length === 0, '空面返回空场景表');
 
   // ── 2. 分组（页面 optgroup） ───────────────────────────────────────────
-  ok(SCENARIO_GROUPS.length === 6, '六面场景分组');
-  ok(SCENARIO_GROUPS.map((group) => group.platform).join(',') === 'main,qq,wechat,bili,work,paint', '分组顺序稳定（微信紧跟 QQ）');
+  ok(SCENARIO_GROUPS.length === 7, '七面场景分组');
+  ok(SCENARIO_GROUPS.map((group) => group.platform).join(',') === 'main,qq,wechat,bili,work,paint,game', '分组顺序稳定（游戏在最后）');
   ok(SCENARIO_GROUPS.every((group) => group.label === SCENARIO_PLATFORM_LABELS[group.platform]), '分组中文名来自同一张表');
   ok(SCENARIO_GROUPS.every((group) => group.scenarios.length === expectedCounts[group.platform]), '分组场景数与面一致');
-  ok(SCENARIO_GROUPS.flatMap((group) => group.scenarios).length === 30, '分组展开正好 30 个');
+  ok(SCENARIO_GROUPS.flatMap((group) => group.scenarios).length === 34, '分组展开正好 34 个');
 
   // ── 3. 默认场景（每面一个） ───────────────────────────────────────────
-  ok(SCENARIOS.filter((item) => item.default).length === 6, '六个默认场景（每面一个）');
+  ok(SCENARIOS.filter((item) => item.default).length === 7, '七个默认场景（每面一个）');
   ok(defaultScenarioFor('main')?.id === 'main:wake', '主循环默认「每次醒来」');
   ok(defaultScenarioFor('qq')?.id === 'qq:called', 'QQ 默认「被叫醒」');
   ok(defaultScenarioFor('wechat')?.id === 'wechat:called', '微信默认「被叫醒」');
   ok(defaultScenarioFor('bili')?.id === 'bili:wake', 'B站 默认「生物钟醒来」');
   ok(defaultScenarioFor('work')?.id === 'work:execute', '工作默认「执行」');
   ok(defaultScenarioFor('paint')?.id === 'paint:task', '画画默认「画画任务」');
+  ok(defaultScenarioFor('game')?.id === 'game:boot', '游戏默认「进游戏（开场）」');
   ok(defaultScenarioFor('nope') === null, '非法面没有默认场景');
   ok(SCENARIO_GROUPS.every((group) => group.scenarios.filter((item) => item.default).length === 1), '每个分组恰好一个默认');
 

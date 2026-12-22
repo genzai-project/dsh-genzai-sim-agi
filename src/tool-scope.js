@@ -2,10 +2,12 @@
  * @file tool-scope.js
  * @role 按子系统 profile 计算“哪些工具应可见 / 应隐藏”（纯数据，无副作用）。
  * @exports MCP_PREFIX, MCP_SERVER_NAME, TOOL_GENERATION, PAINT_TOOL_PREFIX, PAINT_SERVER_NAME,
+ *          GAME_TOOL_PREFIX, GAME_SERVER_NAME, GAME_TOOL_NAMES, GAME_ALLOWED_HOME_TOOL_NAMES,
  *          QQ_TOOL_NAMES, WX_TOOL_NAMES, BILI_TOOL_NAMES, VIDEO_TOOL_NAMES, HOME_TOOL_NAMES, GATEWAY_TOOL_NAMES,
  *          OFFICE_TOOL_NAMES, DOCUMENT_TOOL_NAMES, WEB_TOOL_NAMES, LOCAL_TOOL_NAMES, MODEL_SAFE_EXACT,
  *          DEV_ALLOWED_EXACT, CUA_TOOL_NAMES, QQ_EXTRA_HIDDEN, HIDE_BY_PROFILE, hiddenToolsFor, allowedToolFor,
  *          PROFILES, QQ_SAFE_PREFIXES, DENY_MCP_TOOLS, DENY_HOME_TOOLS, qqAllowedToolFor,
+ *          GAME_EXTRA_HIDDEN, gameAllowedToolFor,
  *          WECHAT_ALLOWED_HOME_TOOL_NAMES, WECHAT_EXTRA_HIDDEN, wechatAllowedToolFor,
  *          SELF_WORK_ALLOWED_TOOLS, SELF_WORK_ALLOWED_SUBSYSTEM_ACTIONS, selfWorkToolDecision,
  *          INTENT_ALLOWED_TOOLS, INTENT_ALLOWED_SUBSYSTEM_ACTIONS, INTENT_ALLOWED_INTENT_ACTIONS,
@@ -22,6 +24,9 @@ export const MCP_PREFIX = 'mcp__genzai__';
 export const MCP_SERVER_NAME = 'genzai';
 export const PAINT_TOOL_PREFIX = 'mcp__paint__';
 export const PAINT_SERVER_NAME = 'paint';
+// P80-S6：游戏子系统自己的 MCP 服务（src/mcp-game-server.js）；工具只给 game profile。
+export const GAME_TOOL_PREFIX = 'mcp__game__';
+export const GAME_SERVER_NAME = 'game';
 
 /**
  * MCP 工具面“代际”：**工具名前缀/服务名变了，或给主循环增删了工具，就 +1**（P41-fix1 / P46-R3）。
@@ -45,13 +50,15 @@ export const PAINT_SERVER_NAME = 'paint';
 // P74-S7 R22：工具面最小化（QQ/微信移除弹窗提问/待办/第三方压缩/旧收尾，QQ 修正 home_language_mode，
 // 微信按语音/朋友圈开关下发，主循环新增 checkpoint 动作属后续同代）→ 14 → 15；各面预设指纹同步含本值。
 // P76-S2 新增主循环唯一统一能力入口 `home_capability`（list/run/status/cancel；仅 main）→ 15 → 16。
-export const TOOL_GENERATION = 16;
+// P80-S6 新增主循环的游戏面入口 `home_game`（status/detect/start/stop/switch/settings/recap；仅 main）→ 16 → 17。
+// （game profile 的 `mcp__game__game_*` 是另一个 MCP 服务，不占主循环 schema，但工具代际按代际定义统一 +1。）
+export const TOOL_GENERATION = 17;
 
 /**
  * 支持的 genzai profile；genzai-tool-restrict 的 config.profile 只认这些值。
  * QQ 走 qq-tool-restrict；P73 起微信走 wechat-tool-restrict（wechat profile 的规则也在这里同源）。
  */
-export const PROFILES = Object.freeze(['main', 'wechat', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'dev']);
+export const PROFILES = Object.freeze(['main', 'wechat', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'game', 'dev']);
 
 /** QQ 工具（不含 bili_cli）；来源：src/mcp-snowluma-safe.js 的 server.tool('qq_*')。 */
 export const QQ_TOOL_NAMES = Object.freeze([
@@ -131,6 +138,42 @@ export const BILI_TOOL_NAMES = Object.freeze([`${MCP_PREFIX}bili_cli`]);
 /** 视频工具：只给主循环 / B站（B站 看片、主循环听/识曲/本地库）。 */
 export const VIDEO_TOOL_NAMES = Object.freeze([`${MCP_PREFIX}video_cli`]);
 
+/**
+ * P80-S6：游戏面工具（`mcp__game__*`；服务 = src/mcp-game-server.js）。
+ * 只给 game profile；主循环/QQ/微信/B站/工作/画画/开发连 schema 都没有。
+ * 这些工具只经游戏内模组/MCP 看·说·动，不模拟键鼠（拍板 D7）。
+ */
+export const GAME_TOOL_NAMES = Object.freeze([
+  'game_status',
+  'game_brief',
+  'game_state',
+  'game_events',
+  'game_say',
+  'game_look',
+  'game_action',
+  'game_mode',
+  'game_recap',
+  'game_call',
+].map((name) => `${GAME_TOOL_PREFIX}${name}`));
+
+/**
+ * P80-S6：game profile 允许的 home_* （只读角色之家 + 自己的命令回写/提问 + 邮箱 + 记忆/技巧）。
+ * 没有 home_game（那是主循环的控制面）、没有 qq_ 与 wx_ 家族、bili_cli、paint_ 系列、CUA、本地工具、联网。
+ */
+export const GAME_ALLOWED_HOME_TOOL_NAMES = Object.freeze([
+  'home_character_card',
+  'home_inner_state',
+  'home_skill',
+  'home_subsystem',
+  'home_command',
+  'home_token',
+  'home_mailbox',
+  'home_prompt',
+  'home_memory_deep',
+  'home_memory_access',
+  'home_local_text',
+].map((name) => `${MCP_PREFIX}${name}`));
+
 /** 角色之家工具：四个子系统都可能读，按 profile 只藏其中个别项。 */
 export const HOME_TOOL_NAMES = Object.freeze([
   'home_character_card',
@@ -163,6 +206,8 @@ export const HOME_TOOL_NAMES = Object.freeze([
   'home_eye',
   // P76-S2：统一能力入口（列能力/执行/查状态/取消）；只给 main，其它 profile/QQ/微信注册期隐藏+执行拒绝。
   'home_capability',
+  // P80-S6：游戏面入口（状态/探活/起停/切换/设置/复盘）；只给 main，其它 profile 注册期隐藏+执行拒绝。
+  'home_game',
 ].map((name) => `${MCP_PREFIX}${name}`));
 
 /**
@@ -270,6 +315,8 @@ export const DEV_ALLOWED_EXACT = Object.freeze([
 export const QQ_EXTRA_HIDDEN = Object.freeze([
   // P73：微信专用工具（wx_* 与微信小抄）QQ 永远看不到/调不到。
   ...WX_TOOL_NAMES,
+  // P80-S6：游戏面工具只给 game profile。
+  ...GAME_TOOL_NAMES,
   `${MCP_PREFIX}home_wechat_note`,
   ...OFFICE_TOOL_NAMES,
   ...DOCUMENT_TOOL_NAMES,
@@ -298,6 +345,8 @@ export const QQ_EXTRA_HIDDEN = Object.freeze([
 const MAIN_EXTRA_HIDDEN = Object.freeze([
   ...WX_TOOL_NAMES,
   ...BILI_TOOL_NAMES,
+  // P80-S6：游戏面工具只给 game 会话（主循环用 home_game 走控制面，不直接调 game_*）。
+  ...GAME_TOOL_NAMES,
   ...OFFICE_TOOL_NAMES,
   ...DOCUMENT_TOOL_NAMES,
   ...GATEWAY_TOOL_NAMES,
@@ -311,6 +360,7 @@ const MAIN_EXTRA_HIDDEN = Object.freeze([
 const BILI_EXTRA_HIDDEN = Object.freeze([
   ...QQ_TOOL_NAMES,
   ...WX_TOOL_NAMES,
+  ...GAME_TOOL_NAMES,
   ...OFFICE_TOOL_NAMES,
   ...DOCUMENT_TOOL_NAMES,
   ...CUA_TOOL_NAMES,
@@ -339,6 +389,7 @@ const PAINT_EXTRA_HIDDEN = Object.freeze([
   ...WX_TOOL_NAMES,
   ...BILI_TOOL_NAMES,
   ...VIDEO_TOOL_NAMES,
+  ...GAME_TOOL_NAMES,
   ...OFFICE_TOOL_NAMES,
   ...DOCUMENT_TOOL_NAMES,
   ...CUA_TOOL_NAMES,
@@ -374,6 +425,7 @@ const WORK_EXTRA_HIDDEN = Object.freeze([
   ...WX_TOOL_NAMES,
   ...BILI_TOOL_NAMES,
   ...VIDEO_TOOL_NAMES,
+  ...GAME_TOOL_NAMES,
   ...WEB_TOOL_NAMES,
   ...GATEWAY_TOOL_NAMES,
   ...CUA_TOOL_NAMES,
@@ -411,6 +463,7 @@ const DEV_EXTRA_HIDDEN = Object.freeze([
   ...WX_TOOL_NAMES,
   ...BILI_TOOL_NAMES,
   ...VIDEO_TOOL_NAMES,
+  ...GAME_TOOL_NAMES,
   ...GATEWAY_TOOL_NAMES,
   ...HOME_TOOL_NAMES,
   ...CUA_TOOL_NAMES,
@@ -433,12 +486,35 @@ export const WECHAT_EXTRA_HIDDEN = Object.freeze([
   ...QQ_TOOL_NAMES,
   ...BILI_TOOL_NAMES,
   ...VIDEO_TOOL_NAMES,
+  ...GAME_TOOL_NAMES,
   ...OFFICE_TOOL_NAMES,
   ...DOCUMENT_TOOL_NAMES,
   ...GATEWAY_TOOL_NAMES,
   ...LOCAL_TOOL_NAMES,
   ...CUA_TOOL_NAMES,
   ...HOME_TOOL_NAMES.filter((name) => !WECHAT_ALLOWED_HOME_TOOL_NAMES.includes(name)),
+]);
+
+/**
+ * P80-S6：game profile 的额外隐藏项 = 一切不属于游戏面的工具家族。
+ * 与 gameAllowedToolFor 同源：隐藏名单里不含任何 gameAllowedToolFor 放行的名字。
+ */
+export const GAME_EXTRA_HIDDEN = Object.freeze([
+  ...QQ_TOOL_NAMES,
+  ...WX_TOOL_NAMES,
+  ...BILI_TOOL_NAMES,
+  ...VIDEO_TOOL_NAMES,
+  ...OFFICE_TOOL_NAMES,
+  ...DOCUMENT_TOOL_NAMES,
+  ...GATEWAY_TOOL_NAMES,
+  ...LOCAL_TOOL_NAMES,
+  ...WEB_TOOL_NAMES,
+  ...CUA_TOOL_NAMES,
+  ...HOME_TOOL_NAMES.filter((name) => !GAME_ALLOWED_HOME_TOOL_NAMES.includes(name)),
+  'working_directory',
+  'list_mcp_resources',
+  'list_mcp_resource_templates',
+  'read_mcp_resource',
 ]);
 
 /** profile → 额外隐藏的工具全名（不含 RESTRICTED_TOOL_NAMES）。 */
@@ -451,6 +527,7 @@ export const HIDE_BY_PROFILE = Object.freeze({
   work: uniq([...WORK_EXTRA_HIDDEN]),
   'work-safe': uniq([...WORK_SAFE_EXTRA_HIDDEN]),
   'work-danger': uniq([...WORK_EXTRA_HIDDEN]),
+  game: uniq([...GAME_EXTRA_HIDDEN]),
   dev: uniq([...DEV_EXTRA_HIDDEN]),
 });
 
@@ -471,6 +548,8 @@ export function allowedToolFor(profile, toolName) {
   if (MODEL_SAFE_EXACT.includes(name)) return true;
   // P73：微信面的执行期白名单（与 wechat-tool-restrict / MCP 注册期过滤同源）。
   if (profile === 'wechat') return wechatAllowedToolFor(name);
+  // P80-S6：游戏面的执行期白名单（与 genzai-tool-restrict / MCP 注册期过滤同源）。
+  if (profile === 'game') return gameAllowedToolFor(name);
   if (profile === 'dev') {
     if (DEV_ALLOWED_EXACT.includes(name)) return true;
     if (name.startsWith('office_') || DOCUMENT_TOOL_NAMES.includes(name)) return true;
@@ -502,6 +581,8 @@ export function allowedToolFor(profile, toolName) {
   if (name === `${MCP_PREFIX}home_eye`) return profile === 'main';
   // P76-S2：统一能力入口（含付费适配器闸）只给主循环；其它 profile 连 schema 都没有、执行期也拒绝。
   if (name === `${MCP_PREFIX}home_capability`) return profile === 'main';
+  // P80-S6：游戏面控制入口（探活/起停/切换/设置/复盘）只给主循环；game 会话用 game_* 工具，不用这个。
+  if (name === `${MCP_PREFIX}home_game`) return profile === 'main';
   if (name.startsWith(PAINT_TOOL_PREFIX)) return profile === 'paint';
   if (name.startsWith(`${MCP_PREFIX}home_`)) return true;
   if (GATEWAY_TOOL_NAMES.includes(name)) return profile === 'bili';
@@ -549,6 +630,8 @@ export const DENY_HOME_TOOLS = Object.freeze([
   `${MCP_PREFIX}home_eye`,
   // P76-S2：统一能力入口只给主循环，QQ 执行期再兜底一次。
   `${MCP_PREFIX}home_capability`,
+  // P80-S6：游戏面控制入口只给主循环，QQ 执行期再兜底一次。
+  `${MCP_PREFIX}home_game`,
   // P73：微信小抄只给 main/wechat，QQ 执行期兜底拒绝。
   `${MCP_PREFIX}home_wechat_note`,
   // P74-S7 R22：语言模式只给 B站（R1 审计：QQ 这里曾意外放行）。
@@ -588,9 +671,29 @@ export function wechatAllowedToolFor(toolName) {
   return false;
 }
 
+// ── P80-S6：游戏面的纯规则（genzai-tool-restrict 与 MCP 注册期过滤共用）────────────
+
+/**
+ * 游戏面执行期白名单（全名；与 schema 隐藏同源）。只放行：
+ *   - 自己的 `mcp__game__game_*`（10 个：status/brief/state/events/say/look/action/mode/recap/call）；
+ *   - 受限 home_*（11 个：角色卡/内心/技巧/子系统/命令回写/令牌/邮箱/提示词/记忆/申请/本地文字）；
+ *   - 无害模型侧工具（ask_user_question / todo_write 等 MODEL_SAFE_EXACT）。
+ * 其它一律拒：没有 qq_ 与 wx_ 家族、bili_cli、video_cli、paint_ 系列、home_game（主循环控制面）、
+ * 没有 CUA / 本地工具 / Office / 联网。游戏里动手只走游戏内模组/MCP，不模拟键鼠。
+ */
+export function gameAllowedToolFor(toolName) {
+  const name = String(toolName ?? '');
+  if (!name) return false;
+  if (['compress', 'decompress', 'search_context', 'acp_status', 'acp_cache'].includes(name)) return false;
+  if (GAME_TOOL_NAMES.includes(name)) return true;
+  if (GAME_ALLOWED_HOME_TOOL_NAMES.includes(name)) return true;
+  if (MODEL_SAFE_EXACT.includes(name)) return true;
+  return false;
+}
+
 /**
  * MCP 注册期的 scope 判定（纯函数；src/mcp-snowluma-safe.js 的 toolInScope 直接调它）。
- * scope 为空 = 不过滤；qq/wechat 各走自己的白名单；其它走 genzai allowedToolFor。
+ * scope 为空 = 不过滤；qq/wechat/game 各走自己的白名单；其它走 genzai allowedToolFor。
  */
 export function mcpToolInScope(scope, toolName) {
   const s = String(scope ?? '').trim().toLowerCase();
@@ -598,6 +701,7 @@ export function mcpToolInScope(scope, toolName) {
   const full = String(toolName ?? '').startsWith('mcp__') ? String(toolName) : `${MCP_PREFIX}${toolName}`;
   if (s === 'qq') return qqAllowedToolFor(full);
   if (s === 'wechat') return wechatAllowedToolFor(full);
+  if (s === 'game') return gameAllowedToolFor(full);
   return allowedToolFor(s, full);
 }
 

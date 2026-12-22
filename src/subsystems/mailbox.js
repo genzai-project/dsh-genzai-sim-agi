@@ -15,7 +15,8 @@ import crypto from 'node:crypto';
 import { withConfigLock } from '../config-lock.js';
 import { ensureSubsystemDirs, subsystemsDir } from './state.js';
 
-const PARTICIPANTS = Object.freeze(['main', 'qq', 'wechat', 'bili', 'paint', 'supervisor']);
+// P80-S6：游戏面（第七子系统）也是信箱参与者；工作仍被排除（工作只走命令表）。
+const PARTICIPANTS = Object.freeze(['main', 'qq', 'wechat', 'bili', 'paint', 'game', 'supervisor']);
 const KINDS = Object.freeze(['note', 'question', 'answer']);
 const STATUSES = Object.freeze(['unread', 'read', 'archived']);
 const MAX_UNREAD_PER_TARGET = 5;

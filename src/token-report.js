@@ -24,7 +24,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const RANGES = Object.freeze(['week', 'month']);
 /** 顺序与 `14-token.js` 的 TOKEN_SCOPES 一致；页面直接按这个顺序画。 */
 const SCOPE_LABELS = Object.freeze({
-  main: '主循环', qq: 'QQ', wechat: '微信', bili: 'B站', work: '工作', paint: '画画', other: '后台其他',
+  main: '主循环', qq: 'QQ', wechat: '微信', bili: 'B站', work: '工作', paint: '画画', game: '游戏', other: '后台其他',
 });
 
 const emptyPair = () => ({ cost: 0, tokens: 0 });

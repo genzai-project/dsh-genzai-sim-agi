@@ -33,7 +33,8 @@ import { HOST_TOOL_CATALOG, HOST_GROUP_LABELS, hostCatalogForProfile } from './t
 /** 六个页面系统（顺序即页面顺序；唯一叫法：主循环/QQ/微信/B站/工作/画画）。 */
 export const PAGE_SYSTEM_IDS = Object.freeze(['main', 'qq', 'wechat', 'bili', 'work', 'paint']);
 /** 全部真实 profile（含 qq/wechat 与规则 profile dev；dev 不是页面系统）。 */
-export const ALL_EVAL_PROFILES = Object.freeze(['main', 'qq', 'wechat', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'dev']);
+// P80-S6：加 game（游戏面）——注册期/执行期/页面三处都按同一 profile 表判定。
+export const ALL_EVAL_PROFILES = Object.freeze(['main', 'qq', 'wechat', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'game', 'dev']);
 const CHAT_PROFILES = new Set(['qq', 'wechat']);
 
 export const TOOL_PROFILE_LABELS = Object.freeze({

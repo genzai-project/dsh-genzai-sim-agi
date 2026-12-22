@@ -503,6 +503,17 @@ const stuck = decideTurnStuck({
           id: item.id, state: item.state, goal: item.goal, updatedAt: item.updatedAt,
         })) : [],
       },
+      // P80-S9：第七面「游戏」（运行态来自 supervisor/game.js 的 ctx.runtime.game / f.gameStatus）。
+      game: {
+        enabled: switches.game === true,
+        armed: switches.game === true,
+        running: Boolean(runtime.game?.activeGame),
+        activeGame: runtime.game?.activeGame || '',
+        sessionId: runtime.game?.sessionId || state?.sessions?.game || '',
+        startedAt: runtime.game?.startedAt || 0,
+        mode: runtime.game?.mode || 'teammate',
+        error: runtime.game?.lastError || '',
+      },
       qq: {
         enabled: switches.qq,
         bridgeRunning: runtime.qq.bridgeRunning === true,

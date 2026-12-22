@@ -42,9 +42,10 @@ export const TOOL_CAPABILITY_STATUSES = Object.freeze(['active', 'legacy', 'reti
  * 角色运行层的全部工具 profile：tool-scope 的 PROFILES 不含 qq（QQ 走独立 qq-tool-restrict），
  * 但 QQ 也是真实可用的工具面，所以这里把 qq 显式补进总表（不修改 tool-scope 的 PROFILES）。
  */
-export const TOOL_PROFILES = Object.freeze(['main', 'qq', 'wechat', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'dev']);
+// P80-S6：加 game（第七个子系统的工具面；只挂 mcp__game__* + 受限 home_*）。
+export const TOOL_PROFILES = Object.freeze(['main', 'qq', 'wechat', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'game', 'dev']);
 
-/** 现有 tool-scope profile → 角色运行层六子系统（dev 为规则 profile，不是角色面）。 */
+/** 现有 tool-scope profile → 角色运行层七子系统（dev 为规则 profile，不是角色面）。 */
 export const PROFILE_SURFACES = Object.freeze({
   main: 'main',
   qq: 'qq',
@@ -54,6 +55,7 @@ export const PROFILE_SURFACES = Object.freeze({
   work: 'work',
   'work-safe': 'work',
   'work-danger': 'work',
+  game: 'game',
   dev: null,
 });
 
@@ -195,6 +197,9 @@ export const TOOL_CAPABILITIES = Object.freeze([
   // P76-S2：主循环唯一统一能力入口（list/run/status/cancel）；开关关闭=不注册+守卫拒绝，旧工具照常。
   capability({ id: 'chat.home.capability', label: '统一能力入口（仅主循环；列能力/执行/查状态/取消）', surface: 'main', tools: home(['home_capability']),
     switch: 'socialV2.tools.capability', switchNote: 'P76-S2：默认开；关=注册期不注册+守卫拒绝（旧工具照常）' }),
+  // P80-S6：游戏面控制入口（探活/起停/切换/设置/复盘）；只给主循环，game 会话用 mcp__game__* 工具。
+  capability({ id: 'home.game', label: '游戏面控制（仅主循环；探活/起停/切换/复盘）', surface: 'game', tools: home(['home_game']),
+    switchNote: 'P80-S6：默认随游戏子系统开关；关=注册期不注册+守卫拒绝' }),
 
   // ── 原生/条件/待清退 ──
   capability({ id: 'model.ask-user', label: 'DSH 原生弹窗提问（QQ/微信已移除）', tools: ['ask_user_question'],

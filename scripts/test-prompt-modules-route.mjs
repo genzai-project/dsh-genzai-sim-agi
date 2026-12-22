@@ -95,7 +95,7 @@ try {
   ok(scenarioPreview.status === 200 && scenarioPreview.data.ok === true, '按场景预览 200');
   ok(scenarioPreview.data.scenario === 'qq:timer' && scenarioPreview.data.scenarioLabel === '定时醒来', '预览回传场景 id + 中文名');
   ok(scenarioPreview.data.stage === 'wake' && scenarioPreview.data.event === 'qq:reason:timer', '预览回传派生的 stage/event');
-  ok(Array.isArray(scenarioPreview.data.scenarioGroups) && scenarioPreview.data.scenarioGroups.length === 6, '预览接口带六面场景分组');
+  ok(Array.isArray(scenarioPreview.data.scenarioGroups) && scenarioPreview.data.scenarioGroups.length === 7, '预览接口带七面场景分组（含游戏）');
   const defaultPreview = await post({ platform: 'qq', action: 'preview', scene: 'group' });
   ok(defaultPreview.data.scenario === 'qq:called' && defaultPreview.data.scenarioLabel === '被叫醒', '不传场景时用该面默认场景');
   const badScenario = await post({ platform: 'qq', action: 'preview', scenario: 'bili:dm' });
@@ -103,9 +103,9 @@ try {
 
   const scenarioGet = await get('platform=qq&scenario=qq:catchup');
   ok(scenarioGet.status === 200 && scenarioGet.data.scenario === 'qq:catchup' && scenarioGet.data.scenarioLabel === '补历史', 'GET 也接受场景');
-  ok(Array.isArray(scenarioGet.data.scenarios) && scenarioGet.data.scenarios.length === 30, 'GET 返回 30 个场景（P73-S2 加微信 5 个）');
-  ok(Array.isArray(scenarioGet.data.scenarioGroups) && scenarioGet.data.scenarioGroups.map((item) => item.platform).join(',') === 'main,qq,wechat,bili,work,paint',
-    'GET 场景按 主循环/QQ/微信/B站/工作/画画 分组');
+  ok(Array.isArray(scenarioGet.data.scenarios) && scenarioGet.data.scenarios.length === 34, 'GET 返回 34 个场景（P80-S6 加游戏 4 个）');
+  ok(Array.isArray(scenarioGet.data.scenarioGroups) && scenarioGet.data.scenarioGroups.map((item) => item.platform).join(',') === 'main,qq,wechat,bili,work,paint,game',
+    'GET 场景按 主循环/QQ/微信/B站/工作/画画/游戏 分组');
   const badGet = await get('platform=qq&scenario=qq:nope');
   ok(badGet.status === 400 && badGet.data.code === 'PROMPT_SCENARIO', 'GET 非法场景 400');
 

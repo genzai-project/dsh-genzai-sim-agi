@@ -62,13 +62,14 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'genzai-r10-p55-'));
 const file = promptModulesPath(tmp);
 
 try {
-  ok(REGISTRY_VERSION === 41, 'REGISTRY_VERSION 40');
+  // P80-S6：registry 42（加游戏面）；下面的 30 → 最新 一次性迁移仍要成立。
+  ok(REGISTRY_VERSION === 42, 'REGISTRY_VERSION 42');
   fs.writeFileSync(file, `${JSON.stringify(fixture(), null, 2)}\n`, 'utf8');
   const beforeText = fs.readFileSync(file, 'utf8');
 
   // ── 1. dry-run ─────────────────────────────────────────────────────────
   const dry = migratePromptModules(tmp, { dryRun: true });
-  ok(dry.ok === true && dry.from === 30 && dry.to === 41, 'dry-run 30→40');
+  ok(dry.ok === true && dry.from === 30 && dry.to === REGISTRY_VERSION, 'dry-run 30→最新');
   ok(dry.removedOverrides.includes('main-pointer'), 'dry-run 识别 main-pointer 退役覆盖');
   for (const id of ['main-head', 'qq-tools', 'bili-materials', 'qq-checklist', 'main-checklist']) {
     ok(dry.keptOverrides.includes(id), `dry-run 保留活覆盖 ${id}`);
@@ -78,10 +79,10 @@ try {
 
   // ── 2. apply ───────────────────────────────────────────────────────────
   const applied = migratePromptModules(tmp);
-  ok(applied.ok === true && applied.from === 30 && applied.to === 41, 'apply 30→40');
+  ok(applied.ok === true && applied.from === 30 && applied.to === REGISTRY_VERSION, 'apply 30→最新');
   ok(fs.existsSync(path.join(tmp, 'prompt-modules.v30.bak')), '迁移前留 v30 备份');
   const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
-  ok(raw.registryVersion === 41, '写回 registryVersion 39');
+  ok(raw.registryVersion === REGISTRY_VERSION, '写回 registryVersion 最新');
   ok(raw.updatedAt !== '2026-12-05T00:00:00.000Z', 'updatedAt 已更新');
 
   // main：backend 在 boundary 后；continue 在地址簿前
@@ -130,7 +131,7 @@ try {
     fs.writeFileSync(promptModulesPath(emptyDir), `${JSON.stringify(emptyStore, null, 2)}\n`, 'utf8');
     const empty = migratePromptModules(emptyDir);
     const emptyRaw = JSON.parse(fs.readFileSync(promptModulesPath(emptyDir), 'utf8'));
-    ok(empty.ok === true && emptyRaw.registryVersion === 41, '空布局也能升到 41');
+    ok(empty.ok === true && emptyRaw.registryVersion === REGISTRY_VERSION, '空布局也能升到最新');
     ok(emptyRaw.layout.main.length === 0 && emptyRaw.layout.qq.length === 0, '空布局保持空');
   } finally {
     fs.rmSync(emptyDir, { recursive: true, force: true });
@@ -139,7 +140,7 @@ try {
   // 幂等
   const again = migratePromptModules(tmp);
   ok(again.ok === true && again.alreadyCurrent === true, '第二次迁移 alreadyCurrent');
-  ok(JSON.parse(fs.readFileSync(file, 'utf8')).registryVersion === 41, '幂等不降版本');
+  ok(JSON.parse(fs.readFileSync(file, 'utf8')).registryVersion === REGISTRY_VERSION, '幂等不降版本');
 
   // 离线脚本 --verify / .pre-p55.bak
   const scriptDir = fs.mkdtempSync(path.join(os.tmpdir(), 'genzai-r10-script-'));
@@ -150,7 +151,7 @@ try {
     const apply = spawnSync(process.execPath, ['scripts/upgrade-prompt-modules.mjs', '--dir', scriptDir, '--apply'], { encoding: 'utf8' });
     ok(apply.status === 0, '离线脚本 --apply 退出 0', apply.stderr);
     ok(fs.existsSync(`${promptModulesPath(scriptDir)}.pre-p55.bak`), '离线脚本写 pre-p55.bak');
-    ok(JSON.parse(fs.readFileSync(promptModulesPath(scriptDir), 'utf8')).registryVersion === 41, '离线脚本写 registry 39');
+    ok(JSON.parse(fs.readFileSync(promptModulesPath(scriptDir), 'utf8')).registryVersion === REGISTRY_VERSION, '离线脚本写 registry 最新');
     const verify39 = spawnSync(process.execPath, ['scripts/upgrade-prompt-modules.mjs', '--dir', scriptDir, '--verify'], { encoding: 'utf8' });
     ok(verify39.status === 0 && verify39.stdout.includes('already'), '离线脚本 --verify 识别已是 39');
   } finally {
@@ -177,7 +178,7 @@ try {
       ok(applyLegacy.status === 0, `v${version} --apply 退出 0`, applyLegacy.stderr);
       ok(fs.existsSync(`${promptModulesPath(legacyDir)}.pre-p55.bak`), `v${version} --apply 写 pre-p55.bak`);
       const upgraded = JSON.parse(fs.readFileSync(promptModulesPath(legacyDir), 'utf8'));
-      ok(upgraded.registryVersion === 41 && upgraded.layout.qq.length > 5, `v${version} 离线升到 41（qq ${upgraded.layout.qq.length} 段）`);
+      ok(upgraded.registryVersion === REGISTRY_VERSION && upgraded.layout.qq.length > 5, `v${version} 离线升到最新（qq ${upgraded.layout.qq.length} 段）`);
     } finally {
       fs.rmSync(legacyDir, { recursive: true, force: true });
     }
@@ -198,7 +199,7 @@ try {
 
   // 只读：读 39 store 不再改
   const read = readPromptModules(tmp);
-  ok(read.registryVersion === 41 && read.layout.qq.includes('qq-notes'), '读回 registry 39 + qq-notes');
+  ok(read.registryVersion === REGISTRY_VERSION && read.layout.qq.includes('qq-notes'), '读回 registry 最新 + qq-notes');
   assert.ok(main.length > 0 && qq.length > 0 && bili.length > 0 && work.length > 0 && paint.length > 0);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

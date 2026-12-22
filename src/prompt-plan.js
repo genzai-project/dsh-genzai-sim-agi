@@ -24,6 +24,8 @@ export const PLATFORM_STAGES = Object.freeze({
   bili: Object.freeze(['wake', 'command', 'event']),
   work: Object.freeze(['execute', 'review', 'plan', 'code', 'danger', 'waiting_approval']),
   paint: Object.freeze(['bootstrap', 'command']),
+  // P80-S6：游戏面按「开场 / 游戏事件 / 定期看一眼 / 续接」四阶段；没有主循环派单阶段。
+  game: Object.freeze(['bootstrap', 'event', 'tick', 'continue']),
 });
 
 const DEFAULT_STAGE = Object.freeze({
@@ -33,6 +35,7 @@ const DEFAULT_STAGE = Object.freeze({
   bili: 'wake',
   work: 'execute',
   paint: 'command',
+  game: 'bootstrap',
 });
 
 /**

@@ -5,7 +5,7 @@
     // ── 导航与页面元信息（v1.0）────────────────────────────────────────────
     // 组织方式按「用户要做什么」分五组，而不是按实现模块：
     //   总控制台（开关 / 诊断）→ 角色之家（角色卡 / 内心活动 / 技巧 / 记忆）
-    //   → 平台（QQ / bilibili）→ 技能（文字 / 观影 / 听音 / 画画 / 桌宠 / 工作 / 发声）→ 系统（安全 / 额度 / 更新与关于）。
+    //   → 平台（QQ / 微信 / B站 / 游戏）→ 技能（文字 / 观影 / 听音 / 画画 / 桌宠 / 工作 / 发声）→ 系统（安全 / 额度 / 更新与关于）。
     //   技能组前三项（文字/观影/听音）由 05b 能力目录派生，见下面的 capabilityNavItems()；
     //   内部 id 仍是 text/video/music/paint/pet/work/voice；「扩展」页随旧扩展系统退场（不留隐藏占位页）。
     //   参数中心不再占左侧导航；R4 起收进「更新与关于」底部。
@@ -22,11 +22,13 @@
         ["skills", "技巧", "✎"],
         ["memory", "记忆", "◈"],
       ] },
-      { group: "平台", hint: "QQ、微信和 B站 的接入与边界", items: [
+      { group: "平台", hint: "QQ、微信、B站 和 游戏 的接入与边界", items: [
         ["qq", "QQ", "◍"],
         // P73-S7：第六个子系统「微信」——顺序跟 catalog（主循环/QQ/微信/B站/工作/画画），图标随 catalog ✉。
         ["wechat", "微信", "✉"],
         ["bili", "B站", "▶"],
+        // P80-S9：第七个子系统「游戏」（catalog icon ♘；实验、默认关；手机端不加入口）。
+        ["game", "游戏", "♘"],
       ] },
       { group: "技能", hint: "文字、观影、听音、画画、发声、桌宠、工作", items: [
         // P60-R11：文字/观影/听音三项从 05b 能力目录派生（只改显示名/文案，内部 id 与顺序不变）。
@@ -56,6 +58,8 @@
       qq: { title: "QQ", desc: "统一开关、状态卡、三名单、通道与唤醒；改完保存生效。" },
       wechat: { title: "微信", desc: "小助手、账号与桥接收发；三名单、群聊、发送、朋友圈、语音与诊断。" },
       bili: { title: "B站", desc: "登录、状态卡、三名单、作息、待审、分享与观看历史。" },
+      // P80-S9：游戏面（第七子系统，实验、默认关）；页面不自动连接、不自动起游戏。
+      game: { title: "游戏", desc: "MC / Mindustry：ta 以队友/参谋/观赏陪玩，同一时间一局；不代打、不操控你的角色、不用现有存档。默认关。", help: "游戏面默认关：关着不会检测、不会启动任何游戏。打开总开关后，点游戏卡上的「启动」才会起会话；检测只是只读探活（8765 / 17800）。" },
       // P60-R11：文字/观影/听音的标题/描述从 05b 能力目录派生（P76-S8 更新为拍板显示名与职责文案）。
       ...capabilityPageMetas(),
       paint: { title: "画画", desc: "生成图片和视频：本机、DSH、云端备选都在这里选，成品进同一个作品库；音乐生成归发声。" },
@@ -66,7 +70,7 @@
       "same-account": { title: "同类保护", desc: "QQ / 微信 / B站：同类账号扎堆时少凑热闹；上方选平台看状态，下方改该平台参数、查最近触发。" },
       mobile: { title: "手机端", desc: "ta 的房间：开门/设备/安全检查/大白话说明；技术参数收进底部折叠。" },
       tools: { title: "工具", desc: "先选系统与场景，查看模型最终会拿到哪些工具定义、其余为何被隐藏；开关与生效时机在下方。" },
-      tokens: { title: "用量与额度", desc: "六个系统各一张卡；填 0 或留空都算不限，不是关闭。" },
+      tokens: { title: "用量与额度", desc: "七个系统各一张卡（游戏在画画后面）；填 0 或留空都算不限，不是关闭。" },
     about: { title: "更新与关于", desc: "版本更新、项目与许可、更新记录、外观与高级参数。" },
     };
 
@@ -908,6 +912,8 @@
         if (tab === "pet") return h(PetTab, { toast: notify, goTab: navigate });
         if (tab === "work") return h(WorkTab, { overview, busy, setBusy, toast: notify, reload, goTab: navigate, qq: normalizedQq, setQq: setQqPath });
         if (tab === "voice") return h(VoiceTab, { toast: notify, qq: normalizedQq, setQq: setQqPath, onSave: save, busy, overview, goTab: navigate });
+        // P80-S9：游戏页（第七子系统）。只读 GET /game + 主人起停/切换/设置；页面不自动连接、不自动起游戏。
+        if (tab === "game") return h(GameTab, { toast: notify, goTab: navigate });
         if (tab === "security") return h(SecurityTab, { busy, setBusy, toast: notify, reload });
         if (tab === "same-account") return h(SameAccountTab, {
           qq: normalizedQq, set: setQqPath,
@@ -950,7 +956,7 @@
         return null;
       };
 
-      // ── 顶栏六子系统药丸（P48-R2 / P77-S7）：开关 + 今日用量，点一下跳到对应页 ──────
+      // ── 顶栏七子系统药丸（P48-R2 / P77-S7 / P80-S9）：开关 + 今日用量，点一下跳到对应页 ──────
       // 数据只用 Shell 已有的 qq / overview / budget，不新增请求。
       // 颜色/状态文案一律走 03b-status.js 的共享真值表（CONTRACT §1.2）：
       //   关闭=中性（不看残留 running/error）；启动中/待任务=中性；运行中=绿；启用未跑=黄；真实失败=红；无法确认=中性。
@@ -964,6 +970,8 @@
         { id: "bili", name: "B站", go: "bili", page: "bilibili" },
         { id: "work", name: "工作", go: "work", page: "工作" },
         { id: "paint", name: "画画", go: "paint", page: "画画" },
+        // P80-S9：第七个 = 游戏（catalog 顺序末尾；实验、默认关）。
+        { id: "game", name: "游戏", go: "game", page: "游戏" },
       ];
       const subRun = overview?.subsystems ?? {};
       const bridgeLive = bridge.snowluma ?? {};
@@ -1008,10 +1016,18 @@
             enabled, running: subRun.paint?.running === true, armed: subRun.paint?.armed === true,
             error: String(subRun.paint?.error || ""), unknown: statusUnreadable, pendingLabel: "待任务",
           });
+        } else if (item.id === "game") {
+          // 游戏面没有常驻进程：开着但没会话 = 待陪玩（中性），不染黄；真出错才红。
+          truth = deriveSubsystemStatus({
+            enabled, running: subRun.game?.running === true, armed: enabled === true,
+            error: String(subRun.game?.error || ""), unknown: statusUnreadable,
+            pendingLabel: "待陪玩", pendingDetail: "开关开着，没有会话；点游戏页的「启动」才会起",
+          });
         }
         truth = truth || deriveSubsystemStatus({ enabled, unknown: statusUnreadable });
         const tone = truth.tone || "";
-        const stateText = enabled ? "开" : "关";
+        // P80-FIX：关闭态不再渲染「关」字，顶栏七个胶囊更紧凑（开态仍保留「开」）。
+        const stateText = enabled ? "开" : "";
         // 运行态只在有话说时进 title：关着就是「已关闭」，不把残留进程/错误说成告警。
         const runText = truth.key === "off" ? "" : truth.label;
         const usage = budget?.usage?.[item.id] ?? null;
@@ -1083,7 +1099,7 @@
               },
                 h("i"),
                 h("span", null, pill.name),
-                h("span", { className: "qbw-pill-state" + (pill.stateText === "开" ? " on" : "") }, pill.stateText),
+            pill.stateText ? h("span", { className: "qbw-pill-state" + (pill.stateText === "开" ? " on" : "") }, pill.stateText) : null,
                 h("span", { className: "qbw-pill-usage" + (pill.hasUsage ? "" : " muted") }, pill.usageText))))),
 
           h("div", { className: "qbw-body", ref: bodyRef },
@@ -1275,6 +1291,8 @@ PLATFORM_PAGE_DEFS, platformRuntimeEnabled, platformTruth, PlatformHeader, Platf
       ReportCard,
       VideoTab,
       MusicTab,
+      // P80-S9：游戏页（第七子系统，实验、默认关）。
+      GameTab,
       ToolsTab,
       SameAccountTab,
       MobileTab,

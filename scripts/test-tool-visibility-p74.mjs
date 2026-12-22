@@ -20,7 +20,7 @@ const cfgBase = { socialV2: { voice: { enabled: false }, tools: {} }, wechat: { 
 const cfgOn = { socialV2: { voice: { enabled: true }, tools: { sendVoice: true } }, wechat: { voice: { asr: { enabled: true }, tts: { enabled: true } }, moments: { read: true, manualLike: true, manualComment: true, manualPublish: true, publish: { enabled: true } }, stickers: {} } };
 
 try {
-eq(TS.TOOL_GENERATION, 16, '工具代际 16（P76-S2 新增 home_capability）');
+eq(TS.TOOL_GENERATION, 17, '工具代际 17（P80-S6 第七子系统「游戏」新增 home_game + 独立 mcp__game__*）');
   // QQ 基础：核心/wait 在；弹窗/待办/第三方压缩/旧收尾/语言模式不在；未开语音不在。
   const qqCore = [P + 'qq_reply', P + 'qq_send_message', P + 'qq_wait_for_messages', P + 'qq_get_context_snapshot', P + 'home_memory_access', P + 'home_qq_note'];
   for (const n of qqCore) ok(TV.effectiveToolAllowed('qq', n, cfgBase) && TV.capabilityAllows('qq', n, cfgBase), `QQ 核心可见可调：${n}`);

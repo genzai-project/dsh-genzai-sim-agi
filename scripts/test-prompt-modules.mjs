@@ -18,7 +18,8 @@ function ok(cond, label, extra = '') {
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'genzai-prompt-modules-'));
 try {
-  ok(PROMPT_SEGMENTS.length === 118, 'P73-S2 注册表 118 段（100 + 微信 18）', String(PROMPT_SEGMENTS.length));
+  // P80-S6：加游戏面 12 段 → 130 段（registry 42）。
+  ok(PROMPT_SEGMENTS.length === 130, 'P80-S6 注册表 130 段（100 + 微信 18 + 游戏 12）', String(PROMPT_SEGMENTS.length));
   ok(PROMPT_SEGMENTS.every((item) => item.retired !== true), 'R10b 无 retired 元数据');
   for (const id of ['main-pointer', 'main-status', 'qq-reminder', 'work-writeback', 'paint-writeback']) {
     ok(findSegmentDef(id) === null && TYPE_SPECS[id] === undefined, `退役段 ${id} 定义/类型已删`);

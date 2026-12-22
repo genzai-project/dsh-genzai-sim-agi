@@ -1,6 +1,6 @@
 {
   "name": "genzai",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "GENZAI · sim-agi 角色运行框架与外部能力适配层（DSH 插件 + 桥接）",

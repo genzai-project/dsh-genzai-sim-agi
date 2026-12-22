@@ -30,12 +30,13 @@ const legacy = buildToolsView();
 
 assert.equal(view.prefix, 'mcp__genzai__');
 assert.equal(view.paintPrefix, 'mcp__paint__');
-assert.equal(view.total, 91, `已注册 MCP 工具应为 91（genzai 87 + paint 4），实际 ${view.total}`);
+// P80-S6：主服务加 home_game → genzai 88 / 合计 92。
+assert.equal(view.total, 92, `已注册 MCP 工具应为 92（genzai 88 + paint 4），实际 ${view.total}`);
 assert.deepEqual(view.servers.map((server) => server.id), ['genzai', 'paint', 'host']);
-assert.deepEqual(view.servers.slice(0, 2).map((server) => server.count), [87, 4]);
-assert.equal(view.counts.mcpRegistered, 91);
+assert.deepEqual(view.servers.slice(0, 2).map((server) => server.count), [88, 4]);
+assert.equal(view.counts.mcpRegistered, 92);
 assert.ok(view.servers[2].count >= 50, '宿主内置目录应列出已知宿主工具');
-assert.equal(legacy.total, 91, '旧名 buildToolsView() 同一份输出（不再回到 89）');
+assert.equal(legacy.total, 92, '旧名 buildToolsView() 同一份输出（P80-S6：92）');
 
 // 页面系统：六个，顺序固定；正是六个子系统叫法（无 dev、无 bili 英文名）。
 assert.deepEqual(view.systems.map((s) => s.id), ['main', 'qq', 'wechat', 'bili', 'work', 'paint']);
@@ -46,7 +47,8 @@ assert.deepEqual(bySystem.main.scenes.map((s) => s.id), ['main', 'main-self-work
 assert.deepEqual(bySystem.work.scenes.map((s) => s.profile), ['work', 'work-safe', 'work-danger']);
 assert.ok(bySystem.work.scenes[0].label.includes('3 级') && bySystem.work.scenes[1].label.includes('2 级') && bySystem.work.scenes[2].label.includes('1 级'),
   '工作场景：3 级 = work、2 级 = work-safe、1 级 = work-danger（旧标签写反已修）');
-assert.deepEqual(view.profiles.map((p) => p.id), ['main', 'qq', 'wechat', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'dev']);
+// P80-S6：加 game profile（第七个子系统的工具面）。
+assert.deepEqual(view.profiles.map((p) => p.id), ['main', 'qq', 'wechat', 'bili', 'paint', 'work', 'work-safe', 'work-danger', 'game', 'dev']);
 assert.equal(view.profiles.find((p) => p.id === 'dev').selectable, false, 'dev 是规则 profile，不是可选页面系统');
 assert.ok(!view.systems.some((s) => s.id === 'dev'), 'dev 不出现在页面系统选择器');
 

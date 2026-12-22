@@ -42,14 +42,14 @@ const charsOf = (ids, listed) => ids
 
 try {
   ok(REGISTRY_VERSION >= 30, 'registry 30', String(REGISTRY_VERSION));
-  ok(PROMPT_SEGMENTS.length === 118, '注册表 118 段（P73-S2 加微信 18 段）', String(PROMPT_SEGMENTS.length));
+  ok(PROMPT_SEGMENTS.length === 130, '注册表 130 段（P73 微信 18 + P80 游戏 12）', String(PROMPT_SEGMENTS.length));
   ok(PROMPT_SEGMENTS.filter((item) => item.retired).length === 0, '退役段已删除');
   const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   for (const spec of Object.values(TYPE_SPECS)) {
     if (counts[spec.type] !== undefined) counts[spec.type] += 1;
   }
-  ok(counts[1] === 42 && counts[2] === 2 && counts[3] === 50 && counts[4] === 19 && counts[5] === 5,
-    '类型计数 42/2/50/19/5（P73-S2 微信 +6 全文/+9 模板/+3 值）', JSON.stringify(counts));
+  ok(counts[1] === 47 && counts[2] === 2 && counts[3] === 55 && counts[4] === 21 && counts[5] === 5,
+    '类型计数 47/2/55/21/5（P73 微信 + P80 游戏 12 段后）', JSON.stringify(counts));
 
   ok(DEFAULT_LAYOUTS.bili.length === 42, 'bili 默认布局 41 段', String(DEFAULT_LAYOUTS.bili.length));
   ok(DEFAULT_LAYOUTS.bili.every((id, index) => id === EXPECTED_LAYOUT[index]), 'bili 布局顺序逐位一致');
@@ -81,7 +81,7 @@ try {
   // P53-R10：bili-checklist 加“音乐材料 + 听懂 ≤500 字”与 bili-tools 加音乐材料行（+98）。
   // P54-R4：bili-checklist 加“追问用 video_cli ask 取证据+关键帧”（+59）。
 // P74-S7 R21：共享安全硬边界/记忆边界/等待口径重写后的实测长度（未改 B站业务规则）。
-ok(wakeChars === 5181, 'P74-R21 唤醒正文和 5181（地址段不计；六面共用文案重写后实测）', String(wakeChars));
+ok(wakeChars === 5250, 'P80 唤醒正文和 5250（地址段不计；七面共用文案后实测，含游戏面）', String(wakeChars));
   ok(wakeChars <= 6600, '唤醒不超过 6600');
 
   const events = ['skip-slot', 'skip-night', 'dm', 'listen', 'live', 'dynamic-slot', 'dynamic-catchup', 'attack', 'ta'];
@@ -113,10 +113,10 @@ ok(wakeChars === 5181, 'P74-R21 唤醒正文和 5181（地址段不计；六面�
   // P53-R10：bili-checklist + bili-tools 音乐材料行（+98）。
   // P54-R4：bili-checklist 加追问提示（+59）。
   const commandChars = charsOf(commandIds, listed);
-ok(commandChars === 4218, 'P74-R21 命令正文和 4218（含指定内容；六面共用文案重写后实测）', String(commandChars));
+ok(commandChars === 4287, 'P80 命令正文和 4287（含指定内容；七面共用文案后实测，含游戏面）', String(commandChars));
   const commandNoContent = charsOf(commandIds.filter((id) => id !== 'bili-command-content'), listed);
-ok(commandNoContent === 3876, 'P74-R21 命令正文和 3876（无指定内容；实测）', String(commandNoContent));
-ok(commandChars <= 4218, 'P74-R21 命令不超过 4218（含安全硬段 + 续接）');
+ok(commandNoContent === 3945, 'P80 命令正文和 3945（无指定内容；实测）', String(commandNoContent));
+ok(commandChars <= 4287, 'P80 命令不超过 4287（含安全硬段 + 续接）');
 
   const yml = fs.readFileSync(path.join(root, 'dsh/agent-presets/genzai-bili/agent.cordis.yml'), 'utf8');
   const persona = loadPresetYaml(yml).find((item) => item.id === 'persona').config;

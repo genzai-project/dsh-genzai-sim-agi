@@ -16,6 +16,7 @@ import { mountIntent } from './supervisor/intent.js';
 import { mountDiaryReminder } from './supervisor/diary-reminder.js';
 import { mountWork } from './supervisor/work.js';
 import { mountPaint } from './supervisor/paint.js';
+import { mountGame } from './supervisor/game.js';
 import { mountReconcile } from './supervisor/reconcile.js';
 
 export function createSubsystemSupervisor(options = {}) {
@@ -30,6 +31,7 @@ export function createSubsystemSupervisor(options = {}) {
   mountDiaryReminder(ctx);
   mountWork(ctx);
   mountPaint(ctx);
+  mountGame(ctx);
   mountReconcile(ctx);
   const f = ctx.fns;
   const runtime = ctx.runtime;
@@ -49,6 +51,15 @@ export function createSubsystemSupervisor(options = {}) {
       sessionId: String(runtime.paint.sessionId || ''),
       running: runtime.paint.running === true,
     }),
+    // P80-S6：游戏面（第七子系统）。f.* 由 supervisor/game.js 挂上；enabled=false 时只做意外停止。
+    gameStatus: f.gameStatus,
+    gameDetect: f.gameDetect,
+    gameStart: f.gameStart,
+    gameStop: f.gameStop,
+    gameSwitch: f.gameSwitch,
+    gameRecap: f.gameRecap,
+    gameRuntime: f.gameRuntime,
+    reconcileGame: f.reconcileGame,
     // 兼容别名观测：单角色时应严格等于 runtime.mains.get(当前角色 id)。
     mainAlias: () => runtime.main,
     recordSwitchApply: f.recordSwitchApply,

@@ -6,7 +6,7 @@
 
 <p align="center">
   它给模型一个角色身份、一套会忘事的记忆、一份作息，<br>
-  把 QQ / 微信 / B站 / 工作 / 画画 接到同一个角色上，再加一个桌面分身和第二窗口。
+  把 QQ / 微信 / B站 / 工作 / 画画 / 游戏 接到同一个角色上，再加一个桌面分身和第二窗口。
 </p>
 
 <p align="center">
@@ -26,6 +26,8 @@
 
 > **公开测试｜AI 开发披露**：2.0 是 GENZAI 的**首个公开版**，大规模使用 AI 辅助开发，**未做全面测试**，遇到 bug 是正常的。自动化门禁全绿只代表那批检查通过，不等于所有场景都验过。多角色、群聊、角色互聊在 2.1+，不在这一版。
 >
+> **2.1.0 为本地发布，尚未上公开 Release；上面的下载入口仍是公开的 2.0.1。**
+>
 > **外部能力需自备**：本体不内置模型、平台运行时、平台账号、语音包和技能。DSH、Node.js、SnowLuma（QQ）、微信客户端、Electron、ffmpeg、模型与 TTS、ComfyUI、B站 账号等由你自行准备并接入；清单见 [需自备与致谢](docs/ACKNOWLEDGEMENTS.md)。
 
 <p align="center">
@@ -40,7 +42,7 @@
 | 项目 | 内容 |
 | --- | --- |
 | 包名 | `dsh-genzai-sim-agi` |
-| 版本 | `2.0.1` |
+| 版本 | `2.1.0` |
 | 目标 DSH | `0.3.0-rc.2` 或更新（开发机在 `0.3.0-rc.4` 上） |
 | 平台 | Windows 10/11 |
 | 许可 | **Apache-2.0**（仅本项目有权许可的部分；见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)） |
@@ -50,9 +52,9 @@ GENZAI 跑在你自己的电脑上，由两部分组成：
 - **DSH 插件**：侧栏控制台、角色卡、记忆、平台页、桌宠页、手机入口、更新与关于。
 - **桥接进程**：QQ 收发、会话映射、SnowLuma 连接、发送闸门、额度与审计。
 
-角色运行层决定 ta 什么时候醒、什么时候睡、要不要主动找人；六个子系统是它的出口，不是六套人格。
+角色运行层决定 ta 什么时候醒、什么时候睡、要不要主动找人；七个子系统是它的出口，不是七套人格。
 
-同一套角色卡、记忆和主循环，被六个子系统共用：
+同一套角色卡、记忆和主循环，被七个子系统共用：
 
 | 子系统 | 它替角色做什么 | 你需要准备 |
 | --- | --- | --- |
@@ -63,7 +65,7 @@ GENZAI 跑在你自己的电脑上，由两部分组成：
 | 工作 | 接任务、拆步骤、在允许的目录里干活 | 工作目录与权限 |
 | 画画 | 按主循环派单出图/视频/音乐 | ComfyUI 或本机画画网关 |
 
-桌宠是仓库外的 Electron 进程；手机端是**第二窗口（ta 的房间）**，不是第七个子系统。
+桌宠是仓库外的 Electron 进程；手机端是**第二窗口（ta 的房间）**，不是第八个子系统（P80 七面之后）。
 
 ## 三条最能打的差异
 
@@ -89,7 +91,7 @@ dist\installer\install.bat --check
 dist\installer\install.bat
 ```
 
-装完**完全退出 DSH 再打开**，点左侧栏的 **GENZAI**。第一次打开是六个子系统的开关，默认全关；用哪个开哪个。
+装完**完全退出 DSH 再打开**，点左侧栏的 **GENZAI**。第一次打开是七个子系统的开关，默认全关；用哪个开哪个。
 
 - **DSH 装在自定义目录也能一键装**：安装器会从 `DSH_DIR` / `DSH_INSTALL_DIR`、注册表与安装根向上自动找 Node、DSH 自带的 pnpm 和 `dsh.cmd`（机器上没有 npm、`dsh.cmd` 不在 `PATH` 也可以）；仍找不到时用环境变量 `DSH_DIR` 或 `install.mjs --dsh-dir <根>` / `install.ps1 -DshDir <根>` 显式指定。
 - 不想手动解压：用 [一条命令安装（install.ps1）](docs/INSTALL.md#可选一条命令安装installps1)，半自动，不装 DSH/Node/SnowLuma/微信。
@@ -99,9 +101,9 @@ dist\installer\install.bat
 
 ## 更多截图
 
-| 控制台：ta 的状态、六个子系统、进程启动 | 更新与关于：版本、许可、社区 |
+| 控制台：ta 的状态、七个子系统、进程启动 | 更新与关于：版本、许可、社区 |
 | --- | --- |
-| <img src="docs/img/home.png" width="520" alt="GENZAI 控制台：ta 的状态、六个子系统、进程启动与消息台"> | <img src="docs/img/about.png" width="520" alt="更新与关于页：v2.0.1、Apache-2.0、社区与更新"> |
+| <img src="docs/img/home.png" width="520" alt="GENZAI 控制台：ta 的状态、七个子系统、进程启动与消息台"> | <img src="docs/img/about.png" width="520" alt="更新与关于页：v2.0.1、Apache-2.0、社区与更新"> |
 
 | 手机：聊天列表 | 手机：我的 / 档案 |
 | --- | --- |
@@ -114,7 +116,7 @@ dist\installer\install.bat
 - **只支持 Windows 桌面 + DSH**；沙箱 ACL、SnowLuma、启动脚本、微信 UIA 都与 Windows 绑定。
 - **微信自动化是非官方的**：可能限流、封号、随客户端更新失效；**只用小号，风险自担**。固定微信 `4.2.0.53`。
 - **QQ 依赖 SnowLuma**（第三方，不随包、需自备）；上游许可尚未从官方核实。
-- **Android APK 仍是 [2.0.0 资产](https://github.com/genzai-project/dsh-genzai-sim-agi/releases/tag/v2.0.0)**（`genzai-2.0.0.apk`）：2.0.1 **不重打 APK**——安卓壳没变，手机页面随宿主更新；2.0.0 APK 已在主人手机复测（在线/一键自检通过），仍按实验性提供，装不上请开 issue。
+- **Android APK 已补发 [2.0.1](https://github.com/genzai-project/dsh-genzai-sim-agi/releases/download/v2.0.1/genzai-2.0.1.apk)**（`genzai-2.0.1.apk`，3,007,227 B / SHA-256 `4436e5b3…3586`）：与 2.0.0 同一把签名钥匙，**可覆盖安装、不清 App 数据**；手机页面随宿主 2.0.1 更新。仍按实验性提供，装不上请开 issue。局域网/出门地址存在手机壳本地，换网请在壳设置里更新。
 - **2.0 不做多角色同时在线 / 群聊 / 角色互聊**，计划在 2.1。
 - **AI 发语音默认关闭**（可选能力）：QQ 语音工具 `qq_send_voice` / `qq_list_voices` 需要本地语音包或云端 TTS 凭据；未配置时不会显示为可用。
 - 桌面宠物需要 Electron 运行时；语音、画画、云端 TTS 等能力未配置时不会伪装成可用。

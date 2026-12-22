@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // @domain ui,docs
 // @slow 依赖本机无头 Edge 做 1440/1100/760 × 浅/深 的布局、对比度与截图测量
+// @timeout 300 无头 Edge 全矩阵（关键状态 × 浅/深 × 三种宽度）离线串行实测 116–177s，90s 会误判超时
 /**
  * P77-S11 门禁：关于页重排 + 真实 /api/release-update 状态机 + Apache-2.0 / NOTICE / 致谢 / 第三方边界。
  *

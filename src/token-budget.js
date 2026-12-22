@@ -34,10 +34,11 @@ export const ALERT_RATIO = 0.8;
  * `total` 只读，永远由各分项相加得出，不单独存手填值。
  */
 export const SCOPE_LABELS = Object.freeze({
-  main: '主循环', qq: 'QQ', wechat: '微信', bili: 'B站', work: '工作', paint: '画画', other: '其他', total: '总额'
+  main: '主循环', qq: 'QQ', wechat: '微信', bili: 'B站', work: '工作', paint: '画画', game: '游戏', other: '其他', total: '总额'
 });
 // P73-S5：微信面独立记账桶（会话 id 以 genzai-wechat-* 开头 / agentPreset genzai-wechat / wechat-sessions.json 映射）。
-export const CATEGORY_SCOPES = Object.freeze(['main', 'qq', 'wechat', 'bili', 'work', 'paint', 'other']);
+// P80-S6：加第七个子系统的「游戏」桶（七类 → 八类；历史/周报/旧快照缺 game 一律按 0，见 normalizeUsage）。
+export const CATEGORY_SCOPES = Object.freeze(['main', 'qq', 'wechat', 'bili', 'work', 'paint', 'game', 'other']);
 export const SCOPES = Object.freeze([...CATEGORY_SCOPES, 'total']);
 export const UNIT_KEYS = Object.freeze(['cny', 'tokens']);
 export const UNIT_LABELS = Object.freeze({ cny: '元', tokens: 'token' });
@@ -60,6 +61,7 @@ export const DEFAULT_LIMITS = Object.freeze({
   bili: Object.freeze({ cny: null, tokens: null }),
   work: Object.freeze({ cny: null, tokens: null }),
   paint: Object.freeze({ cny: null, tokens: null }),
+  game: Object.freeze({ cny: null, tokens: null }),
   other: Object.freeze({ cny: null, tokens: null }),
   total: Object.freeze({ cny: null, tokens: null })
 });

@@ -89,7 +89,7 @@ ok(!/\.qbw-sec-card[^{]*\{[^}]*height\s*:\s*100%/.test(css), '安全 CSS：网�
 const scopesMatch = tokSrc.match(/const TOKEN_SCOPES = \[([\s\S]*?)\n    \];/);
 ok(Boolean(scopesMatch), '额度页：TOKEN_SCOPES 存在');
 const scopeIds = scopesMatch ? [...scopesMatch[1].matchAll(/id: "([a-z]+)"/g)].map((m) => m[1]) : [];
-ok(scopeIds.join(',') === 'main,qq,wechat,bili,work,paint,other', `额度页：七张分系统卡顺序不变（${scopeIds.join(',')}）`);
+ok(scopeIds.join(',') === 'main,qq,wechat,bili,work,paint,game,other', `额度页：八张分系统卡顺序不变（game 在 paint 后、other 前；${scopeIds.join(',')}）`);
 ok(scopesMatch && !scopesMatch[1].includes('hasKey'), '额度页：TOKEN_SCOPES 不再有 hasKey（不再按子系统分密钥）');
 ok(!tokSrc.includes('function KeyRow') && !tokSrc.includes('KEY_SCOPES') && !tokSrc.includes('hasKey'), '额度页：KeyRow / KEY_SCOPES / hasKey 已退役');
 ok(tokSrc.includes('function LegacyKeys(') && tokSrc.includes('data-legacy-toggle') && tokSrc.includes('data-legacy-panel') && tokSrc.includes('data-legacy-system'), '额度页：旧分系统凭据集中到 LegacyKeys 折叠面板');
@@ -481,8 +481,8 @@ const tokenProps = {
 const renderTok = () => { tokenProps.keys = keysFixture(keysVariant.empty); tokenProps.keys.supported = keysVariant.supported; return rt.render(React.createElement(pages.TokenTab, tokenProps)); };
 let tokTree = await renderTok();
 const tokenCards = byClass(tokTree, 'qbw-budget-card');
-ok(tokenCards.length === 7, `额度页：七张分系统卡都在（实得 ${tokenCards.length}）`);
-ok((norm(textOf(tokTree)).match(/保存这张卡/g) ?? []).length === 7 && norm(textOf(tokTree)).includes('保存总额'), '额度页：七张卡各自保存 + 总额一个保存入口');
+ok(tokenCards.length === 8, `额度页：八张分系统卡都在（实得 ${tokenCards.length}）`);
+ok((norm(textOf(tokTree)).match(/保存这张卡/g) ?? []).length === 8 && norm(textOf(tokTree)).includes('保存总额'), '额度页：八张卡各自保存 + 总额一个保存入口');
 ok(tokenCards.every((c) => !norm(textOf(c)).includes('旧') && !norm(textOf(c)).includes('密钥') && !norm(textOf(c)).includes('deepseek-official')), '额度页：七张卡里没有任何旧密钥行/统一密钥说明重复');
 const unifiedNode = byAttr(tokTree, 'data-unified-entry')[0];
 ok(Boolean(unifiedNode) && norm(textOf(unifiedNode)).includes('DeepSeek 统一入口') && norm(textOf(unifiedNode)).includes('deepseek-official') && norm(textOf(unifiedNode)).includes('所有子系统共用同一份默认 DeepSeek 凭据') && norm(textOf(unifiedNode)).includes('DEEPSEEK_API_KEY') && norm(textOf(unifiedNode)).includes('model-keys.json') && norm(textOf(unifiedNode)).includes('DSH 凭据'), '额度页：统一入口写明 deepseek-official + 共用同一份默认凭据 + 三种实际来源');
@@ -675,20 +675,21 @@ if (EDGE) {
       ok(Boolean(m) && m.kind === 'security' && m.tone === 'bad' && m.cards.length === 4 && m.cards.every((c) => c.h === m.cards[0].h) && m.bodyScrollH - m.bodyClientH <= 120 && m.overflowX === 0, `安全风险态 ${w}×${hh}：结论判红但仍 2×2 四卡等高、页内滚动 ≤120px、无横向溢出`, JSON.stringify(m && { tone: m.tone, body: `${m.bodyClientH}/${m.bodyScrollH}`, hs: m.cards.map((c) => c.h) }));
     }
     // 额度页：三宽度 × 浅深（收起）+ 展开旧凭据
+    // P80-S9：八桶（加游戏）→ 1440 4×2 / 1100 2×4 / 760 单列。
     for (const theme of ['light', 'dark']) {
-      for (const [w, hh, expectCols] of [[1440, 1000, 3], [1100, 900, 2], [760, 1000, 2]]) {
+      for (const [w, hh, expectCols] of [[1440, 1000, 4], [1100, 900, 2], [760, 1000, 1]]) {
         const m = runEdge(tokIdleHtml, theme, w, hh);
         const tag = `额度 ${theme} ${w}×${hh}`;
         if (!m) { ok(false, `${tag}：Edge 度量失败`); continue; }
         ok(m.kind === 'tokens' && m.overflowX === 0 && m.pageScrollW <= m.pageClientW + 1, `${tag}：无横向溢出（overflowX=${m.overflowX}）`);
-        ok(m.cards.length === 7 && m.cols === expectCols, `${tag}：七张分系统卡 + ${expectCols} 列网格（cols=${m.cols}）`);
+        ok(m.cards.length === 8 && m.cols === expectCols, `${tag}：八张分系统卡 + ${expectCols} 列网格（cols=${m.cols}）`);
         const rows = new Map(); for (const c of m.cards) { const key = c.top; if (!rows.has(key)) rows.set(key, []); rows.get(key).push(c); }
         ok([...rows.values()].every((row) => row.every((c) => c.w === row[0].w && c.h === row[0].h) && row.length <= expectCols), `${tag}：同排卡片等宽等高（对称）`);
         ok(m.balance && m.unified && m.official && m.balance.left >= m.official.left - 1 && m.balance.right <= m.official.right + 1 && m.unified.left >= m.official.left - 1 && m.unified.right <= m.official.right + 1 && m.balance.bottom <= m.official.bottom + 1 && m.unified.bottom <= m.official.bottom + 1, `${tag}：官方余额与统一入口同处 hero 的官方行内、不越界`);
         ok(String(m.unifiedText || '').includes('DeepSeek 统一入口') && String(m.unifiedText || '').includes('deepseek-official') && String(m.unifiedText || '').includes('DEEPSEEK_API_KEY') && String(m.unifiedText || '').includes('model-keys.json'), `${tag}：统一入口口径就位`);
         ok(m.legacyInCards === false && m.toggleExpanded === 'false' && m.panel === null, `${tag}：卡内无旧凭据行，折叠面板默认收起`);
         ok(m.lastClass.includes('qbw-capability-budget') && m.capCount === 1, `${tag}：末尾唯一能力与额度卡`);
-        ok(m.mini.length === 7 && m.mini.every((x) => x.bars === 7) && m.mini[0].todayW > 0 && m.mini[0].todayW < m.mini[0].miniW / 2, `${tag}：迷你柱固定 7 槽，今天一根细柱（${m.mini[0].todayW}/${m.mini[0].miniW}px），不再拉满成深蓝大横条`);
+        ok(m.mini.length === 8 && m.mini.every((x) => x.bars === 7) && m.mini[0].todayW > 0 && m.mini[0].todayW < m.mini[0].miniW / 2, `${tag}：迷你柱固定 7 槽，今天一根细柱（${m.mini[0].todayW}/${m.mini[0].miniW}px），不再拉满成深蓝大横条`);
       }
     }
     for (const [w, hh] of [[1440, 1000], [1100, 900], [760, 1000]]) {

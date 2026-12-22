@@ -14,7 +14,7 @@
  *     ③ 不要在这里读文件/写文件，保持纯函数。
  */
 
-import { DEPENDENT_IDS, SUBSYSTEM_IDS, SUBSYSTEM_LABELS } from './catalog.js';
+import { DEPENDENT_IDS, GAME_IDS, SUBSYSTEM_IDS, SUBSYSTEM_LABELS } from './catalog.js';
 import { DEFAULT_PAINT_CONFIG, normalizePaintConfig } from '../paint-config.js';
 // P62-R12：自选任务（默认关）的默认值/归一在纯逻辑模块里，config 只引用，不再抄一份。
 import { DEFAULT_SELF_WORK_CONFIG, normalizeSelfWorkConfig } from './self-work.js';
@@ -25,7 +25,7 @@ import { DEFAULT_HEARTBEAT_BACKOFF, normalizeHeartbeatBackoff } from './heartbea
 // P74-R11：主循环自驱/有活节律（默认开）。默认值/归一只在 role-runtime/rhythm.js 写一份；quietHours 空则沿用 quietStart/quietEnd。
 import { RHYTHM_DEFAULTS, normalizeRhythmConfig } from '../role-runtime/rhythm.js';
 
-export { SUBSYSTEM_IDS, SUBSYSTEM_LABELS, DEPENDENT_IDS };
+export { SUBSYSTEM_IDS, SUBSYSTEM_LABELS, DEPENDENT_IDS, GAME_IDS };
 
 export const DEFAULT_SUBSYSTEMS_CONFIG = Object.freeze({
   version: 1,
@@ -123,6 +123,29 @@ export const DEFAULT_SUBSYSTEMS_CONFIG = Object.freeze({
     handoffEnabled: true,
     singleSession: true,
   },
+  // P80-S6：第七个子系统「游戏」（默认关）。同一个游戏一个常驻会话，同一时间只活跃一个；
+  // autoStartOnDetect 只在 enabled=true 时生效（enabled=false 一律不启，见 subsystemStartDecision）。
+  game: Object.freeze({
+    enabled: false,
+    mode: 'off',
+    model: '',
+    effort: '',
+    preset: 'genzai-game-mc',
+    presetByGame: Object.freeze({ mc: 'genzai-game-mc', mindustry: 'genzai-game-mindustry' }),
+    // allowedGames：允许接哪几个游戏（顺序即页面卡片顺序）。
+    allowedGames: Object.freeze([...GAME_IDS]),
+    // activePriority：两个都在跑时先保谁；同一时间仍只活跃一个（切换前先停旧）。
+    activePriority: Object.freeze([...GAME_IDS]),
+    autoStartOnDetect: true,
+    // 单局上限 180 分钟（到点先复盘再停）；空闲 10 分钟自动停。
+    maxSessionMinutes: 180,
+    idleStopMinutes: 10,
+    recapOnClose: true,
+    contextBudgetTokens: 300000,
+    forceAtTokens: 350000,
+    handoffEnabled: true,
+    singleSession: true,
+  }),
   // P54-R2：命令回收阈值。running + 有结果 + 空闲超过阈值 → done(reclaimed)。
   // 只收「有结果」的单；work 一任务一会话，默认 0 = 永不自动收。
   commands: Object.freeze({
@@ -149,7 +172,7 @@ export const DEFAULT_KERNEL_CONFIG = Object.freeze({
   residentMain: true,
   steerQq: true,
   spinePrompt: true,
-  spinePlatforms: Object.freeze(['main', 'qq', 'wechat', 'bili', 'paint', 'work']),
+  spinePlatforms: Object.freeze(['main', 'qq', 'wechat', 'bili', 'paint', 'work', 'game']),
   ondemand: true,
   turnStopping: false,
   heartbeatMs: 300000,
@@ -214,6 +237,18 @@ function stringList(value, fallback) {
 }
 
 /**
+ * P80-S6：gameId 列表（allowedGames / activePriority）。
+ * 只收 catalog 认可的 mc / mindustry，去重保序；空/全不合法时回默认（不变成“什么都不允许”）。
+ */
+function gameIdList(value, fallback) {
+  if (!Array.isArray(value)) return fallback.slice();
+  const list = [...new Set(value
+    .map((item) => String(item ?? '').trim().toLowerCase())
+    .filter((item) => GAME_IDS.includes(item)))];
+  return list.length ? list : fallback.slice();
+}
+
+/**
  * P39：常驻子系统的上下文寿命三项。强制线不能低于提醒线；关掉开关就只提醒不换会话。
  * @param {object} src
  * @param {{contextBudgetTokens:number, forceAtTokens:number, handoffEnabled:boolean}} d
@@ -241,6 +276,11 @@ export function normalizeSubsystemsConfig(raw) {
   const bili = plainObject(src.bili);
   const work = plainObject(src.work);
   const paint = plainObject(src.paint);
+  const game = plainObject(src.game);
+  // 显式读点（config-key 门禁按完整链识别）：完整配置进来时读 subsystems.game.presetByGame.*，
+  // 直接传子系统块时回退 src.game.*。
+  const gamePresetMc = src?.subsystems?.game?.presetByGame?.mc ?? src?.game?.presetByGame?.mc;
+  const gamePresetMindustry = src?.subsystems?.game?.presetByGame?.mindustry ?? src?.game?.presetByGame?.mindustry;
   const share = plainObject(bili.share);
   const commands = plainObject(src.commands);
   const reclaim = plainObject(commands.reclaim);
@@ -342,6 +382,25 @@ export function normalizeSubsystemsConfig(raw) {
       ...normalizePaintConfig(paint),
       ...normalizeContextLimits(paint, d.paint),
       mode: normalizeMode(paint.mode, bool(paint.enabled, d.paint.enabled)),
+    },
+    game: {
+      ...game,
+      enabled: bool(game.enabled, d.game.enabled),
+      mode: normalizeMode(game.mode, bool(game.enabled, d.game.enabled)),
+      model: text(game.model, d.game.model),
+      effort: effort(game.effort),
+      preset: text(game.preset, d.game.preset),
+      presetByGame: {
+        mc: text(gamePresetMc, d.game.presetByGame.mc),
+        mindustry: text(gamePresetMindustry, d.game.presetByGame.mindustry),
+      },
+      allowedGames: gameIdList(game.allowedGames, d.game.allowedGames),
+      activePriority: gameIdList(game.activePriority, d.game.activePriority),
+      autoStartOnDetect: bool(game.autoStartOnDetect, d.game.autoStartOnDetect),
+      maxSessionMinutes: int(game.maxSessionMinutes, d.game.maxSessionMinutes, 15, 720),
+      idleStopMinutes: int(game.idleStopMinutes, d.game.idleStopMinutes, 1, 120),
+      recapOnClose: bool(game.recapOnClose, d.game.recapOnClose),
+      ...normalizeContextLimits(game, d.game),
     },
     // P54-R2：命令回收阈值。0 = 关闭该 target 的自动回收（work 默认 0）。
     commands: {
@@ -484,7 +543,7 @@ export function normalizeKernelConfig(raw) {
     spinePrompt: bool(src.spinePrompt, d.spinePrompt),
     spinePlatforms: Array.isArray(src.spinePlatforms)
       ? [...new Set(src.spinePlatforms.map((item) => String(item ?? '').trim())
-        .filter((item) => ['main', 'qq', 'wechat', 'bili', 'work', 'paint'].includes(item)))]
+        .filter((item) => ['main', 'qq', 'wechat', 'bili', 'work', 'paint', 'game'].includes(item)))]
       : [...d.spinePlatforms],
     ondemand: bool(src.ondemand, d.ondemand),
     turnStopping: bool(src.turnStopping, d.turnStopping),

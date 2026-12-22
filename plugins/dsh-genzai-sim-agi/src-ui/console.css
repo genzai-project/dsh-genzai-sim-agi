@@ -1838,14 +1838,14 @@ select.qbw-select option{background:var(--qbw-surface);color:var(--qbw-text)}
 .qbw-v3 .qbw-identity-confirm p{margin:8px 0 0;font-size:12.5px;line-height:19px}
 .qbw-v3 .qbw-identity-confirm .qbw-hint{margin-top:6px}
 .qbw-v3 .qbw-identity-confirm .qbw-err{margin-top:8px}
-/* 总控：宽屏 3 列 × 2 行；1100（≤1200）2 列 × 3 行；tile 压缩、sub 单行省略。 */
+/* 总控：宽屏 4 列（七面 4+3）；1100（≤1200）2 列；tile 压缩、sub 单行省略。 */
 .qbw-v3 .qbw-p48-overview .qbw-subsys-card{margin:0 0 12px;padding:0}
 .qbw-v3 .qbw-p48-overview .qbw-subsys-head{padding:6px 14px;gap:8px;align-items:center}
 .qbw-v3 .qbw-p48-overview .qbw-subsys-title{margin-bottom:0}
 .qbw-v3 .qbw-p48-overview .qbw-subsys-head .qbw-hint{font-size:11px;line-height:15px;margin-top:1px}
 .qbw-v3 .qbw-p48-overview .qbw-subsys-bar{padding:3px 14px;gap:6px}
 .qbw-v3 .qbw-p48-overview .qbw-subsys-bar .qbw-btn{min-height:26px;padding:0 9px;font-size:11.5px}
-.qbw-v3 .qbw-p48-overview .qbw-subsys-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 14px 8px}
+.qbw-v3 .qbw-p48-overview .qbw-subsys-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px 14px 8px}
 .qbw-v3 .qbw-p48-overview .qbw-subsys-tile{padding:5px 9px;gap:2px;border-radius:9px}
 .qbw-v3 .qbw-p48-overview .qbw-subsys-top{gap:5px}
 .qbw-v3 .qbw-p48-overview .qbw-subsys-state{gap:4px;font-size:11px;line-height:15px}
@@ -2164,8 +2164,9 @@ select.qbw-select option{background:var(--qbw-surface);color:var(--qbw-text)}
 .qbw-v3 .qbw-token-report-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--qbw-space-3);min-width:0;font-size:var(--qbw-font-sm);line-height:var(--qbw-leading-1)}
 .qbw-v3 .qbw-token-report-row-main{display:flex;align-items:center;gap:var(--qbw-space-2);min-width:0}
 .qbw-v3 .qbw-token-report-label{flex:0 0 auto;display:inline-flex;align-items:center;gap:var(--qbw-space-1);white-space:nowrap;font-weight:600}
-.qbw-v3 .qbw-token-report-bar{flex:1 1 auto;min-width:0;height:var(--qbw-space-2);border-radius:var(--qbw-radius-sm);background:var(--qbw-surface-2);overflow:hidden}
-.qbw-v3 .qbw-token-report-fill{display:block;height:100%;border-radius:var(--qbw-radius-sm);background:var(--qbw-brand)}
+.qbw-v3 .qbw-token-report-bar{flex:1 1 auto;min-width:0;height:var(--qbw-space-2);border-radius:var(--qbw-radius-sm);background:var(--qbw-surface-2);overflow:hidden;display:flex;align-items:stretch}
+/* 进度条填充：不给子元素写整高百分比，靠父级 flex 的 stretch 撑满 track（宽度仍由行内 style 给）。 */
+.qbw-v3 .qbw-token-report-fill{display:block;min-width:0;border-radius:var(--qbw-radius-sm);background:var(--qbw-brand)}
 .qbw-v3 .qbw-token-report-fill.is-main{background:var(--qbw-spark-1)}
 /* --qbw-spark-2 与 accent 同色（品牌蓝），qq 用品牌蓝混文字色，保证六条能区分。 */
 .qbw-v3 .qbw-token-report-fill.is-qq{background:color-mix(in srgb,var(--qbw-brand) 62%,var(--qbw-text))}
@@ -3853,3 +3854,77 @@ select.qbw-select option{background:var(--qbw-surface);color:var(--qbw-text)}
 @media (max-width:53.75em){
   .qbw-v3 .qbw-about-card[data-about-card="update"]{grid-row:auto}
 }
+
+/* P80-S8：出片 / 发声页（视频引擎选择、Tela 只读状态、Mirli 与「她的声音」）。
+   只复用 P74/P77 的卡骨架与语义 token：不新增颜色/圆角/阴影，子卡不写 height:100%；
+   两张对称卡靠 grid stretch 等高，1100 及以下单列（与画画页 qbw-paint-main 同一断点）。 */
+.qbw-v3 .qbw-paint-engine-seg{margin:0;flex-wrap:wrap}
+.qbw-v3 .qbw-paint-engine-note{margin:0}
+.qbw-v3 .qbw-paint-tela-state{display:flex;align-items:center;gap:var(--qbw-space-1);flex-wrap:wrap;min-width:0;font-size:var(--qbw-font-sm);line-height:var(--qbw-leading-2);color:var(--qbw-text)}
+.qbw-v3 .qbw-paint-tela-state b{font-weight:600}
+.qbw-v3 .qbw-paint-tela-state .qbw-hint{margin:0}
+.qbw-v3 .qbw-paint-engine-inline{flex:0 0 auto;margin-left:var(--qbw-space-1);white-space:nowrap;line-height:1.5}
+.qbw-v3 .qbw-paint-card-foot{display:flex;align-items:center;gap:var(--qbw-space-1);flex-wrap:wrap;min-width:0}
+.qbw-v3 .qbw-paint-engine{flex:0 0 auto;margin-left:0;white-space:nowrap;line-height:1.5;font-size:var(--qbw-font-xs)}
+.qbw-v3 .qbw-paint-card-foot .qbw-paint-card-meta{min-width:0;flex:1 1 auto}
+.qbw-v3 .qbw-paint-failed{display:flex;flex-direction:column;gap:var(--qbw-space-1);min-width:0;margin-top:var(--qbw-space-2);padding-top:var(--qbw-space-2);border-top:0.0625rem solid var(--qbw-line-soft)}
+.qbw-v3 .qbw-paint-failed-row{overflow-wrap:anywhere}
+.qbw-v3 .qbw-voice-audio{display:block;width:100%;max-width:100%;margin:var(--qbw-space-1) 0 0;border-radius:var(--qbw-radius-sm)}
+
+@media (max-width:73.75em){
+  .qbw-v3 .qbw-rw-grid[data-grid-id="paint-engines"],.qbw-v3 .qbw-rw-grid[data-grid-id="voice-mirli"]{grid-template-columns:minmax(0,1fr)}
+}
+/* P80-S8 */
+
+/* P80-S9：游戏页（第七子系统，实验、默认关）+ 总控七格。
+   只复用 P74/P77 的卡骨架与语义 token：不新增颜色/圆角/阴影，子卡不写 height:100%；
+   两张游戏卡 / 两个面板靠 grid stretch 等高，1100 及以下单列（与画画、发声同一断点）。 */
+.qbw-v3 .qbw-game-page{display:flex;flex-direction:column;gap:var(--qbw-space-3);min-width:0}
+.qbw-v3 .qbw-game-kv{display:flex;flex-direction:column;gap:var(--qbw-space-1);min-width:0}
+.qbw-v3 .qbw-game-kv-row{display:flex;align-items:baseline;gap:var(--qbw-space-2);min-width:0}
+.qbw-v3 .qbw-game-kv-row .qbw-hint{flex:0 0 auto;margin:0}
+.qbw-v3 .qbw-game-kv-row b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.qbw-v3 .qbw-game-note{margin-top:var(--qbw-space-2);padding:var(--qbw-space-1) var(--qbw-space-2);border-radius:var(--qbw-radius-sm);background:var(--qbw-warn-soft);font-size:var(--qbw-font-xs);line-height:var(--qbw-leading-1);overflow-wrap:anywhere}
+.qbw-v3 .qbw-game-card-actions{display:flex;align-items:center;gap:var(--qbw-space-2);flex-wrap:wrap;margin-top:var(--qbw-space-2)}
+.qbw-v3 .qbw-game-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--qbw-space-2);min-width:0}
+.qbw-v3 .qbw-game-mode{display:flex;flex-direction:column;gap:var(--qbw-space-1);min-width:0;padding:var(--qbw-space-2);border:0.0625rem solid var(--qbw-line-soft);border-radius:var(--qbw-radius-sm);background:var(--qbw-surface-2)}
+.qbw-v3 .qbw-game-mode.on{border-color:var(--qbw-accent-line);background:var(--qbw-accent-soft)}
+.qbw-v3 .qbw-game-mode b{font-size:var(--qbw-font-sm);line-height:var(--qbw-leading-1)}
+.qbw-v3 .qbw-game-mode .qbw-hint{margin:0}
+.qbw-v3 .qbw-game-ev{display:flex;flex-direction:column;gap:var(--qbw-space-1);min-width:0;margin-top:var(--qbw-space-2);overflow-wrap:anywhere}
+.qbw-v3 .qbw-game-recap{display:flex;flex-direction:column;gap:var(--qbw-space-1);min-width:0;overflow-wrap:anywhere}
+.qbw-v3 .qbw-game-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--qbw-space-3) var(--qbw-space-4);min-width:0;align-items:start}
+.qbw-v3 .qbw-game-field{display:flex;flex-direction:column;align-items:flex-start;gap:var(--qbw-space-1);min-width:0;font-size:var(--qbw-font-sm);line-height:var(--qbw-leading-1)}
+.qbw-v3 .qbw-game-field > b{font-weight:600}
+.qbw-v3 .qbw-game-field-head{display:flex;align-items:center;gap:var(--qbw-space-1);min-width:0}
+.qbw-v3 .qbw-game-field-head b{font-weight:600;min-width:0}
+.qbw-v3 .qbw-game-field > .qbw-input{width:7em;max-width:8em}
+.qbw-v3 .qbw-game-field > .qbw-select{max-width:12em}
+.qbw-v3 .qbw-game-field .qbw-hint{margin:0}
+.qbw-v3 .qbw-game-allowed{display:flex;align-items:center;gap:var(--qbw-space-2);flex-wrap:wrap;min-width:0}
+.qbw-v3 .qbw-game-check{display:inline-flex;align-items:center;gap:var(--qbw-space-1);min-width:0}
+.qbw-v3 .qbw-game-dirty{margin-top:var(--qbw-space-2)}
+.qbw-v3 .qbw-game-boundary{display:flex;align-items:baseline;gap:var(--qbw-space-1);flex-wrap:wrap;min-width:0;padding:var(--qbw-space-2) var(--qbw-space-3);border:0.0625rem solid var(--qbw-line-soft);border-radius:var(--qbw-radius-sm);background:var(--qbw-surface-2);font-size:var(--qbw-font-xs);line-height:var(--qbw-leading-1);color:var(--qbw-muted)}
+.qbw-v3 .qbw-game-boundary b{color:var(--qbw-text);font-weight:600}
+/* P80-S9：顶栏第七个胶囊（游戏）。胶囊行改成「可收缩 + 换行」：
+   7 个子系统胶囊 + 身份胶囊放不下一行时换到第二行，绝不越出顶栏被裁掉。 */
+.qbw-v3 .qbw-topbar .qbw-pills{flex:0 1 auto;min-width:0;justify-content:flex-end}
+/* 额度页八桶（P80-S9 加游戏）：1440 4×2 / 1100 2×4 / 760 单列；用视口断点，
+   与 .qbw-p48-token-page 的容器查询同特异性、但写在文件末尾，故以这里的列数为准。
+   断点写 em 不写裸 px（1181px/1180px = 73.8125em/73.75em，761px/760px = 47.5625em/47.5em），
+   与全文件其它断点同一口径；媒体查询的 em 按浏览器初始字号算，16px 下数值不变。 */
+@media (min-width:73.8125em){
+  .qbw-v3 .qbw-p48-token-page .qbw-budget-grid-auto{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (min-width:47.5625em) and (max-width:73.75em){
+  .qbw-v3 .qbw-p48-token-page .qbw-budget-grid-auto{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:47.5em){
+  .qbw-v3 .qbw-p48-token-page .qbw-budget-grid-auto{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:73.75em){
+  .qbw-v3 .qbw-rw-grid[data-grid-id="game-cards"],.qbw-v3 .qbw-rw-grid[data-grid-id="game-panels"]{grid-template-columns:minmax(0,1fr)}
+  .qbw-v3 .qbw-game-settings{grid-template-columns:minmax(0,1fr)}
+  .qbw-v3 .qbw-game-modes{grid-template-columns:minmax(0,1fr)}
+}
+/* P80-S9 */

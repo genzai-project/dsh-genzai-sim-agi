@@ -245,7 +245,7 @@ try {
 }
 
 // ── 6) 静态契约：不新增提示词段、只走现有调用点 ──────────────────────────────
-eq(PROMPT_SEGMENTS.length, 118, 'P73-S2 追加微信 18 段（100 → 118；本迁移不新增段）');
+eq(PROMPT_SEGMENTS.length, 130, 'P80-S6 追加游戏 12 段（118 → 130；本迁移不新增段）');
 const supervisorSource = readSupervisorSource(path.join(root, 'plugins', 'dsh-genzai-sim-agi', 'lib', 'subsystems'));
 ok(/function handoffBlocksFor\([\s\S]{0,900}handoffInjectionPlan\(\{/.test(supervisorSource),
   'supervisor 的同会话交接判定交给纯函数 handoffInjectionPlan');

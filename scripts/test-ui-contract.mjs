@@ -301,11 +301,11 @@ for (const text of ['进程启动', '启动所选', '停止所选', '角色之�
 
 const shellHtml = await renderWithEffects(React.createElement(pages.Shell));
 // P48-R2：顶栏四胶囊换成五子系统胶囊；SnowLuma 健康移到开关页进程卡 / QQ 页。
-// 这个极简渲染器不输出属性，只能按标签/文本顺序断言：名字 + 关 + 今日用量。
+  // 这个极简渲染器不输出属性，只能按标签/文本顺序断言：名字 + 今日用量（打开态才多一个「开」；关闭态不再显示「关」）。
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 for (const [name, usage] of [['主循环', '—'], ['QQ', '¥1.20'], ['B站', '¥0.30'], ['工作', '—'], ['画画', '—']]) {
-  const re = new RegExp(`<i></i><span>${reEsc(name)}</span><span>关</span><span>${reEsc(usage)}</span>`);
-  ok(re.test(shellHtml), `Shell 顶栏胶囊缺少：${name} / 关 / ${usage}`);
+  const re = new RegExp(`<i></i><span>${reEsc(name)}</span>(?:<span>开</span>)?<span>${reEsc(usage)}</span>`);
+  ok(re.test(shellHtml), `Shell 顶栏胶囊缺少：${name} / 今日用量 ${usage}（关闭不再显示「关」）`);
 }
 
 const failed = results.filter(([pass]) => !pass);

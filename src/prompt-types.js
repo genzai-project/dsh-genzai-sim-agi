@@ -206,6 +206,20 @@ export const TYPE_SPECS = Object.freeze({
   'paint-inbox': template(),
   'paint-now': template('nowText'),
 
+  // ── 游戏（P80-S6；第七个子系统）──────────────────────────────────────────
+  'game-head': template(),
+  'game-mode': template('modeText'),
+  'game-status': template('statusText'),
+  'game-boundary': full(),
+  'game-framework': full(),
+  'game-tools': full(),
+  'game-events': template('eventsText'),
+  'game-recap': full(),
+  'game-memory': full(),
+  'game-time': value('timeLine'),
+  'game-token': value('tokenLine'),
+  'game-now': template('nowText'),
+
   // ── P45 九节脊梁（registry 30；mapping §2） ─────────────────────────────
   'spine-continue': template(),
   'spine-loop': full(),

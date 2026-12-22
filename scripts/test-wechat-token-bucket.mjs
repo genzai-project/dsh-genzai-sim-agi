@@ -17,8 +17,9 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'genzai-s5-tokenbucket-'));
 assert.ok(tmp.startsWith(os.tmpdir()) && path.basename(tmp).startsWith('genzai-s5-tokenbucket-'), '临时目录从 TEMP 派生');
 try {
   // src/token-budget.js
-  assert.deepEqual([...CATEGORY_SCOPES], ['main', 'qq', 'wechat', 'bili', 'work', 'paint', 'other'], 'CATEGORY_SCOPES 七类（wechat 在 qq 之后）');
-  ok(SCOPES.length === 8 && SCOPES.at(-1) === 'total', 'SCOPES = 七类 + total');
+  // P80-S6：加游戏桶 → 八类分项（game 在 paint 之后、other 之前）。
+  assert.deepEqual([...CATEGORY_SCOPES], ['main', 'qq', 'wechat', 'bili', 'work', 'paint', 'game', 'other'], 'CATEGORY_SCOPES 八类（wechat 在 qq 之后、game 在 paint 之后）');
+  ok(SCOPES.length === 9 && SCOPES.at(-1) === 'total', 'SCOPES = 八类 + total');
   ok(SCOPE_LABELS.wechat === '微信', 'SCOPE_LABELS.wechat = 微信');
   ok(DEFAULT_LIMITS.wechat && DEFAULT_LIMITS.wechat.cny === null && DEFAULT_LIMITS.wechat.tokens === null, '默认微信额度不限');
   const usage = normalizeUsage({ wechat: { cost: 1.5, tokens: 1500 }, total: { cost: 1.5, tokens: 1500 } });
@@ -35,15 +36,15 @@ try {
     range: 'week', now: new Date(2026, 11, 9, 12).getTime(),
   });
   ok(rpt.byScope.wechat.tokens === 2000 && rpt.byScope.wechat.cost === 2, '周报 byScope.wechat 归属');
-  ok(rpt.scopeRows.length === 7 && rpt.scopeRows.some((r) => r.id === 'wechat' && r.label === '微信'), '周报 scopeRows 七项含微信');
+  ok(rpt.scopeRows.length === 8 && rpt.scopeRows.some((r) => r.id === 'wechat' && r.label === '微信'), '周报 scopeRows 八项含微信（P80-S6 加游戏桶）');
   ok(Math.abs(rpt.scopeRows.reduce((s, r) => s + r.share, 0) - 1) < 1e-9, '周报占比相加 = 100%（含微信）');
   // 插件纯函数
-  assert.deepEqual([...CATEGORY_KEYS], ['main', 'qq', 'wechat', 'bili', 'work', 'paint', 'other'], '插件 CATEGORY_KEYS 七类');
+  assert.deepEqual([...CATEGORY_KEYS], ['main', 'qq', 'wechat', 'bili', 'work', 'paint', 'game', 'other'], '插件 CATEGORY_KEYS 八类（P80-S6 加游戏桶）');
   const empty = emptyCategories();
   ok(empty.wechat && empty.wechat.cost === 0 && empty.wechat.tokens === 0, 'emptyCategories 含 wechat 零桶');
-  ok(Object.keys(empty).length === 7, 'emptyCategories 七项');
+  ok(Object.keys(empty).length === 8 && empty.game.cost === 0, 'emptyCategories 八项（含游戏零桶）');
   const norm = normalizeCategories({ wechat: { cost: 3, tokens: 300 } });
-  ok(norm.wechat.cost === 3 && norm.wechat.tokens === 300 && norm.main.cost === 0, 'normalizeCategories 补齐七桶并保留 wechat');
+  ok(norm.wechat.cost === 3 && norm.wechat.tokens === 300 && norm.main.cost === 0 && norm.game.tokens === 0, 'normalizeCategories 补齐八桶并保留 wechat');
   // 插件 token-budget 服务：新会话分类 by id / preset / wechat-sessions.json 映射
   const home = path.join(tmp, '.dsh');
   fs.mkdirSync(path.join(home, 'surfcore', 'state'), { recursive: true });

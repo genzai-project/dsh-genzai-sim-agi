@@ -64,7 +64,7 @@ console.log('## 2. preset 源与生成物：MCP 入口认 DSH_HOME（共 9 处�
     ok(hits === mcpRows * 2, `${name}：args 表达式 + env 各一处 DSH_HOME（${hits} = ${mcpRows}×2）`);
     ok(text.includes(EXPECTED_EXPR), `${name}：表达式是「${EXPECTED_EXPR}」`);
   }
-ok(sourceTotal === 9, `preset 源一共 9 处 MCP env.DSH_HOME（实际 ${sourceTotal}；含 genzai-wechat）`);
+ok(sourceTotal === 13, `preset 源一共 13 处 MCP env.DSH_HOME（实际 ${sourceTotal}；P80-S6 两个游戏 preset 各 2 条 MCP 行，上代 9）`);
 
   const patchDir = path.join(ROOT, 'plugins', 'dsh-genzai-sim-agi', 'presets');
   const patches = fs.readdirSync(patchDir).filter((name) => name.endsWith('.patch.yml'));
@@ -78,7 +78,9 @@ ok(sourceTotal === 9, `preset 源一共 9 处 MCP env.DSH_HOME（实际 ${source
     ok(hits >= 2, `生成物 ${file}：args 与 env 都认 DSH_HOME（${hits} 处）`);
     ok(text.includes(EXPECTED_EXPR), `生成物 ${file}：与源同一条表达式（不是只改了源）`);
   }
-ok(patches.length === 8, `生成物 8 个 patch（实际 ${patches.length}；P73-S2 加 genzai-wechat）；不一致就重跑 build-agent-preset-patches.mjs`);
+  // 生成物与源一一对应：preset 目录里每个有 agent.cordis.yml 的面都要有同名 patch（P80-S6 到 10 个）。
+  ok(patches.length === presets.length && presets.every((name) => patches.includes(`${name}.patch.yml`)),
+    `生成物 ${presets.length} 个 patch，与 preset 目录一一对应（实际 ${patches.length}；缺失就重跑 build-agent-preset-patches.mjs）`);
   ok(patchTotal === sourceTotal, `生成物与源的 MCP env.DSH_HOME 处数一致（${patchTotal}/${sourceTotal}）`);
 }
 

@@ -86,6 +86,11 @@ function whitelisted(rel, line) {
     && (line.includes('wechat|qq|tim') || line.includes("['game', 'video', 'chat']"))) return '桌面应用分类类目（不是运行模式）';
   if (rel === path.join('plugins', 'dsh-genzai-sim-agi', 'lib', 'pet-lines.js') && line.includes('AUTONOMY_LINE_KEYS')) return '桌面应用分类台词键（不是运行模式）';
   if (rel === path.join('plugins', 'dsh-genzai-sim-agi', 'lib', 'routes', 'system.js') && line.includes('const retired = [')) return '宿主 /mode 只读接口（旧值 409）';
+  // P80：游戏状态 section 名 'chat'（聊天记录），不是 QQ 运行模式。
+  if ((rel === path.join('src', 'mcp-game-server.js')
+    || rel.startsWith(path.join('plugins', 'dsh-genzai-sim-agi', 'lib', 'game-adapters'))
+    || rel === path.join('plugins', 'dsh-genzai-sim-agi', 'lib', 'game-api.js'))
+    && line.includes("'chat'")) return '游戏状态 section（不是运行模式）';
   return '';
 }
 

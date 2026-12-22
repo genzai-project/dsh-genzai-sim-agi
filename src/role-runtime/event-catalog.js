@@ -18,7 +18,7 @@
  */
 
 export const EVENT_TARGETS = Object.freeze([
-  'main', 'chat.qq', 'chat.wechat', 'bili', 'work', 'paint', 'none',
+  'main', 'chat.qq', 'chat.wechat', 'bili', 'work', 'paint', 'game', 'none',
 ]);
 
 export const EVENT_GROUPS = Object.freeze([
@@ -38,6 +38,7 @@ export const EVENT_TARGET_SURFACES = Object.freeze({
   bili: ['bili'],
   work: ['work'],
   paint: ['paint'],
+  game: ['game'],
   none: [],
 });
 
@@ -299,6 +300,14 @@ export const EVENTS = Object.freeze([
     producers: [`${SUP}paint.js`, `${SUP}reconcile.js`],
     current: '主循环 home_command(create,target=paint)→paint 会话/单队列；只按主循环派单',
     note: '受总闸：睡眠不派发/不启动新任务；在途到安全点；不再固定 30/35 万交接。',
+  }),
+  // P80-S6：游戏面（第七子系统）。事件来自探活/游戏内事件流（S7 接真实适配器），S6 只有探活与假服务。
+  ev({
+    id: 'subsystem.game.event', label: '游戏事件（进来了/有事发生）', group: 'subsystem', target: 'game',
+    awake: 'wake', sleeping: 'queue', promptTag: 'game',
+    producers: [`${SUP}game.js`, `${SUP}reconcile.js`],
+    current: 'game-runtime tick → 起/复用 genzai-game-<角色>-<gameId> 会话 → game_events；同一时间只活跃一个游戏',
+    note: '受总闸：睡眠不起新回合；游戏关掉/空闲到点先复盘再归档；不代打、不模拟键鼠。',
   }),
 
   // ── 纯通知（不叫模型）──

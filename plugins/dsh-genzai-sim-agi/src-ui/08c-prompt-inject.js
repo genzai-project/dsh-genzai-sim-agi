@@ -3,7 +3,7 @@
  * 本文件由 scripts/build-client.mjs 按文件名顺序拼接生成 lib/client.js，不要单独发布。
  *
  * 这一块只做「看得见 + 改得动」：
- *   · 六个板块（主循环 / QQ / 微信 / B站 / 工作 / 画画）共用一套工作台：同一套页签、两行工具栏、
+ *   · 七个板块（主循环 / QQ / 微信 / B站 / 工作 / 画画 / 游戏）共用一套工作台：同一套页签、两行工具栏、
  *     按 groupLabel 加分组标题、未启用段收进底部「其他段（N）」，序号仍连续；
  *   · 行内只留行号/标题/类型/状态/字数；共享/时机/事件/安全/类型说明收进行尾悬停 ?；
  *   · 类型只写名字（全文/指针/模板/短值/工具），不再带编号，避免和注入序号混淆；
@@ -13,7 +13,7 @@
  * P4-R1 起再包一层 PromptWorkspace：左边注入卡（默认折叠），右边最终提示词预览常显。
  * P5-R3：去掉分类分组与变体下拉；左右按同一份 entries 编号、点行高亮联动。
  * P8-R4：QQ 分组/其他段折叠/悬停 ?/群聊·私聊预览切换；不再有固定规则指针。
- * UI-R2/R3：六板块统一、去类型数字、删上下变量、左右等高（共享 --qbw-pi-h）。
+ * UI-R2/R3：七板块统一、去类型数字、删上下变量、左右等高（共享 --qbw-pi-h）。
  * ========================================================================== */
     const PROMPT_PLATFORMS = [
       ["main", "主循环"],
@@ -346,7 +346,7 @@
           continued: groupedVisible.some((group) => group.label === label),
         });
       }
-      // UI-R2：分组对六个板块一视同仁——同一套骨架，差异只留“这个板块有什么能力”。
+      // UI-R2：分组对七个板块一视同仁——同一套骨架，差异只留“这个板块有什么能力”。
       // P45-R8：九节摘要（只统计已启用段）；未知自定义段进“自定义附录”。
       const sectionSummary = SPINE_SECTION_ORDER_UI.map((label, index) => ({
         index: index + 1,
@@ -616,7 +616,7 @@
       const removeCustom = async (seg) => {
         if (!(await askConfirm({
           title: `删除自定义段「${seg.title}」？`,
-          message: "它会从六个板块的布局里一起移除。",
+          message: "它会从七个板块的布局里一起移除。",
           confirmText: "删除",
           danger: true,
         }))) return;
@@ -761,7 +761,7 @@
           h("span", { className: "qbw-chip" }, "边界两处"),
           h("span", { className: `qbw-chip ${hardSource === "empty" ? "bad" : hardSource === "custom" ? "warn" : ""}` }, hardSourceLabel),
           h("span", { className: "qbw-hint" }, `${hardChars} / ${hardMax} 字`),
-          h("span", { className: "qbw-hint", style: { marginLeft: "auto" } }, "改一次，六个板块同时生效"),
+          h("span", { className: "qbw-hint", style: { marginLeft: "auto" } }, "改一次，七个板块同时生效"),
           h(HoverHint, {
             text: "边界分两处：这一处是「所有系统共用的硬边界」（违法/诈骗/伤害、未成年人/自伤、高风险建议、令牌/隐私、拒绝突破），写进 data/hard-boundary.md；另一处是每个板块自己的 *-boundary 段（本系统「不能做」什么），在「注入层」列表里按板块改。这里不写工具/流程。清空 = 不注入共用硬边界（不推荐）。",
           })),
@@ -925,7 +925,7 @@
         const momentText = momentNamesFor(seg).join(" / ");
         const turnText = seg.turn === "first" ? "仅首次" : seg.turn === "continue" ? "仅续接" : "都进";
         const scopeChip = seg.canSplit
-          ? (seg.platformOverride ? { text: "独立", title: "本板块单独一份；其他板块仍用共享正文" } : { text: "共享", title: "默认六板块共用；点「更多 → 独立」可只改本板块" })
+          ? (seg.platformOverride ? { text: "独立", title: "本板块单独一份；其他板块仍用共享正文" } : { text: "共享", title: "默认七板块共用；点「更多 → 独立」可只改本板块" })
           : { text: "本板块", title: "这个段只属于本板块" };
         // 序号 = 清单位置：每个启用的模块都有号，右侧同号；关闭的才显示“—”。
         const layoutIndex = layout.indexOf(seg.id);
@@ -1007,7 +1007,7 @@
                 ? h("div", { className: `qbw-hint ${seg.platformOverride ? "qbw-pi-note-warn" : ""}` },
                   seg.platformOverride
                     ? `本板块独立：保存只影响「${platformName}」，共享正文没动。`
-                    : `当前继承共享：保存会改六个板块。想只改「${platformName}」，先点「更多 → 改成本板块独立」。`)
+                    : `当前继承共享：保存会改七个板块。想只改「${platformName}」，先点「更多 → 改成本板块独立」。`)
                 : null,
               h("div", { className: "qbw-pi-field-label" }, "模块名"),
               h("input", {
@@ -1123,7 +1123,7 @@
                   ? "语言模式：极简/仿真/场景 × 主人/外人，共 6 份正文；正文存技巧库，唤醒只带指针，模型用 home_language_mode 按需读。对话参考在技巧页编辑，不会自动内联。"
                   : view === "preset"
                     ? "系统预设页按小节改 DSH 预设本体：只存被改小节，不改仓库原文；保存后作为「覆盖块」追加到系统提示词，原预设仍在，冲突以覆盖块为准。安全/工具/边界小节改前会二次确认；无覆盖时与出厂逐字节一致。"
-                    : "六个板块共用一套工作台：页签、工具栏、分组、行内信息一致，差别只在各板块能做什么（工作看阶段、画画看任务、QQ 看群聊/私聊、其他看事件）。可改段的正文会进提示词，动态段可改模板；行内只留行号/标题/状态/字数，其余说明在行尾 ?。事件段只有选中的事件才进正文。全局段默认共享，可在「更多 → 改成本板块独立」单独改；改完下次唤醒生效。",
+                    : "七个板块共用一套工作台：页签、工具栏、分组、行内信息一致，差别只在各板块能做什么（工作看阶段、画画看任务、QQ 看群聊/私聊、其他看事件）。可改段的正文会进提示词，动态段可改模板；行内只留行号/标题/状态/字数，其余说明在行尾 ?。事件段只有选中的事件才进正文。全局段默认共享，可在「更多 → 改成本板块独立」单独改；改完下次唤醒生效。",
               })),
             h("span", { className: "qbw-hint" }, !open
               ? "两侧已一起收起；展开后左右对照。"
@@ -1179,7 +1179,7 @@
           view === "segments" && showCustom ? h("div", { className: "qbw-pi-custom" },
             h("div", { className: "qbw-hint" }, "默认指针化，正文按需读；正文只支持纯文本。",
               h(HoverHint, {
-                text: "指针 = 提示词里只出现标题 + 指引 + home_prompt 地址，正文不进上下文；内联 = 正文直接进提示词。作用域选“全局”会出现在六个板块。变量模块要由代码按 PROMPT-MODULES-SPEC 注册，页面不提供变量绑定。",
+                text: "指针 = 提示词里只出现标题 + 指引 + home_prompt 地址，正文不进上下文；内联 = 正文直接进提示词。作用域选“全局”会出现在七个板块。变量模块要由代码按 PROMPT-MODULES-SPEC 注册，页面不提供变量绑定。",
               })),
             h("div", { className: "qbw-pi-form" },
               h("input", {
@@ -1188,7 +1188,7 @@
               }),
               h("select", { className: "qbw-input", value: customScope, onChange: (e) => setCustomScope(e.target.value) },
                 h("option", { value: "platform" }, "只在本板块"),
-                h("option", { value: "global" }, "全局（六板块共享）")),
+                h("option", { value: "global" }, "全局（七板块共享）")),
               h("select", { className: "qbw-input", value: customInject, onChange: (e) => setCustomInject(e.target.value) },
                 h("option", { value: "pointer" }, "指针（推荐）"),
                 h("option", { value: "inline" }, "内联")),
@@ -1220,7 +1220,7 @@
                     `当前：${previewScenarioLabel || "默认场景"} · ${turn === "continue" ? "续接" : "首次"}${platform === "qq" ? ` · ${scene === "private" ? "私聊" : "群聊"}` : ""}`),
                   h(HoverHint, {
                     label: "状态说明",
-                    text: "序号 = 清单位置；分组标题按 groupLabel 插入，序号仍连续。进正文 = 这段自己的正文会拼进提示词，改它立即生效。本场景不注入 = 当前选中的场景不匹配这段。共享/独立 = 全局段默认六板块共用，独立后只影响本板块。工具指针只显示工具/回读指针行。上方九节摘要按脊梁九节统计已启用段；不在九节里的自定义段落在“自定义附录”。",
+                    text: "序号 = 清单位置；分组标题按 groupLabel 插入，序号仍连续。进正文 = 这段自己的正文会拼进提示词，改它立即生效。本场景不注入 = 当前选中的场景不匹配这段。共享/独立 = 全局段默认七板块共用，独立后只影响本板块。工具指针只显示工具/回读指针行。上方九节摘要按脊梁九节统计已启用段；不在九节里的自定义段落在“自定义附录”。",
                   })),
                 sectionSummary.length
                   ? h("div", { className: "qbw-pi-section-summary" },

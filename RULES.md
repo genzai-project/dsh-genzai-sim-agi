@@ -79,7 +79,7 @@
 | 做什么 | 在哪 |
 | --- | --- |
 | 切角色 / 静默 / 重置 | QQ 命令 `/role`、`/silent`、`/active`、`/reset`、`/status`；或控制台角色卡 |
-| 启停子系统 | 控制台「开关」页；六个子系统默认全关 |
+| 启停子系统 | 控制台「开关」页；七个子系统默认全关（游戏默认关、标「实验」） |
 | 改白名单/模型/额度 | 控制台对应页面；保存即热更新 |
 | 改 preset | 改 `dsh/agent-presets/` 源文件 → `build-agent-preset-patches` → 重启 DSH |
 | 看 QQ 活动 | 控制台诊断页 / `data/state/qq-activity.log`（最近 500 行） |

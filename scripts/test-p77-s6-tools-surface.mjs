@@ -87,22 +87,34 @@ function configWith(label) {
   const wxSrc = read('src/mcp-wechat-tools.js');
   const paintSrc = read('src/mcp-paint-server.js');
   const regCap = /server\.registerTool\(\s*'home_capability'/g.test(snowSrc);
-  const actualGen = [...extract(snowSrc).map((x) => x.name), ...extract(wxSrc).map((x) => x.name), ...(regCap ? ['home_capability'] : [])];
+  // P80-S6：home_game 同样用 registerTool 注册（loose schema），补进源侧清单。
+  const regGame = /server\.registerTool\(\s*'home_game'/g.test(snowSrc);
+  const actualGen = [
+    ...extract(snowSrc).map((x) => x.name),
+    ...extract(wxSrc).map((x) => x.name),
+    ...(regCap ? ['home_capability'] : []),
+    ...(regGame ? ['home_game'] : []),
+  ];
   const actualPaint = extract(paintSrc).map((x) => x.name);
-  eq(REG.GENZAI_MCP_TOOL_META.length, 87, '注册表 genzai = 87 个真实注册工具');
+  // P80-S6：新增主循环 home_game → 88 个。
+  eq(REG.GENZAI_MCP_TOOL_META.length, 88, '注册表 genzai = 88 个真实注册工具');
   eq(REG.PAINT_MCP_TOOL_META.length, 4, '注册表 paint = 4 个真实注册工具');
   eq([...REG.GENZAI_MCP_TOOL_META.map((t) => t.rawName)].sort().join(','), [...actualGen].sort().join(','), 'genzai 注册表名 = 源文件 server.tool/registerTool 注册名（不漏不多）');
   eq([...REG.PAINT_MCP_TOOL_META.map((t) => t.rawName)].sort().join(','), [...actualPaint].sort().join(','), 'paint 注册表名 = 源文件 server.tool 注册名');
   for (const name of ['paint_status', 'paint_image', 'paint_video', 'paint_music']) ok(REG.PAINT_MCP_TOOL_META.some((t) => t.rawName === name), `注册表含 ${name}`);
   const scopeUnion = [...new Set([...TS.QQ_TOOL_NAMES, ...TS.WX_TOOL_NAMES, ...TS.BILI_TOOL_NAMES, ...TS.VIDEO_TOOL_NAMES, ...TS.HOME_TOOL_NAMES, ...TS.GATEWAY_TOOL_NAMES, ...TS.WEB_TOOL_NAMES])];
-  eq(scopeUnion.length, 87, 'tool-scope.js 静态名单全集 = 87');
+  eq(scopeUnion.length, 88, 'tool-scope.js 静态名单全集 = 88');
   eq([...REG.GENZAI_MCP_TOOL_META.map((t) => t.fullName)].sort().join(','), [...scopeUnion].sort().join(','), '注册表 genzai 全名 = tool-scope.js 名单（双向零差）');
   for (const t of [...REG.GENZAI_MCP_TOOL_META, ...REG.PAINT_MCP_TOOL_META]) {
     ok(typeof t.purpose === 'string' && t.purpose.trim().length >= 4, `${t.rawName}: 一句话用途来自真实注册描述`);
     ok(t.file && fs.existsSync(path.join(ROOT, t.file)), `${t.rawName}: 记录注册来源文件`);
   }
-  eq(REG.PRESET_TOOL_META.length, 8, '8 个真实 preset 被解析（dev 不是 preset）');
-  eq(REG.PRESET_TOOL_META.map((p) => p.profile).sort().join(','), ['bili', 'main', 'paint', 'wechat', 'work', 'work-danger', 'work-safe', 'qq'].sort().join(','), 'preset → profile 映射 = 8 个真实 profile');
+  // P80-S6：加两个游戏 preset → 10 个。
+  eq(REG.PRESET_TOOL_META.length, 10, '10 个真实 preset 被解析（dev 不是 preset）');
+  // P80-S6：两个游戏 preset → game profile（共 10 个 preset / 8 个 profile）。
+  eq(REG.PRESET_TOOL_META.map((p) => p.profile).sort().join(','),
+    ['bili', 'game', 'game', 'main', 'paint', 'wechat', 'work', 'work-danger', 'work-safe', 'qq'].sort().join(','),
+    'preset → profile 映射 = 10 个 preset（含两个游戏 preset）');
   ok(!REG.PRESET_TOOL_META.some((p) => p.profile === 'dev'), 'dev 无 preset，不冒充系统场景');
 }
 
@@ -193,7 +205,7 @@ for (const cfgLabel of MATRIX) {
       // 实际可达 = 注册期放行（schema 里有）且守卫放行；toolProfile/flags/localText 是 schema 侧过滤，守卫不会替它们隐藏。
       if (tool && tool.visible !== (decision.registered && RT.runtimeAllowed(profile, meta.fullName, configWith(cfgLabel)))) { bad += 1; if (bad <= 2) ok(false, `${cfgLabel}/${profile}/${meta.rawName}: 求值 ≠ (注册期放行 && 守卫 runtimeAllowed)`); }
     }
-    ok(bad === 0, `纯函数矩阵 ${cfgLabel}/${profile}: 87 个 genzai 工具 求值==注册期==(注册期∩守卫)可达`);
+    ok(bad === 0, `纯函数矩阵 ${cfgLabel}/${profile}: 88 个 genzai 工具 求值==注册期==(注册期∩守卫)可达`);
     for (const meta of REG.PAINT_MCP_TOOL_META) {
       const tool = r.tools.find((t) => t.fullName === meta.fullName);
       eq(tool.visible, profile === 'paint', `纯函数矩阵 ${cfgLabel}/${profile}/${meta.shortName}: paint 工具只给 paint`);
@@ -216,7 +228,7 @@ function toolOf(profile, cfgLabel, shortName, extra = {}) { return evalFor(profi
 function hasReason(profile, cfgLabel, shortName, code) { return Boolean(toolOf(profile, cfgLabel, shortName)?.hiddenReasons.some((r) => r.code === code)); }
 
 // 默认配置下各 profile 的 MCP 计数（与 S1 审计/S6 目标一致）。
-eq(evalFor('main', 'default').tools.filter((t) => t.visible && t.source !== 'host').length, 23, 'main 默认可见 MCP 23');
+  eq(evalFor('main', 'default').tools.filter((t) => t.visible && t.source !== 'host').length, 24, 'main 默认可见 MCP 24（P80-S6 加 home_game）');
 eq(evalFor('qq', 'default').tools.filter((t) => t.visible && t.source !== 'host').length, 47, 'QQ 默认可见 MCP 47（52 effective − balanced 5）');
 eq(evalFor('wechat', 'default').tools.filter((t) => t.visible && t.source !== 'host').length, 30, '微信默认可见 MCP 30');
 eq(evalFor('bili', 'default').tools.filter((t) => t.visible && t.source !== 'host').length, 17, 'B站默认可见 MCP 17');
@@ -227,7 +239,7 @@ eq(evalFor('work-danger', 'default').tools.filter((t) => t.visible && t.source !
 eq(evalFor('dev', 'default').tools.filter((t) => t.visible && t.source !== 'host').length, 2, 'dev 规则 profile 默认可见 genzai MCP 2');
 eq(evalFor('qq', 'default').tools.filter((t) => t.visible).length, 47, 'QQ 默认可见总数 47（无宿主 ask/todo）');
 eq(evalFor('wechat', 'default').tools.filter((t) => t.visible).length, 30, '微信默认可见总数 30（无宿主工具）');
-eq(evalFor('main', 'default').tools.filter((t) => t.visible).length, 25, '主循环默认可见 25（23 MCP + ask/todo 宿主）');
+  eq(evalFor('main', 'default').tools.filter((t) => t.visible).length, 26, '主循环默认可见 26（24 MCP + ask/todo 宿主）');
 
 // 开关组合 → 可见性/原因的具体断言。
 for (const short of ['qq_get_unread_messages', 'qq_get_recent_messages', 'qq_social_state', 'qq_get_active_members', 'qq_get_my_recent_messages']) {
@@ -454,7 +466,7 @@ try {
     }
   }
   // 代表性检查：paint 场景里 genzai 12 个 + paint 4 个 = 16；QQ 47 / 微信 30 / 主循环 23。
-  eq(registeredCache.get('default|main').size, 23, '真实 MCP 主循环默认 listTools = 23');
+  eq(registeredCache.get('default|main').size, 24, '真实 MCP 主循环默认 listTools = 24（P80-S6 加 home_game）');
   eq(registeredCache.get('default|qq').size, 47, '真实 MCP QQ 默认 listTools = 47');
   eq(registeredCache.get('default|wechat').size, 30, '真实 MCP 微信默认 listTools = 30');
   eq(registeredCache.get('default|paint').size, 12, '真实 MCP 画画默认 genzai listTools = 12（另 4 个来自 paint server）');
@@ -508,8 +520,8 @@ function hostProvided(profile, name) {
 {
   const cfg = configWith('default');
   const view = VIEW.buildToolSurfaceView({ config: cfg, leaseValid: false });
-  eq(view.total, 91, '/api/tools 视图 total=91（不再是 89）');
-  eq(view.counts.genzaiMcp, 87, '视图 genzaiMcp=87');
+  eq(view.total, 92, '/api/tools 视图 total=92（P80-S6 加 home_game）');
+  eq(view.counts.genzaiMcp, 88, '视图 genzaiMcp=88');
   eq(view.counts.paintMcp, 4, '视图 paintMcp=4');
   const qq = view.systems.find((s) => s.id === 'qq').scenes[0];
   const wx = view.systems.find((s) => s.id === 'wechat').scenes[0];
@@ -547,7 +559,7 @@ function hostProvided(profile, name) {
   eq(res.payload.total, view.total, '处理器 total 与视图一致');
   eq(JSON.stringify(res.payload.systems), JSON.stringify(view.systems), '处理器 systems/scenes/tools 与 buildToolSurfaceView 同一份数据');
   eq(res.payload.switches.groups.flatMap((g) => g.items).length, 53, '处理器 switches 与视图一致');
-  eq(res.payload.counts.mcpRegistered, 91, '处理器计数 mcpRegistered=91');
+  eq(res.payload.counts.mcpRegistered, 92, '处理器计数 mcpRegistered=92');
   const res405 = {};
   await handler({ method: 'POST' }, res405);
   eq(res405.status, 405, 'POST /api/tools 405');
@@ -561,7 +573,7 @@ function hostProvided(profile, name) {
 }
 
 // TOOL_GENERATION 不改（未变更任何工具权限语义，只修守卫读错配置/统一真源）。
-eq(TS.TOOL_GENERATION, 16, 'TOOL_GENERATION 仍为 16（未增删工具/改名）');
+  eq(TS.TOOL_GENERATION, 17, 'TOOL_GENERATION = 17（P80-S6 新增 home_game）');
 
 console.log(`\n${failures.length ? '✗' : '✓'} test-p77-s6-tools-surface：${passed} 项通过，${failures.length} 项失败`);
 if (failures.length) { console.error(failures.slice(0, 30).join('\n')); process.exit(1); }

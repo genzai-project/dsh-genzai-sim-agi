@@ -282,6 +282,13 @@ if (cli.list) {
 console.log(`Test tags: gate ${tests.length} / live ${nonGateCounts.live} / manual ${nonGateCounts.manual}（live/manual 不跑）`);
 if (filtered) console.log(`筛选：${selected.length}/${tests.length} 条；${filterLabel}`);
 if (cli.concurrency > 1) console.log(`并行：${cli.concurrency} 路（isolated ${entries.filter((entry) => entry.isolated).length} 条串行单独一池）；单条超时 ${cli.timeout}s`);
+// 有文件头 `// @timeout <秒> <理由>` 的条目按自己的预算跑（默认 90s 不动）；这里点名，别让人以为全局放宽了。
+{
+  const overrides = selected.map((file) => byFile.get(file)).filter((entry) => Number(entry?.timeoutSec) > 0);
+  if (overrides.length) {
+    console.log(`逐条超时：${overrides.map((entry) => `${entry.file} ${entry.timeoutSec}s`).join('；')}（其余仍 ${cli.timeout}s）`);
+  }
+}
 
 // 2026-11-10：两个 Windows 临时目录/文件句柄时序测试，整链跑偶尔 ENOENT/EPERM，单跑绿。
 // 只对这几个白名单重试一次；重试仍失败算硬失败，其它测试不重试（避免掩盖回归）。
@@ -304,6 +311,15 @@ const RETRY_TESTS = new Set([
 const timings = [];
 let failed = 0;
 let flaky = 0;
+
+/**
+ * 单条超时：manifest 里逐条的 `timeoutSec`（文件头 `// @timeout <秒> <理由>`）优先，否则用 `--timeout`。
+ * 默认仍是 90s；只有实测离线也超过 90s 的门禁（无头 Edge 全矩阵渲染）才在文件头自己申请更高预算。
+ */
+const timeoutFor = (file) => {
+  const sec = Number(byFile.get(file)?.timeoutSec);
+  return Number.isFinite(sec) && sec > 0 ? sec : cli.timeout;
+};
 
 /** Windows 上杀进程树（taskkill /T /F），别留孤儿 node。 */
 function killTree(pid) {
@@ -344,17 +360,18 @@ function runOne(file, { inherit }) {
       child.stdout.on('data', (chunk) => { out += chunk; });
       child.stderr.on('data', (chunk) => { err += chunk; });
     }
+    const budgetSec = timeoutFor(file);
     const timer = setTimeout(() => {
       timedOut = true;
       killTree(child.pid);
-    }, cli.timeout * 1000);
+    }, budgetSec * 1000);
     child.on('error', (error) => {
       clearTimeout(timer);
-      resolve({ file, code: null, timedOut, ms: Date.now() - startedAt, out, err: `${err}${error.message}`, spawnError: true });
+      resolve({ file, code: null, timedOut, timeoutSec: budgetSec, ms: Date.now() - startedAt, out, err: `${err}${error.message}`, spawnError: true });
     });
     child.on('close', (code, signal) => {
       clearTimeout(timer);
-      resolve({ file, code, signal, timedOut, ms: Date.now() - startedAt, out, err });
+      resolve({ file, code, signal, timedOut, timeoutSec: budgetSec, ms: Date.now() - startedAt, out, err });
     });
   });
 }
@@ -372,8 +389,9 @@ function logResult(result, { quiet }) {
     return success;
   }
   const retryable = RETRY_TESTS.has(path.basename(result.file));
+  const budget = result.timeoutSec ?? cli.timeout;
   const reason = result.timedOut
-    ? `超时（${cli.timeout}s，已杀进程树）`
+    ? `超时（${budget}s${budget !== cli.timeout ? `，该条自报预算；默认 ${cli.timeout}s` : ''}，已杀进程树）`
     : result.spawnError ? result.err : (result.signal ? `signal ${result.signal}` : `exit ${result.code}`);
   if (quiet) console.error(`\nFAILED ${result.file}: ${reason}（${seconds}s）`);
   else console.error(`\n✘ ${result.file}  ${seconds}s  ${reason}`);
@@ -392,7 +410,7 @@ async function runBatch(batch, { inherit, quiet }) {
     let result = await runOne(entry.file, { inherit });
     let firstFailure = '';
     if ((result.code !== 0 || result.timedOut || result.spawnError) && RETRY_TESTS.has(path.basename(result.file))) {
-      firstFailure = result.timedOut ? `超时 ${cli.timeout}s` : `exit ${result.code}`;
+      firstFailure = result.timedOut ? `超时 ${result.timeoutSec ?? cli.timeout}s` : `exit ${result.code}`;
       console.warn(`⚠️ ${result.file} 第一次失败（${firstFailure}），按 Windows 时序白名单重试一次…`);
       if (!inherit) {
         const tail = tailOf(result);
@@ -429,7 +447,7 @@ async function runPool(batch, concurrency, { inherit, quiet }) {
       let result = await runOne(entry.file, { inherit });
       let firstFailure = '';
       if ((result.code !== 0 || result.timedOut || result.spawnError) && RETRY_TESTS.has(path.basename(result.file))) {
-        firstFailure = result.timedOut ? `超时 ${cli.timeout}s` : `exit ${result.code}`;
+        firstFailure = result.timedOut ? `超时 ${result.timeoutSec ?? cli.timeout}s` : `exit ${result.code}`;
         console.warn(`⚠️ ${result.file} 第一次失败（${firstFailure}），按 Windows 时序白名单重试一次…`);
         const tail = tailOf(result);
         if (tail.trim()) console.error(tail.split('\n').map((line) => `  ${line}`).join('\n'));

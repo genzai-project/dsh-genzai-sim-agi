@@ -50,12 +50,12 @@ try {
 
   const mainFramework = String(findSegmentDef('main-framework')?.factoryBody ?? '');
   ok(mainFramework.includes('要点 + 态度/边界') && mainFramework.includes('takeover=true/false'), '主循环框架给要点/态度+开关');
-  ok(mainFramework.includes('同一个人的六个面') && mainFramework.includes('我的其他面'), '主循环框架说明六个面是同一个我（P73-S2 加微信）');
+  ok(mainFramework.includes('同一个人的七个面') && mainFramework.includes('我的其他面'), '主循环框架说明七个面是同一个我（P80 改七面）');
   const mainTools = String(findSegmentDef('main-tools')?.factoryBody ?? '');
   ok(mainTools.includes('takeover=true/false') && mainTools.includes('takeover（主人私聊'), '主循环工具速查带 takeover action');
   ok(findSegmentDef('main-tick-steps') === null, '主循环 tick 段已删除（内容并入 spine-loop）');
   const map = String(findSegmentDef('project-map')?.factoryBody ?? '');
-  ok(map.includes('同一个我') && map.includes('六个面'), '项目地图说明六个面是同一个我（P73-S2 加微信）');
+  ok(map.includes('同一个我') && map.includes('七个面'), '项目地图说明七个面是同一个我（P80 改七面）');
 
   const wake = fs.readFileSync(new URL('../src/bridge/wake.js', import.meta.url), 'utf8');
   ok(wake.includes('isOwnerPrivate') && wake.includes('ownerQQ') && wake.includes('readRelayTakeover'), 'wake 只对主人私聊读 relay 状态');

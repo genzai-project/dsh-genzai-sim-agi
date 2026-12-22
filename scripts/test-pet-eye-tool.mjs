@@ -145,7 +145,7 @@ try {
 
   console.log('## 3. 工具面：home_eye 只给 main、代际 9');
   {
-ok(TOOL_GENERATION === 16, '工具代际 = 16（P76-S2 新增 home_capability；上代 15 为 P74-S7 R22）');
+ok(TOOL_GENERATION === 17, '工具代际 = 17（P80-S6 第七子系统「游戏」新增 home_game + 独立 mcp__game__*；上代 16 为 P76-S2 home_capability）');
     ok(HOME_TOOL_NAMES.includes('mcp__genzai__home_eye'), 'home_eye 在 HOME_TOOL_NAMES');
     ok(allowedToolFor('main', 'mcp__genzai__home_eye') === true, 'main 放行 home_eye');
     for (const profile of ['bili', 'paint', 'work', 'work-safe', 'work-danger', 'dev']) {

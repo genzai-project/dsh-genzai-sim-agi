@@ -45,9 +45,9 @@ const byId = new Map(PROMPT_SEGMENTS.map((s) => [s.id, s]));
 
 // ── 1. 注册表 / 平台 / 段 ─────────────────────────────────────────────────────
 {
-  eq(REGISTRY_VERSION, 41, 'P74-R21：REGISTRY_VERSION=41（39→40 补微信 + 40→41 默认手册重写）');
-  eq(PLATFORMS.join(','), 'main,qq,wechat,bili,work,paint', 'PLATFORMS 六面（微信紧跟 QQ）');
-  eq(PROMPT_SEGMENTS.length, 118, 'PROMPT_SEGMENTS 118 段（既有 100 段顺序不变 + 微信 18 段追加在末尾）');
+eq(REGISTRY_VERSION, 42, 'P80-S6：REGISTRY_VERSION=42（41→42 第七子系统「游戏」12 段；微信仍是第六面）');
+eq(PLATFORMS.join(','), 'main,qq,wechat,bili,work,paint,game', 'PLATFORMS 七面（微信紧跟 QQ；P80-S6 末尾加游戏）');
+eq(PROMPT_SEGMENTS.length, 130, 'PROMPT_SEGMENTS 130 段（既有 118 段顺序不变 + 游戏 12 段追加在末尾）');
   eq(PROMPT_SEGMENTS.slice(0, 100).map((s) => s.id).join(','), JSON.parse(fs.readFileSync(new URL('./fixtures/prompt-segments-100.json', import.meta.url), 'utf8')).segments.slice(0, 100).map((s) => s.id).join(','),
     '既有 100 段顺序与快照一致（微信追加在末尾）');
   const wx = PROMPT_SEGMENTS.filter((s) => s.scope === 'wechat');
@@ -121,7 +121,7 @@ const byId = new Map(PROMPT_SEGMENTS.map((s) => [s.id, s]));
   // 类型计数
   const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   for (const s of PROMPT_SEGMENTS) counts[TYPE_SPECS[s.id].type] += 1;
-  eq(JSON.stringify(counts), JSON.stringify({ 1: 42, 2: 2, 3: 50, 4: 19, 5: 5 }), '类型计数 42/2/50/19/5');
+  eq(JSON.stringify(counts), JSON.stringify({ 1: 47, 2: 2, 3: 55, 4: 21, 5: 5 }), '类型计数 47/2/55/21/5（P80-S6 游戏 +5 全文/+5 模板/+2 值）');
 }
 
 // ── 2. 布局：第六面 26 段九节脊梁 ────────────────────────────────────────────
@@ -129,7 +129,7 @@ const byId = new Map(PROMPT_SEGMENTS.map((s) => [s.id, s]));
   eq(DEFAULT_LAYOUTS.wechat.length, 26, 'DEFAULT_LAYOUTS.wechat 26 段');
   eq(DEFAULT_LAYOUTS.wechat.join(','), WX_LAYOUT.join(','), '微信默认布局逐段一致');
   eq(SPINE_LAYOUTS.wechat.join(','), WX_LAYOUT.join(','), 'DEFAULT_LAYOUTS === SPINE_LAYOUTS.wechat');
-  eq(Object.keys(DEFAULT_LAYOUTS).join(','), 'main,qq,wechat,bili,work,paint', '默认布局六面（顺序稳定）');
+  eq(Object.keys(DEFAULT_LAYOUTS).join(','), 'main,qq,wechat,bili,work,paint,game', '默认布局七面（顺序稳定；P80-S6 末尾加游戏）');
   eq(DEFAULT_LAYOUTS.main.length, 19, 'main 19 段不变');
   eq(DEFAULT_LAYOUTS.qq.length, 28, 'qq 28 段不变');
   eq(DEFAULT_LAYOUTS.bili.length, 42, 'bili 42 段不变');
@@ -154,12 +154,12 @@ const byId = new Map(PROMPT_SEGMENTS.map((s) => [s.id, s]));
 
 // ── 3. 场景：5 个（首次/续接/被叫/派单/补历史），默认被叫 ────────────────────
 {
-  eq(SCENARIOS.length, 30, 'SCENARIOS 30 个（P73-S2 +5）');
+  eq(SCENARIOS.length, 34, 'SCENARIOS 34 个（P80-S6 +游戏 4）');
   eq(scenariosFor('wechat').map((s) => s.id).join(','), 'wechat:first,wechat:continue,wechat:called,wechat:command,wechat:catchup', '微信 5 个场景');
-  eq(SCENARIO_GROUPS.map((g) => g.platform).join(','), 'main,qq,wechat,bili,work,paint', '场景分组六面');
+  eq(SCENARIO_GROUPS.map((g) => g.platform).join(','), 'main,qq,wechat,bili,work,paint,game', '场景分组七面（P80-S6 末尾加游戏）');
   eq(SCENARIO_GROUPS.find((g) => g.platform === 'wechat').label, '微信', '微信分组中文名');
   eq(defaultScenarioFor('wechat')?.id, 'wechat:called', '微信默认场景「被叫醒」');
-  eq(SCENARIOS.filter((s) => s.default).length, 6, '每面一个默认（6 个）');
+  eq(SCENARIOS.filter((s) => s.default).length, 7, '每面一个默认（7 个；P80-S6 游戏默认 teammate）');
   eq(scenariosFor('wechat').find((s) => s.id === 'wechat:first').event, 'wechat:reason:bootstrap', '首次场景 event');
   eq(scenariosFor('wechat').find((s) => s.id === 'wechat:command').event, 'wechat:reason:command', '派单场景 event');
   eq(scenariosFor('wechat').find((s) => s.id === 'wechat:continue').stage, 'continue', '续接场景 stage=continue');
@@ -241,7 +241,7 @@ const byId = new Map(PROMPT_SEGMENTS.map((s) => [s.id, s]));
     ok(fs.readFileSync(promptModulesPath(tmp), 'utf8') === beforeText, '只读归一不写盘');
 
     const dry = migratePromptModules(tmp, { dryRun: true });
-  ok(dry.ok === true && dry.from === 39 && dry.to === 41, 'dry-run 39→41');
+  ok(dry.ok === true && dry.from === 39 && dry.to === REGISTRY_VERSION, `dry-run 39→${REGISTRY_VERSION}（迁到当前注册表版本，不写盘）`);
     eq(dry.layoutAdded.wechat.length, 26, 'dry-run 报告 layoutAdded.wechat=26');
     ok(dry.layoutAdded.qq.length === 0 && dry.layoutAdded.main.length === 0, 'dry-run 不往其它面加段');
     ok(dry.keptOverrides.includes('qq-expression') && dry.keptOverrides.includes('main-head'), 'dry-run 保留旧覆盖');
@@ -249,12 +249,12 @@ const byId = new Map(PROMPT_SEGMENTS.map((s) => [s.id, s]));
     ok(!fs.existsSync(path.join(tmp, 'prompt-modules.v39.bak')), 'dry-run 不写备份');
 
     const applied = migratePromptModules(tmp);
-  ok(applied.ok === true && applied.from === 39 && applied.to === 41 && applied.backup === 'prompt-modules.v39.bak', 'apply 39→41 并报备份名');
+  ok(applied.ok === true && applied.from === 39 && applied.to === REGISTRY_VERSION && applied.backup === 'prompt-modules.v39.bak', `apply 39→${REGISTRY_VERSION} 并报备份名`);
     const bak = path.join(tmp, 'prompt-modules.v39.bak');
     ok(fs.existsSync(bak), '写前备份 prompt-modules.v39.bak 存在');
     eq(fs.readFileSync(bak, 'utf8'), beforeText, '备份是迁移前原样文件');
     const raw = JSON.parse(fs.readFileSync(promptModulesPath(tmp), 'utf8'));
-  eq(raw.registryVersion, 41, '写回 registryVersion 41');
+  eq(raw.registryVersion, REGISTRY_VERSION, `写回 registryVersion ${REGISTRY_VERSION}（= 代码里的注册表版本）`);
     eq(raw.layout.wechat.join(','), WX_LAYOUT.join(','), '迁移后 wechat 布局 = 默认 26 段');
     eq(raw.layout.qq.join(','), oldLayout.qq.join(','), 'qq 布局原样（含用户排序/自定义段）');
     eq(raw.layout.main.join(','), oldLayout.main.join(','), 'main 布局原样');
@@ -269,14 +269,14 @@ const byId = new Map(PROMPT_SEGMENTS.map((s) => [s.id, s]));
     eq(raw.languageMode.bili, 'sim', '语言模式 bili 保留');
     eq(raw.gates.qq.enforceAt, 'close', '旧 QQ 门禁保留');
     // 覆盖在微信面仍生效（同一 global/qq 段；wechat 自己的段用默认出厂正文）
-    ok(listPromptSegments(tmp, 'wechat').segments.find((s) => s.id === 'self-unity').body.includes('六个工作面'), '迁移后可列出微信面并读到共享段正文');
+    ok(listPromptSegments(tmp, 'wechat').segments.find((s) => s.id === 'self-unity').body.includes('七个工作面'), '迁移后可列出微信面并读到共享段正文（P80 起「七个工作面」）');
     const wxHead = listPromptSegments(tmp, 'wechat').segments.find((s) => s.id === 'wechat-head');
     ok(wxHead && wxHead.enabled === true && wxHead.body.includes('我是{{characterName}}的微信面'), '微信默认段启用且正文出厂');
     eq(spineWechatLayout(tmp).length, 26, 'spineWechatLayout 返回 26 段');
     // 幂等
     const again = migratePromptModules(tmp);
     ok(again.ok === true && again.alreadyCurrent === true, '第二次迁移 alreadyCurrent（幂等）');
-  eq(JSON.parse(fs.readFileSync(promptModulesPath(tmp), 'utf8')).registryVersion, 41, '幂等不降版本');
+  eq(JSON.parse(fs.readFileSync(promptModulesPath(tmp), 'utf8')).registryVersion, REGISTRY_VERSION, '幂等不降版本');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

@@ -12,7 +12,7 @@
 
 ## 1. ta 自己的微信小号（定位）
 
-- **第六个子系统**（界面左侧栏「微信」页；子系统 id `wechat`），和主循环 / QQ / B站 / 工作 / 画画并列：有自己的开关、会话、提示词面、工具面、额度和页面。
+- **子系统之一（第 6 项，P73）**（界面左侧栏「微信」页；子系统 id `wechat`），和主循环 / QQ / B站 / 工作 / 画画 / 游戏并列：有自己的开关、会话、提示词面、工具面、额度和页面。
 - **还是同一个 ta**：角色卡、内心活动（`inner-state`）、技巧库、记忆体系与硬边界都是同一套；不另造情绪、好感度或第二套记忆。跨会话规则与 QQ 同档：**私聊只有自己可见，群聊只记公开内容；不把私聊内容说给群里**。
 - **按会话隔离**：每个微信会话一个独立 DSH 会话，预设 `genzai-wechat`，会话键 `wechat:<账号>:private:<对象>` / `wechat:<账号>:group:<群>`；映射、历史、未读、上下文预算与交接按会话分开（运行时文件见 §9）。
 - **一号绑一角色**：在「角色卡 → 对外资料 → 微信小号」填 ta 的小号 wxid，保存到角色 `profile.wechat.account`（留空 = 未绑定）；运行态按「频道」写，结构预留多号，当前界面一次填一个号。
@@ -60,7 +60,7 @@
    node scripts/setup-dsh.mjs desktop
    ```
    然后**完全退出并重新打开 DSH Desktop**（不是只关窗口/刷新），让新宿主插件、`genzai-wechat` 预设（`genzai-wechat/agent.cordis.yml` + 守卫 `wechat-tool-restrict.mjs`）、桥接代码与重新生成的 `lib/client.js` 生效。
-   - **`TOOL_GENERATION 16` 首次重启（P76-S2 新增仅 main 的 `home_capability`；旧版 15 为 P74-S5 R14 微信新增 wx_wait_for_messages；P74-R11 时为 13，P74-R7 时为 12，P73-S5 时为 11）**：宿主发现主循环会话属于旧工具代际时会自动取消并归档旧主循环会话一次，再建新会话；这是**预期迁移**（旧会话在 DSH 归档里，角色/记忆/聊天不删）。
+   - **当时 `TOOL_GENERATION 16` 首次重启（P76-S2 新增仅 main 的 `home_capability`；旧版 15 为 P74-S5 R14 微信新增 wx_wait_for_messages；P74-R11 时为 13，P74-R7 时为 12，P73-S5 时为 11）**：宿主发现主循环会话属于旧工具代际时会自动取消并归档旧主循环会话一次，再建新会话；这是**预期迁移**（旧会话在 DSH 归档里，角色/记忆/聊天不删）。
 4. **重启桥接**：在项目根运行 `restart.bat`（或现有习惯的 `start.bat` / `start-with-dsh-port.bat`）。不要同时手起两个桥接。
 5. **角色卡填微信小号**：GENZAI →「角色卡」→ 展开「对外资料」→「微信小号」填小号的 wxid（`<已脱敏>` 形态，不是昵称；不知道时用只读 `/v1/chats` 或让 lead 协助）→「保存」。留空 = 解除绑定；不会动 QQ/B站字段。微信页「账号」卡应显示已绑定/未绑定与最近登录状态。
 6. **微信页填小助手与策略**：「微信」页 → 展开「小助手与诊断」→「Python 路径」填 `<venv>\wechat-helper\Scripts\python.exe`（专用 venv 的绝对路径；不要填系统 Python）；展开「三名单」填管理员（主人主号的 wxid）、私聊白名单（好友 wxid）、群白名单（群 id，通常 `<已脱敏>`）、黑名单（用户 wxid）；「群聊」填 ta 的群昵称 `names` 与别名 `aliases`；其余保持默认（语音/自动朋友圈关）。底部统一「保存」。
@@ -284,8 +284,8 @@
 | 文档 | 内容 |
 | --- | --- |
 | [`WECHAT-PROTOCOL.md`](WECHAT-PROTOCOL.md) | 小助手 ↔ 桥接 JSON 协议（v1）、错误码清单、S3/S4/S6 实现补充、幂等/通道/真实适配层边界 |
-| [`SUBSYSTEMS.md`](SUBSYSTEMS.md) | 六子系统开关、身份/权限、命令表、工具守卫、加下一个系统的步骤 |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | 进程/链路、不变量、六个子系统会话、微信进程与数据流 |
+| [`SUBSYSTEMS.md`](SUBSYSTEMS.md) | 七子系统开关、身份/权限、命令表、工具守卫、加下一个系统的步骤 |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | 进程/链路、不变量、七个子系统会话、微信进程与数据流 |
 | [`FOUR-SUBSYSTEM-SESSIONS.md`](FOUR-SUBSYSTEM-SESSIONS.md) | 微信会话/唤醒/续接/交接/派单（§1.6、§2.7） |
 | [`GENZAI-SETTINGS.md`](GENZAI-SETTINGS.md) | 设定全集：微信设置/三名单/群聊/发送/朋友圈/语音/表情/绑定/默认值（§4.1） |
 | [`PROMPT-SPEC.md`](PROMPT-SPEC.md) / [`PROMPT-TYPES.md`](PROMPT-TYPES.md) | registry、微信 18 段专属 / 26 段默认布局 / 5 场景 / 技能读者 |

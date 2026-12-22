@@ -23,19 +23,15 @@
 7. 密钥红线：`data/`（bridge/config）与 `~/.dsh` 的 token 不进代码/日志/回复；只写「已配置/未配置」。
 8. 行为变了写 `docs/cases/`、更新 `CHANGELOG.md`；目录变了更新 `docs/FILE-MAP.md`。
 9. 小步提交，信息写「现象 + 修法」。
-10. 删除、发布、对外发送、改用户数据前停下来问。
+10. **删除、发布、对外发送、改用户数据前停下来问**（角色/记忆/聊天/存档/参考音频/密钥都算）；「顺手删一下」也不行。
 
 > **情绪/情感只有现有 `inner-state`（4 情绪 + 8 情感，`src/inner-state.js`）**：**数值只由角色自己用 `home_inner_state` 更新**（趋势同理）；桌宠、页面、宿主的桌宠侧只读 `innerStateService.snapshot(当前运行身份)` 派生心情（`lib/pet-inner.js`），互动事件经主循环 `console-inbox` 交给 ta 自己决定，**不直接写 `inner-state.json`、不调 set-emotion/set-feeling、不另造好感度/第二套情绪表**。见 `docs/CAPABILITY-MAP.md` 桌宠「情绪/情感」行与 `docs/PET.md` §19。
 >
-> **电脑权限不再 deferred**：P71-S8 已接通 DSH 自带自动电脑操作（CUA），桌宠菜单第 9 个「电脑权限」= 授权租约，授权期间右键双击=立即收回并中止；安全边界见 `docs/PET.md` §21–§22、`docs/DECISIONS.md` D-091/D-092、`_work/P71/s8/ACCEPT.md`/`s9/ACCEPT.md`。**不新增自研键鼠、不扩大硬禁止/先问清单、不绕过租约/审计**；系统键鼠默认关。**`ui-cua` 已由主人明确同意开启**（enabled:true、blockSystemInput:true，所有 DSH 会话可见；桌宠租约 guard 仍只约束 GENZAI；回滚见 SESSION-BRIEF；当前开启，勿自动关闭）。
-
-> **P71/P73 已收口**（仍有未验/未决，不称全量无遗留）：P71 见 `docs/PET.md` §23、`_work/P71/ACCEPT.md`；P73 微信见 `docs/WECHAT.md` §13、`_work/P73/ACCEPT.md`。版本/tag 见 `PROJECT-STATE.md`。
+> **电脑权限不再 deferred**（P71-S8 起）：只用 DSH 自带自动电脑操作（CUA）；桌宠菜单第 9 个「电脑权限」= 授权租约，授权期间右键双击=立即收回并中止。**不新增自研键鼠、不扩大硬禁止/先问清单、不绕过租约/审计**；系统键鼠默认关。**`ui-cua` 已由主人明确同意开启**（enabled:true、blockSystemInput:true，所有 DSH 会话可见；桌宠租约 guard 仍只约束 GENZAI；当前开启，勿自动关闭）。边界见 `docs/PET.md` §21–§22、`docs/DECISIONS.md` D-091/D-092。
 >
-> **P74 角色驱动机制重构已收口**（2026-12-19；版本/本地 tag 见 `PROJECT-STATE.md`）：契约 `docs/ROLE-RUNTIME.md`、注册表 `src/role-runtime/`；**改注册表/状态卡/铁律后必须 `node scripts/gen-role-architecture.mjs` 重生成并过 `node scripts/test-role-architecture-delivery.mjs`**（漏登记即红）。验收/回滚见 `_work/P74/{ACCEPT-SELF,ACCEPT,FINAL,RESTART}.md`。
+> **发布现状**：当前正式版与安卓 APK、tag、门禁与断言数**只认 `docs/PROJECT-STATE.md`**；**不 push、不发布、不加远端、不出公开包**，发布前让主人确认版本/改动/影响面/验证。历史收口（P71 桌宠、P73 微信、P74 角色驱动、P76 技能与模型、P79 发布）细节看 `_work/P71/`…`_work/P79/` 下的 ACCEPT/ACCEPTANCE/FINAL，本文不展开。
 >
-> **P76 技能统筹与模型接入已收口**（2026-12-20；版本/tag 见 `PROJECT-STATE.md`）：适配器标准 `docs/CAPABILITY-ADAPTERS.md`；验收/缺口/回滚见 `_work/P76/FINAL.md`。
->
-> **P78 已发布 2.0.0（公开 pre-release）；P79 进行中（2.0.1 修复）**（2026-12-21）：公开仓库/Release/验收见 `_work/P78/FINAL.md`；版本、tag、门禁与断言数只认 `docs/PROJECT-STATE.md`。
+> **P80（2.1.0，进行中）**：Tela 视频引擎 + Mirli 发声/她自己的声音 + MOSS·ComfyUI·ACE-Step 冒烟 + **第七子系统「游戏」** + 豆包内部标注（只写 `开发交互/`、`_work/P80/`，**不进公开面**）。逐阶段证据在 `_work/P80/`，未验的别写成通过。
 
 ### 1.1 临时目录与删除（2026-12-04 事故后新增，违者视同事故）
 
@@ -69,16 +65,11 @@
 - `_work/`（项目内）是**工作子系统的工作区**（`subsystems.work.allowedRoots` 默认 `_work`，任务在 `_work/tasks/<代号>/`）；开发证据/截图/计划/日志不写这里。
 - `assets/deepseek娘.png` 不能删。
 
-### 2.1 手机端 = ta 的房间（P56 第一代已上线；P57 做第二代）
+### 2.1 手机端 = ta 的房间（第二窗口，不是子系统）
 
-- **定位**：手机端是**第二窗口**（ta 的房间），不是第六个子系统；手机消息进同一条主循环，控制面只白名单（五个既有子系统 + QQ 桥接启停/重启）。
-- **准入**：只允许**主人的设备 + 角色**接入；公网对端一律 403（`allowPublicPeer=false` 固定），没有「成员/群成员」这类多人入口。
-- **数据**：`data/mobile/`（`server-keys.json`/`devices.json`/`audit.jsonl`/`uploads/`/`outbox/`/`tmp/`）；删整个目录 = 重置配对，不动角色/记忆/聊天记录。`data/mobile/app/`（APK/`version.json`/keystore/口令）**P57-R8 起存在**，不进 git；删它 = 丢掉安卓更新签名钥匙，别为了重置配对去删。
-- **P57 已实现（真机签收状态见 `docs/PROJECT-STATE.md`）**：出门连接（`mobile.remote.*`，默认关、只放行 Tailscale 段、公网 403）、
-  安卓壳（`android/`，WebView + 导航白名单 + 系统锁 + 自更新）、ta 的房间界面、
-  20MB 大图 / 3 秒静默合并 / 画画回图、电脑端四块、1.15→1.16 升级兼容。
-  真机清单 `_work/P57/PHONE-CHECK.md`；未签收不写「通过」。
-- **2.0 方向（只写方向，不承诺日期）**：多角色同时在线、群聊、角色互聊。
+- **准入**：只允许**主人的设备 + 角色**接入；公网对端一律 403（`allowPublicPeer=false` 固定），没有多人入口。
+- **数据**：`data/mobile/`（`server-keys.json`/`devices.json`/`audit.jsonl`/`uploads/`/`outbox/`/`tmp/`）；删整个目录 = 重置配对，不动角色/记忆/聊天记录。`data/mobile/app/`（APK/`version.json`/keystore）**别为了重置配对去删**（删它 = 丢安卓更新签名钥匙）。
+- **现状与边界**：真机签收状态以 `docs/PROJECT-STATE.md` 与 `_work/P57/PHONE-CHECK.md` 为准，**未签收不写「通过」**；手机端**不加游戏入口**（P80 拍板）。细节见 `docs/MOBILE.md`。
 
 ## 3. 前端
 
@@ -86,8 +77,9 @@
 - 新模块排在 `17-app.js` 之前；只改 `src-ui/*.js`，**不要手改** `lib/client.js`。
 - 参数元数据只写 `05-schema.js`；默认值来自 `readDefaults()`。新接口：`handleXxx` → `route(...)` → 纯逻辑模块 + 测试，失败带 `code/error/hint`。
 - 网格子卡禁止 `height:100%`；切页保留 `scrollbar-gutter:stable`、顶栏 `min-height:57px`。
-- 叫法：**六子系统** = 主循环/QQ/微信/B站/工作/画画（唯一清单 `src/subsystems/catalog.js`）；「视频」「音乐」是技能/能力页，不是子系统；手机端是**第二窗口（ta 的房间）**，不是第六个子系统。开关（不是概览）、内心活动（不是目的）、角色卡、GENZAI；工具用 `home_*`。
-- 工具名只认两种前缀：`mcp__genzai__*`（主服务）/ `mcp__paint__*`（画画）；新工具先在 `src/tool-scope.js` 登记再注册（P40-R3 起 `test-mcp-tool-naming` 兜底），名字里不带产品名。规矩见 [`docs/TOOL-NAMING.md`](docs/TOOL-NAMING.md)。
+- 叫法：**七子系统** = 主循环/QQ/微信/B站/工作/画画/游戏（唯一清单 `src/subsystems/catalog.js`）；「视频」「音乐」是技能/能力页，不是子系统；手机端是**第二窗口（ta 的房间）**，不是第八个子系统。开关（不是概览）、内心活动（不是目的）、角色卡、GENZAI；主人控制面工具用 `home_*`。
+- 工具名只认三种前缀：`mcp__genzai__*`（主服务）/ `mcp__paint__*`（画画）/ `mcp__game__*`（游戏，独立 `src/mcp-game-server.js`）；新工具先在 `src/tool-scope.js` 登记再注册（P40-R3 起 `test-mcp-tool-naming` 兜底），名字里不带产品名。规矩见 [`docs/TOOL-NAMING.md`](docs/TOOL-NAMING.md)、工具面见 [`docs/TOOL-SURFACE.md`](docs/TOOL-SURFACE.md)。
+- **游戏面（P80 第七子系统，实验）**：`subsystems.game.enabled` 默认 **false**，默认关就不检测、不启动；两个游戏 preset（`genzai-game-mc` / `genzai-game-mindustry`）。她是**队友/参谋/观赏**三档（默认队友），**不代打、不操控玩家本体、不模拟键鼠**；同一时间只活跃一局（`subsystem:game:mc|mindustry`）。只做：看简报/画面、说话、给建议、在允许范围内动她的单位/建筑；一局结束写复盘进记忆。
 
 ## 4. 常用命令
 
@@ -110,10 +102,9 @@ node dist/installer/install.mjs --check
 - 工作区 `<本机路径>`，项目根 `...\dsh-genzai-sim-agi`；DSH 数据 `~/.dsh`。
 - git 已初始化（`main`）；`git status` 保持干净，清单从 `HEAD` 生成。
 - DSH **0.3.0-rc.4**（Desktop；以 `$env:DSH_INSTALL_DIR` 上级 `resources/runtime/primary-runtime/runtime.json` 的 `desktopVersion` 为准）；用 `DSH_CLIENT_VERSION`/`DSH_APP_VERSION`（不是 `DSH_VERSION`）。
-- 桌宠 P71 已收口：`docs/PET.md` §18–§23、`_work/P71/ACCEPT.md`；**不自动重启**；CUA 当前已由主人同意开启（blockSystemInput true，勿自动关闭）。
-- 发布：版本/本地 tag 只以 `docs/PROJECT-STATE.md` 为准；**不 push/不发布/不加远端/不出公开包**；`release/install-manifest.json` 按 HEAD 用 `node scripts/release-manifest.mjs` 重生成并 `--verify-ref HEAD` 0 问题。
+- 端口：桥接 `3100`；SnowLuma `3000/3001`；手机网关 `3199`（代码默认关；本机已由主人开启并配对 1 台）；GUI 端口漂移。新截图/报告写 `../_work/`（项目外工作区），不回 `docs/`；项目内 `_work/` 只给工作子系统用。
+- 桌宠 P71 已收口（`docs/PET.md` §18–§23、`_work/P71/ACCEPT.md`）；**不自动重启**；CUA 已由主人同意开启（`blockSystemInput:true`，勿自动关闭）。
 - `data/bridge.json` 的 token 是 DPAPI 密文；换用户/重装会读不了。改 config/MCP 后要重启 DSH 才生效。
-- 桥接 `3100`；SnowLuma `3000/3001`；手机网关 `3199`（代码默认关；本机已由主人开启并配对 1 台）；GUI 端口漂移。新截图/报告写 `../_work/`（项目外工作区），不回 `docs/`；项目内 `_work/` 只给工作子系统用。
 
 ## 6. 交付与发布
 

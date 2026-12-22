@@ -26,23 +26,21 @@ function ok(cond, label, extra = '') {
 const includes = (text, needle, label) => ok(String(text).includes(needle), label, `缺少：${needle}`);
 const notIncludes = (text, needle, label) => ok(!String(text).includes(needle), label, `仍含：${needle}`);
 
-// ── 注释剥离（保留换行；字符串/模板字面量里的 //、/* 不算注释）────────────────────
+// ── 注释剥离（保留换行与长度；字符串/模板字面量/正则字面量里的 //、/* 不算注释）────────
+// 正则字面量里可以出现引号（例如 `/[^\s"'，；、）)]+/`），词法器必须认识 `/regex/`，
+// 否则会把正则里的 `"` 当成字符串开头、一路吃到文件末尾，后面的注释就被当成文案（误报）。
+const REGEX_KEYWORDS = new Set([
+  'return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'do', 'else',
+  'case', 'yield', 'await', 'throw',
+]);
 function stripComments(src) {
   const out = src.split('');
   let i = 0;
   let state = 'code';
+  let regexAllowed = true;
   while (i < src.length) {
     const ch = src[i];
     const next = src[i + 1];
-    if (state === 'code') {
-      if (ch === '/' && next === '/') { out[i] = ' '; out[i + 1] = ' '; i += 2; state = 'line'; continue; }
-      if (ch === '/' && next === '*') { out[i] = ' '; out[i + 1] = ' '; i += 2; state = 'block'; continue; }
-      if (ch === '"') state = 'dq';
-      else if (ch === "'") state = 'sq';
-      else if (ch === '`') state = 'tpl';
-      i += 1;
-      continue;
-    }
     if (state === 'line') {
       if (ch === '\n') state = 'code';
       else out[i] = ' ';
@@ -55,10 +53,51 @@ function stripComments(src) {
       i += 1;
       continue;
     }
-    // 字符串 / 模板字面量：跳过转义，找同种引号收尾。
-    if (ch === '\\') { i += 2; continue; }
-    const quote = state === 'dq' ? '"' : state === 'sq' ? "'" : '`';
-    if (ch === quote) state = 'code';
+    if (state === 'dq' || state === 'sq' || state === 'tpl') {
+      // 字符串 / 模板字面量：跳过转义，找同种引号收尾（内容原样保留，位置不变）。
+      if (ch === '\\') { i += 2; continue; }
+      const quote = state === 'dq' ? '"' : state === 'sq' ? "'" : '`';
+      if (ch === quote) { state = 'code'; regexAllowed = false; }
+      i += 1;
+      continue;
+    }
+    // ── code ──
+    if (ch === '/' && next === '/') { out[i] = ' '; out[i + 1] = ' '; i += 2; state = 'line'; continue; }
+    if (ch === '/' && next === '*') { out[i] = ' '; out[i + 1] = ' '; i += 2; state = 'block'; continue; }
+    if (ch === '/' && regexAllowed) {
+      // 正则字面量：整段原样跳过（引号/斜杠都不当分隔符）。
+      i += 1;
+      let inClass = false;
+      while (i < src.length) {
+        const c = src[i];
+        if (c === '\\') { i += 2; continue; }
+        if (c === '\n') break;
+        if (c === '[') inClass = true;
+        else if (c === ']') inClass = false;
+        else if (c === '/' && !inClass) { i += 1; break; }
+        i += 1;
+      }
+      while (i < src.length && /[a-z]/.test(src[i])) i += 1;
+      regexAllowed = false;
+      continue;
+    }
+    if (ch === '"') { state = 'dq'; regexAllowed = false; i += 1; continue; }
+    if (ch === "'") { state = 'sq'; regexAllowed = false; i += 1; continue; }
+    if (ch === '`') { state = 'tpl'; regexAllowed = true; i += 1; continue; }
+    if (/[A-Za-z_$]/.test(ch)) {
+      const from = i;
+      while (i < src.length && /[A-Za-z0-9_$]/.test(src[i])) i += 1;
+      regexAllowed = REGEX_KEYWORDS.has(src.slice(from, i));
+      continue;
+    }
+    if (/[0-9]/.test(ch)) {
+      while (i < src.length && /[0-9A-Za-z_.]/.test(src[i])) i += 1;
+      regexAllowed = false;
+      continue;
+    }
+    if (ch === ')' || ch === ']') { regexAllowed = false; i += 1; continue; }
+    if (ch === '\n' || ch === ' ' || ch === '\t' || ch === '\r') { i += 1; continue; }
+    regexAllowed = true;
     i += 1;
   }
   return out.join('');
@@ -92,7 +131,7 @@ const RULES = [
   {
     id: '旧版五板块口径',
     re: /五板块/g,
-    why: '提示词/场景分组统一为六板块（主循环/QQ/微信/B站/工作/画画）',
+  why: '提示词/场景分组统一为七板块（主循环/QQ/微信/B站/工作/画画/游戏）',
   },
   {
     id: '内心活动悬空双色图例',
@@ -269,8 +308,8 @@ const petChipsAt = p16p.indexOf('[["head", "头", "摸头", "pat"]');
 const petChipsBlock = p16p.slice(petChipsAt, petChipsAt + 900);
 ok(petChipsAt > 0 && petChipsBlock.includes('h("b", null, label), h("span", null, action)') && !/reactionKey\}/.test(petChipsBlock) && !/mcp__|home_|pet-chat/.test(petChipsBlock), '16p：部位反应 chips 区块不插值英文 reactionKey/home_*/mcp__/pet-chat');
 
-// ── 定向回归：08c 五/六板块与主区外露（升级命令/落盘路径只在折叠或问号）──────────────────
-ok(code.get('08c-prompt-inject.js').includes('"全局（六板块共享）"'), '08c：全局作用域选项写六板块');
+// ── 定向回归：08c 五/七板块与主区外露（升级命令/落盘路径只在折叠或问号）──────────────────
+  ok(code.get('08c-prompt-inject.js').includes('"全局（七板块共享）"'), '08c：全局作用域选项写七板块');
 ok(!/五板块/.test(code.get('08c-prompt-inject.js')), '08c：非注释代码不再出现五板块');
 const upgAt08c = p08c.indexOf('data?.upgradeRequired');
 const upgBlock08c = p08c.slice(upgAt08c, upgAt08c + 900);

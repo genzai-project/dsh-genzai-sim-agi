@@ -163,8 +163,13 @@ import { createVideoHooks } from './capabilities/video-hooks.js';
 import { createAudioCenter } from './capabilities/audio-center.js';
 import { createVoiceHooks } from './capabilities/voice-hooks.js';
 import { createVoiceCenter } from './capabilities/voice-center.js';
+// P80-S4：Mirli 发声（VoxCPM2 默认音色 + CosyVoice3 克隆「她的声音」），本机 127.0.0.1:17494。
+import { createMirliHooks } from './capabilities/mirli-hooks.js';
 import { createPaintHooks, PAINT_DECLARED_SOURCES } from './capabilities/paint-hooks.js';
 import { createPaintCenter } from './capabilities/paint-center.js';
+// P80-S3：Tela H3 本地视频引擎（适配器钩子 + 画画 engine 分支共用；直接 spawn tela.exe，不启动常驻服务）。
+import { createTelaHooks } from './capabilities/tela-hooks.js';
+import { createTelaVideoEngine } from './capabilities/tela-local.js';
 import { CLOUD_AUDIO_PROVIDERS, CLOUD_AUDIO_PRICING_VERIFIED } from './capabilities/audio-cloud.js';
 // P76-S2 G2：生产来源 = 主循环当次回合的可信标记（<角色>/subsystems/main-turn-origin.json；缺失/过期/损坏→external）。
 import { createProductionOriginResolver } from '../../../src/subsystems/main-turn-origin.js';
@@ -177,6 +182,8 @@ import { createVideoService } from './video-service.js';
 import { createMusicService } from './music-service.js';
 import { createPaintService } from './paint-service.js';
 import { createPaintApiService } from './paint-api.js';
+// P80-S6：游戏面主循环工具（home_game）的独立回环接口；与 paint-api 同构，只回环 + x-game-token。
+import { createGameApiService } from './game-api.js';
 // P54-R14：角色工具 home_music 的独立回环接口（状态/深度听/念笔记/释放 Qwen）。
 import { createMusicApiService } from './music-api.js';
 import { createUpdatesService, resumePendingApply, isValidComponentId } from './updates.js';
@@ -402,6 +409,26 @@ let characterCardTimer = null;
       repoRoot: QQBOT_ROOT, dataHome: DATA_HOME, env: process.env, now: Date.now,
       fetchImpl: typeof fetch === 'function' ? fetch : undefined, resolveSecret: resolveHostSecret, credentialPresence,
     }),
+    // P80-S4：Mirli 发声 hooks。与既有发声同形（health/estimate/execute/poll/cancel/settle），
+    // 不新建第 4 个 adapterHooks key；voice="self" 读当前角色的音色档案。
+    ...createMirliHooks({
+      repoRoot: QQBOT_ROOT, dataHome: DATA_HOME, workspaceRoot: path.dirname(QQBOT_ROOT),
+      env: process.env, now: Date.now,
+      fetchImpl: typeof fetch === 'function' ? fetch : undefined,
+      resolveCharacterId: () => String(readCurrentCharacter()?.id || ''),
+      // 说话占一次 voice 租约，避免和画画/Tela 抢 8GB；拿不到就抛，钩子回 CAPABILITY_UNAVAILABLE。
+      lease: {
+        acquire: async () => {
+          const r = await gpuLease.acquire({ kind: 'voice', ttlMs: 5 * 60 * 1000, waitMs: 20000 });
+          if (!r || r.ok !== true) {
+            throw Object.assign(new Error(String(r?.error || 'GPU_LEASE_BUSY')), { code: String(r?.code || 'GPU_LEASE_BUSY') });
+          }
+          return r.lease || null;
+        },
+        release: async (held) => { if (held) { try { await gpuLease.release(held); } catch {} } },
+      },
+      pluginLog,
+    }),
   };
   // P76-S5：发声状态唯一聚合（本地说话 / 唱歌歌曲未配置 / 云端一主一备）；只读、不请求网络、不调用模型。
   // P76-FIX S3：火山备选（cloud.volcengine.tts）的状态直接读正式配置来源——与适配器 hooks、QQ/微信旧发送链路同一份
@@ -409,6 +436,17 @@ let characterCardTimer = null;
   const voiceCenter = createVoiceCenter({
     repoRoot: QQBOT_ROOT, dataHome: DATA_HOME, env: process.env, now: Date.now, credentialPresence,
     readVolcSettings: () => readVoiceCloudSettings(voiceCloudFile(path.join(QQ_STATE_DIR))),
+    // P80-S5：song 的 ComfyUI/ACE-Step 引擎状态；lazy 读 paintHooks，未接线/未启用时如实 unconfigured。
+    // 不在这里写死适配器 id（S5 门禁要求 lib/index.js 不为单个适配器写死分支）。
+    comfySongProbe: () => {
+      try {
+        // 优先 ComfyUI ACE-Step；旧的 local.audiocpp.song 只作兜底，避免把旧的“audio.cpp 崩溃”原因显示成新引擎状态。
+        const keys = Object.keys(paintHooks || {});
+        const key = keys.find((id) => id.includes('.comfyui.') && id.endsWith('.song'))
+          || keys.find((id) => id.endsWith('.song'));
+        return key ? (paintHooks[key]?.health?.() ?? null) : null;
+      } catch { return null; }
+    },
   });
   // P76-S4：听音状态唯一聚合（本地新栈 + 云端未配置/未核价 + 旧栈说明）；页面/home_music 都读它。
   const audioCenter = createAudioCenter({
@@ -431,11 +469,16 @@ let characterCardTimer = null;
     repoRoot: QQBOT_ROOT, dataHome: DATA_HOME, env: process.env, now: Date.now,
     getConfig: () => readQqConfig().config ?? {}, getPaint: () => paint, ctx, credentialPresence,
   });
+  // P80-S3：Tela 视频适配器的真实执行钩子（health 读 tela doctor、execute 走自有子进程；免费本地）。
+  const telaHooks = createTelaHooks({
+    dataHome: DATA_HOME, workspaceRoot: path.resolve(QQBOT_ROOT, '..'),
+    env: process.env, now: Date.now,
+  });
   const capabilityService = createCapabilityService({
     dataHome: DATA_HOME, repoRoot: QQBOT_ROOT, pluginLog, version: VERSION,
     // P76-S6：视频/画画适配器是长任务（H3 可达数分钟），生产任务超时放宽到 30 分钟；适配器只能用更短的 timeoutMs 收紧。
     defaultTaskTimeoutMs: 30 * 60 * 1000,
-    adapterHooks: { ...textHooks, ...audioHooks, ...paintHooks },
+    adapterHooks: { ...textHooks, ...audioHooks, ...paintHooks, ...telaHooks },
     // P76-S9：能力卡里“已声明但未注册/未核价”的来源也只来自真实声明（画画 MuzeAI/云备选、云听音骨架），零请求。
     declaredSources: () => ([
       ...PAINT_DECLARED_SOURCES,
@@ -557,12 +600,18 @@ let characterCardTimer = null;
     },
   });
   // P38：画画 broker（单队列/ComfyUI 网关/成片）；配置来自 config.json 的 subsystems.paint。
+  // P80-S3：Tela 视频引擎实例交给画画服务（同一个单队列 + 同一把 GPU 租约；不自动启动/杀别的进程）。
+  const telaVideo = createTelaVideoEngine({
+    dataHome: DATA_HOME, workspaceRoot: path.resolve(QQBOT_ROOT, '..'),
+    env: process.env, now: Date.now,
+  });
   const paint = createPaintService({
     stateDir: STATE_DIR,
     getConfig: () => readQqConfig().config ?? {},
     currentCharacter: readCurrentCharacter,
     pluginLog,
     gpuLease,
+    telaVideo,
   });
   // P76-S6 R20：画画页只读状态（本地/DSH/已声明未注册的云端候选：就绪、模型、价格单位、三档额度与今日用量、统一作品库最近成品）。
   const paintCenter = createPaintCenter({ capabilityService, dataHome: DATA_HOME, now: Date.now });
@@ -1504,6 +1553,16 @@ const actionHandler = async (args = {}) => {
       try { return subsystemSupervisor?.paintOwner?.()?.characterId || ''; } catch { return ''; }
     },
   });
+  // P80-S6：游戏面 home_game 的回环接口（host.json 写在 <DATA_HOME>/game/host.json）。
+  const gameApi = createGameApiService({
+    dataHome: DATA_HOME,
+    currentDshUrl: bridgeTarget.currentDshUrl,
+    supervisor: subsystemSupervisor,
+    readQqConfig,
+    saveQqConfig,
+    pluginLog,
+    version: VERSION,
+  });
   // P54-R14：音乐工具（home_music）的独立回环接口。
   const musicApi = createMusicApiService({
     service: music,
@@ -1731,7 +1790,7 @@ const routeRegistrar = createRouteRegistrar({ ctx, disposers });
     readQqConfig, readBiliConfig, readUnified, readDefaults, readJson, saveQqConfig, saveBiliConfig, saveUnified, writeJsonAtomic, writeTextAtomic,
     adminFromSources, projectAdminSave, normalizeAllowlist, readPackCharacters, validateCharacter, portOpen,
     characterCardService, innerStateService, skillsService, memoryV2Service, modelComplete, personaClassifier, platforms,
-    updates, releaseUpdates, tokenBudget, tokenKeys, orchestrator, petRuntime, petService: petRuntime, petChat, petApi, localText, localTextApi, paint, paintApi, video, music, musicApi,
+    updates, releaseUpdates, tokenBudget, tokenKeys, orchestrator, petRuntime, petService: petRuntime, petChat, petApi, localText, localTextApi, paint, paintApi, gameApi, video, music, musicApi,
     capabilityService, capabilityApi, textCenter, voiceCenter, paintCenter,
     mobileApi,
     // P59-R3：角色对外资料/头像仓（桌面 API 与手机网关共用；register 拿不到会自己建一个）。
@@ -1830,6 +1889,10 @@ const routeRegistrar = createRouteRegistrar({ ctx, disposers });
   try { paintApi.writeHostFile(true); } catch (error) { pluginLog('[paint-api] 启动写 host.json 失败：', String(error?.message ?? error)); }
   const paintHostTimer = setInterval(() => { try { paintApi.writeHostFile(false); } catch {} }, 120_000);
   paintHostTimer.unref?.();
+  // P80-S6：游戏面 home_game 的发现文件（MCP 子进程读它拿 baseUrl + token）。
+  try { gameApi.writeHostFile(true); } catch (error) { pluginLog('[game-api] 启动写 host.json 失败：', String(error?.message ?? error)); }
+  const gameHostTimer = setInterval(() => { try { gameApi.writeHostFile(false); } catch {} }, 120_000);
+  gameHostTimer.unref?.();
   // P54-R14：音乐工具接口的发现文件（home_music 读它拿 baseUrl + token）。
   try { musicApi.writeHostFile(true); } catch (error) { pluginLog('[music-api] 启动写 host.json 失败：', String(error?.message ?? error)); }
   const musicHostTimer = setInterval(() => { try { musicApi.writeHostFile(false); } catch {} }, 120_000);

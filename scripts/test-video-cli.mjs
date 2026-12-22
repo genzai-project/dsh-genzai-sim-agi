@@ -76,7 +76,7 @@ try {
   // ── 工具面：main/bili 可见，其余拒绝 ──
   const name = 'mcp__genzai__video_cli';
   ok(scope.VIDEO_TOOL_NAMES.includes(name), 'VIDEO_TOOL_NAMES 登记 video_cli');
- ok(scope.TOOL_GENERATION === 16, 'P74-S7 R22/R23：工具代际 15');
+ok(scope.TOOL_GENERATION === 17, 'P80-S6：工具代际 17（第七子系统「游戏」新增 home_game + 独立 mcp__game__*）');
   ok(scope.allowedToolFor('main', name) && scope.allowedToolFor('bili', name), 'main/bili 放行 video_cli');
   for (const profile of ['paint', 'work', 'work-safe', 'work-danger', 'dev']) {
     ok(!scope.allowedToolFor(profile, name), `${profile} 拒绝 video_cli`);

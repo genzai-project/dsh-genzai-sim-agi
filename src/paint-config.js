@@ -32,6 +32,9 @@ export const DEFAULT_PAINT_CONFIG = Object.freeze({
   qqAutoSave: true,
   // P43-R5：视频/音乐/自动放大/资产库。默认值见 PLAN §4.4；页面在 R7 接。
   videoEnabled: true,
+  // P80-S8：视频引擎（auto|comfyui|tela）。auto = 空闲的本地引擎优先；
+  // 缺省时 paint-service 也按 auto 处理，这里补上是为了页面能读写同一个键。
+  videoEngine: 'auto',
   videoMaxSeconds: 3,
   videoMaxSide: 480,
   videoTimeoutMs: 900000,
@@ -67,6 +70,12 @@ function text(value, fallback = '') {
 function effort(value) {
   const s = String(value ?? '').trim();
   return ['low', 'high', 'max'].includes(s) ? s : '';
+}
+
+/** P80-S8：视频引擎只认 auto / comfyui / tela；别的值回默认（auto）。 */
+function videoEngine(value, fallback) {
+  const s = String(value ?? '').trim().toLowerCase();
+  return ['auto', 'comfyui', 'tela'].includes(s) ? s : fallback;
 }
 
 /** 只接受本机回环 URL；不合法回退默认。 */
@@ -133,6 +142,7 @@ export function normalizePaintConfig(raw = {}) {
     retryMaxSide: num(input.retryMaxSide, d.retryMaxSide, 512, 1536),
     qqAutoSave: bool(input.qqAutoSave, d.qqAutoSave),
     videoEnabled: bool(input.videoEnabled, d.videoEnabled),
+    videoEngine: videoEngine(input.videoEngine, d.videoEngine),
     videoMaxSeconds: num(input.videoMaxSeconds, d.videoMaxSeconds, 2, 5),
     videoMaxSide: num(input.videoMaxSide, d.videoMaxSide, 360, 720),
     videoTimeoutMs: num(input.videoTimeoutMs, d.videoTimeoutMs, 60000, 1800000),

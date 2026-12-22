@@ -12,7 +12,7 @@
  *   · 启动中 / 待任务 / 无法确认 / 选装未配置 都是中性（不算失败）；
  *   · 启用但没跑起来 = warn（提示色，不是失败，可给下一步）；
  *   · 颜色词表只有 good | warn | bad | ""，normalizeStatusTone 复用 03-primitives 同义口径。
- * @ai 改这个文件前：① 六子系统每个状态都要能在这里推导；② 禁止把 !running 直接判红；
+ * @ai 改这个文件前：① 七子系统每个状态都要能在这里推导；② 禁止把 !running 直接判红；
  *     ③ 修改任何分支必须同步 src-ui/03b-status.js 镜像与 scripts/test-p77-s7-status-diagnostics.mjs 的逐行矩阵；
  *     ④ 不要在这里读磁盘/调运行时（诊断的 I/O 在 lib/diag-subsystems.js 与路由里）。
  */

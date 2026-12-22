@@ -174,6 +174,17 @@ export const VARIABLE_DEFS = Object.freeze({
   inboxText: Object.freeze({ label: '参考图收件箱', source: 'runtime', editable: false, note: '最近参考图路径' }),
   outputDir: Object.freeze({ label: '成片目录', source: 'runtime', editable: false, note: '画画成片根目录' }),
   recentOutputs: Object.freeze({ label: '最近成片', source: 'runtime', editable: false, note: '最近成片路径' }),
+  // P80-S6：游戏面（第七个子系统）段里出现的模板变量。
+  // 读点：gameLabel ← src/subsystems/catalog.js 的 game 清单（mc=Minecraft / mindustry=Mindustry）；
+  //       gameId ← 同清单的 gameId（只认 mc / mindustry，对应 registry 的 subsystem:game:<gameId>）；
+  //       modeText ← game_mode 三档（teammate/advisor/spectator，默认 teammate）；
+  //       eventsText / speakHint ← 游戏事件轮询（game_events）的结果与「要不要开口」判断。
+  // 值由游戏面运行时（宿主的 game 提示词构建）填；这里先登记，避免 UI 把「运行时提供」当成「确实没有值」。
+  gameLabel: Object.freeze({ label: '游戏名', source: 'runtime', editable: false, note: '游戏面：Minecraft / Mindustry（catalog 的 game 清单）' }),
+  gameId: Object.freeze({ label: '游戏 id', source: 'runtime', editable: false, note: '游戏面：mc / mindustry，决定 subsystem:game:<gameId> 会话 key' }),
+  modeText: Object.freeze({ label: '游戏身份档位', source: 'runtime', editable: false, note: '游戏面：队友/参谋/观赏三档，默认队友' }),
+  eventsText: Object.freeze({ label: '游戏最近事件', source: 'runtime', editable: false, note: '游戏面：game_events 轮询到的最近事件' }),
+  speakHint: Object.freeze({ label: '游戏要不要开口', source: 'runtime', editable: false, note: '游戏面：这一轮该不该说话' }),
 });
 
 function clean(value, max = 240) {
@@ -226,6 +237,8 @@ export function renderPromptReadVars(body, { characterDir = '', platform = '', c
 
 export function resolvePromptVars({ characterDir = '', platform = '', config = {}, extra = {} } = {}) {
   const admin = adminOf(config);
+  const gameId = clean(extra.gameId || '', 20);
+  const gameMode = clean(extra.gameMode || 'teammate', 20);
   const base = {
     owner: resolveOwner({ characterDir, config }),
     characterName: readCharacterName(characterDir, extra.characterName || '（未命名角色）'),
@@ -235,6 +248,12 @@ export function resolvePromptVars({ characterDir = '', platform = '', config = {
     ownerBiliName: clean(admin.biliName || '', 80),
     timezone: clean(config?.timezone || 'Asia/Shanghai', 80),
     platform: clean(platform, 20),
+    // P80：游戏面变量。宿主有真实值就覆盖；没有时给中性默认，避免正文出现 {{gameLabel}} 字面量。
+    gameId: gameId || '（未提供）',
+    gameLabel: clean(extra.gameLabel || (gameId === 'mc' ? 'Minecraft' : gameId === 'mindustry' ? 'Mindustry' : ''), 40) || '游戏',
+    modeText: clean(extra.modeText || ({ teammate: '队友（默认）', advisor: '参谋', spectator: '观赏' }[gameMode] || '队友（默认）'), 40),
+    eventsText: clean(extra.eventsText || '（暂无事件；先 game_status / game_brief）', 600),
+    speakHint: clean(extra.speakHint || '先看事件；没有值得说的就不说，别硬找话。', 200),
   };
   return { ...base, ...(extra && typeof extra === 'object' ? extra : {}) };
 }

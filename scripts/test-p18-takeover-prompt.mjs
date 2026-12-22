@@ -20,7 +20,7 @@ function ok(cond, label, extra = '') {
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'genzai-takeover-prompt-'));
 try {
   ok(REGISTRY_VERSION >= 30, 'registry 30', String(REGISTRY_VERSION));
-ok(PROMPT_SEGMENTS.length === 118, '注册表 118 段（P73-S2 加微信 18 段）', String(PROMPT_SEGMENTS.length));
+ok(PROMPT_SEGMENTS.length === 130, '注册表 130 段（P80-S6 加游戏 12 段）', String(PROMPT_SEGMENTS.length));
 
   const qq = String(findSegmentDef('qq-takeover')?.factoryBody ?? '');
   const bili = String(findSegmentDef('bili-takeover')?.factoryBody ?? '');

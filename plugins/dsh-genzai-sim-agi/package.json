@@ -1,6 +1,6 @@
 {
   "name": "dsh-genzai-sim-agi",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "GENZAI · 模拟 AGI 一体化插件：角色卡六维 + 内心活动 + 技巧 + 四层记忆 + QQ/B站 + 语音 + 桌宠，一个侧栏控制台管全部。",
   "icon": "icon.svg",
   "private": true,
@@ -59,8 +59,10 @@
         "./presets/genzai-bili.patch.yml",
         "./presets/genzai-work.patch.yml",
         "./presets/genzai-work-safe.patch.yml",
-        "./presets/genzai-work-danger.patch.yml",
-        "./presets/genzai-paint.patch.yml"
+      "./presets/genzai-work-danger.patch.yml",
+      "./presets/genzai-paint.patch.yml",
+      "./presets/genzai-game-mc.patch.yml",
+      "./presets/genzai-game-mindustry.patch.yml"
       ]
     },
     "client": {

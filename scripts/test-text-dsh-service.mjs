@@ -131,7 +131,7 @@ try {
   ok(state.options.some((o) => o.key === `${QWEN4_PROVIDER}::${QWEN4_MODEL}`), '可选分配含 Qwen4');
   ok(state.options.some((o) => o.key === 'minimax-cn::MiniMax-M2.7'), '云端作为 DSH 可见备选出现在可选列表');
   ok(state.options.some((o) => o.key === 'ollama::qwen2.5:7b-instruct'), 'Ollama 小模型恢复为可选分配（本地免费）');
-  eq(capabilityService.registry.all().length, 15, '内置发现 15 个合规适配器（P76-FIX-S1 新增 local.dsh.ollama）');
+  eq(capabilityService.registry.all().length, 18, '内置发现 18 个合规适配器（P80 新增 local.tela.h3 / local.mirli.tts / local.comfyui.song；上代 15）');
   eq(capabilityService.registry.invalid().length, 0, '内置适配器零非法');
 
   // ── 2. 主人分配：校验 DSH 目录/备份/非法拒绝 ──────────────────────────────

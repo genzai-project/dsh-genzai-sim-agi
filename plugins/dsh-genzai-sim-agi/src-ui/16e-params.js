@@ -20,6 +20,8 @@
           ...WECHAT_FIELDS,
           ...QQ_TOOL_FIELDS(tools),
           ...WORK_FIELDS,
+          // P80-S9：第七个子系统「游戏」（实验、默认关）；与游戏页写同一份 subsystems.game。
+          ...GAME_FIELDS,
           ...SKILLS_FIELDS,
           // P60-R4：看护探针参数（health.*）接进参数页；不加新页面，保存后下一轮探针就重读。
           { group: "看护探针", note: "只报告、不自动拉起；改完保存后 1 分钟内生效（每轮探针重读配置）。", fields: HEALTH_FIELDS },

@@ -156,12 +156,13 @@ server.tool(
 
 server.tool(
   'paint_video',
-  '生成视频：有 image 就图生视频，没有就按默认 B 先出首帧再动画。480p、2–5 秒、单条排队。返回 .mp4 路径/时长/耗时。',
+  '生成视频：有 image 就图生视频，没有就先出首帧再动画。engine=auto 时空闲的本地引擎优先（ComfyUI 可达且不忙用 ComfyUI，否则 Tela 就绪就用 Tela）；ComfyUI 480p、2–5 秒；Tela H3 可带生成的声音、1–8 秒（32 对齐尺寸，如 640x384）。单条排队，不自动杀别的进程。返回 .mp4 路径/时长/耗时。',
   {
+    engine: z.enum(['auto', 'comfyui', 'tela']).optional().describe('视频引擎：auto（默认，空闲本地引擎优先）/ comfyui / tela'),
     prompt: z.string().optional().describe('画面/运动描述；有首帧时也要写运动'),
     image: z.string().optional().describe('首帧图路径（收件箱或成片目录内）'),
-    seconds: z.number().int().min(2).max(5).optional().describe('秒数 2–5，默认 3'),
-    size: z.string().optional().describe('尺寸，如 832x480；留空按 480p'),
+    seconds: z.number().int().min(1).max(8).optional().describe('秒数：ComfyUI 2–5（默认 3）；Tela 1–8（默认 39 帧≈1.625 秒）'),
+    size: z.string().optional().describe('尺寸，如 832x480（ComfyUI）/ 640x384（Tela，宽高需 32 对齐）'),
     ratio: imageRatio.optional().describe('比例；和 size 二选一'),
     negative: z.string().optional().describe('负面词'),
     style: z.string().optional().describe('风格预设 id'),
@@ -172,6 +173,7 @@ server.tool(
     try {
       const body = {
         kind: 'video',
+        ...(args.engine ? { engine: args.engine } : {}),
         prompt: args.prompt,
         ...(args.image ? { images: [args.image] } : {}),
         ...(args.seconds ? { seconds: args.seconds } : {}),

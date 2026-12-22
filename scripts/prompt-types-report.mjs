@@ -17,7 +17,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'docs', 'PROMPT-TYPES.md');
 
 const SCOPES = Object.freeze([
-  ['global', '全局（六板块共用）'],
+  ['global', '全局（七板块共用）'],
   ['main', '主循环'],
   ['qq', 'QQ'],
   ['wechat', '微信'],
@@ -119,7 +119,7 @@ function main() {
     `# 提示词类型表（${PROMPT_SEGMENTS.length} 段，registry ${REGISTRY_VERSION}）`,
     '',
     '> 生成：由 `scripts/prompt-types-report.mjs` 从 `src/prompt-modules.js` + `src/prompt-types.js` 生成。',
-    `> 状态：registry ${REGISTRY_VERSION}，${PROMPT_SEGMENTS.length} 段（全局 ${scopeCount('global')} / 主循环 ${DEFAULT_LAYOUTS.main.length} / QQ ${DEFAULT_LAYOUTS.qq.length} / 微信 ${DEFAULT_LAYOUTS.wechat.length} / B站 ${DEFAULT_LAYOUTS.bili.length} / 工作 ${DEFAULT_LAYOUTS.work.length} / 画画 ${DEFAULT_LAYOUTS.paint?.length ?? 0}）；地图/框架/工具为地址段，正文按需读；六板块 \`{{text}}\` 为 0。`,
+  `> 状态：registry ${REGISTRY_VERSION}，${PROMPT_SEGMENTS.length} 段（全局 ${scopeCount('global')} / 主循环 ${DEFAULT_LAYOUTS.main.length} / QQ ${DEFAULT_LAYOUTS.qq.length} / 微信 ${DEFAULT_LAYOUTS.wechat.length} / B站 ${DEFAULT_LAYOUTS.bili.length} / 工作 ${DEFAULT_LAYOUTS.work.length} / 画画 ${DEFAULT_LAYOUTS.paint?.length ?? 0} / 游戏 ${DEFAULT_LAYOUTS.game?.length ?? 0}）；地图/框架/工具为地址段，正文按需读；七板块 \`{{text}}\` 为 0。`,
     '> 类型写死在代码里；界面只展示/筛选。主人只控制“模块出不出现”（现有启用键）。',
     `> 版本 ${JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version}（收口版本；仅本地 tag，不 push、不发布）。`,
     '',
@@ -147,7 +147,7 @@ function main() {
         `  - 其中转类型 4/5：**${nowType45.length}** 段`,
         `  - 其中转类型 3：**${nowType3.length}** 段（这些不是“长动态整段内联”，改成带变量的模板）`,
       ]
-      : ['  - 六板块已清零：不再有 8 个字的 `{{text}}` 动态段。']),
+  : ['  - 七板块已清零：不再有 8 个字的 `{{text}}` 动态段。']),
     '',
     '## 3. 各板块清单',
     '',

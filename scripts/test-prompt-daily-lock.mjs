@@ -6,6 +6,8 @@
  * 钉住：锁忙 → markDailyManual {ok:false, code:'DAILY_LEDGER_BUSY'}、不写账本/不备份；
  *       只读 dailyManualDue 不持锁（锁被占时仍保守 due=true，不等待不抛错）；
  *       锁释放后下轮重试成功；多进程并发写不同/相同面：不丢面、同面合并保留一条、不留锁/临时文件。
+ *       常驻面清单以 src/prompt-daily.js 的 DAILY_PROMPT_SURFACES 为准（P80-S6 起六个：main/qq/wechat/bili/paint/game；
+ *       工作仍一任务一会话，不记每日手册）。
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -72,7 +74,7 @@ try {
   const rawA = JSON.parse(fs.readFileSync(fileA, 'utf8'));
   ok(rawA.days.main.day === '2026-12-19' && rawA.days.qq.day === '2026-12-19', '锁内重读合并不丢先前已记的 main 面');
 
-  // 4) 多进程并发：8 个真实 Node 进程同时 markDailyManual（含 4 个同写 wechat 面 + 另 4 个不同面）
+  // 4) 多进程并发：9 个真实 Node 进程同时 markDailyManual（含 4 个同写 wechat 面 + 另 5 个不同面 main/qq/bili/paint/game）
   const dirB = path.join(tmp, 'char-concurrent');
   fs.mkdirSync(path.join(dirB, 'subsystems'), { recursive: true });
   const fileB = daily.dailyLedgerPath(dirB);
@@ -92,7 +94,7 @@ try {
     child.on('error', (error) => resolve({ surface, idx, exit: -1, out, err: `${err}${error?.message ?? error}` }));
     child.on('close', (code) => resolve({ surface, idx, exit: code ?? -1, out, err }));
   });
-  const jobs = [['wechat', 1], ['wechat', 2], ['wechat', 3], ['main', 4], ['qq', 5], ['bili', 6], ['paint', 7], ['wechat', 8]];
+  const jobs = [['wechat', 1], ['wechat', 2], ['wechat', 3], ['main', 4], ['qq', 5], ['bili', 6], ['paint', 7], ['wechat', 8], ['game', 9]];
   const results = await Promise.all(jobs.map(([surface, idx]) => runChild(surface, idx)));
   let allExited = true;
   let allOk = true;
@@ -104,8 +106,8 @@ try {
     if (!parsed?.ok) { allOk = false; console.error(`  子进程 ${r.surface}#${r.idx} 失败: exit=${r.exit} err=${r.err.slice(0, 300)} out=${r.out.slice(0, 300)}`); }
     else ids.push(`${r.surface}:${parsed.entry?.sessionId}:${parsed.entry?.day}`);
   }
-  ok(allExited, '8 个并发写入子进程全部正常退出');
-  ok(allOk, `8 个并发写入都成功（没有因竞争丢写/报忙）`, JSON.stringify(results.map((r) => r.exit)));
+  ok(allExited, '9 个并发写入子进程全部正常退出');
+  ok(allOk, `9 个并发写入都成功（没有因竞争丢写/报忙）`, JSON.stringify(results.map((r) => r.exit)));
   const ledgerB = daily.readDailyLedger(dirB);
   ok(ledgerB.ok === true, '并发写后的账本仍是合法 JSON');
   for (const surface of daily.DAILY_PROMPT_SURFACES) {
@@ -119,7 +121,7 @@ try {
   const leftovers = fs.readdirSync(path.dirname(fileB)).filter((name) => name.endsWith('.tmp'));
   ok(leftovers.length === 0, '并发写入不留临时文件');
   const rawB = JSON.parse(fs.readFileSync(fileB, 'utf8'));
-  ok(Object.keys(rawB.days).sort().join(',') === [...daily.DAILY_PROMPT_SURFACES].sort().join(','), '账本只含五个常驻面的最新记录');
+  ok(Object.keys(rawB.days).sort().join(',') === [...daily.DAILY_PROMPT_SURFACES].sort().join(','), '账本只含六个常驻面的最新记录（工作按任务会话，不记每日手册）');
 } finally {
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
 }

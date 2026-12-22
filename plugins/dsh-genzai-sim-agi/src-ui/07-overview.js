@@ -87,7 +87,7 @@
       const toneBadge = (tone) => tone === "good" ? "ok" : (tone || "");
       const toneDot = (tone) => tone === "good" ? "ok" : (tone || "off");
 
-      // ── 六子系统开关与运行态（真值表输入；必须在运行参数字典之前算好）─────────────────────
+      // ── 七子系统开关与运行态（真值表输入；必须在运行参数字典之前算好）─────────────────────
       const subsystemOn = (id) => getPath(qq ?? {}, ["subsystems", id, "enabled"]) === true;
       const qqOn = subsystemOn("qq");
       const wechatOn = subsystemOn("wechat");
@@ -95,6 +95,8 @@
       const mainOn = subsystemOn("main");
       const workOn = subsystemOn("work");
       const paintOn = subsystemOn("paint");
+      // P80-S9：第七个子系统「游戏」（实验、默认关）。
+      const gameOn = subsystemOn("game");
       const qqRunning = bridge.running === true;
       const subStatus = overview?.subsystems ?? {};
       const biliRunning = subStatus.bili?.running === true || scheduler.running === true;
@@ -108,6 +110,8 @@
       const paintArmed = subStatus.paint?.armed === true;
       const paintRunning = subStatus.paint?.running === true;
       const paintError = String(subStatus.paint?.error || "");
+      const gameRunning = subStatus.game?.running === true;
+      const gameError = String(subStatus.game?.error || "");
       const wechatError = String(subStatus.wechat?.dispatchError || "");
       // ── P77-S7：状态真值表（CONTRACT §1.2）唯一的结论来源 ─────────────────────────────
       // overview 还没到 = 运行态无法确认 → 中性；关闭永远中性（不看残留 running/error）。
@@ -139,6 +143,11 @@
       const paintTruth = deriveSubsystemStatus({
         enabled: paintOn, running: paintRunning, armed: paintArmed, error: paintError, unknown: runtimeUnknown,
         pendingLabel: "已开启，待任务", runningLabel: "任务执行中", warnLabel: "已开启，还没跑起来",
+      });
+      // 游戏面没有常驻进程：开着但没会话 = 待陪玩（中性），不把「没在玩」当告警。
+      const gameTruth = deriveSubsystemStatus({
+        enabled: gameOn, running: gameRunning, armed: gameOn, error: gameError, unknown: runtimeUnknown,
+        pendingLabel: "已开启，待陪玩", runningLabel: "陪玩中", warnLabel: "已开启，还没跑起来",
       });
 
       const metricCards = [
@@ -211,6 +220,8 @@
         { id: "bili", label: "B站", icon: "▶" },
         { id: "work", label: "工作", icon: "⚒" },
         { id: "paint", label: "画画", icon: "✎" },
+        // P80-S9：游戏也是 token 八桶之一，上下文表跟着补一行（没数据就显示 —，不臆造）。
+        { id: "game", label: "游戏", icon: "♘" },
       ].map((row) => {
         const item = contextCategories[row.id] ?? {};
         const tokens = Number(row.id === "main" ? (subStatus.main?.contextTokens || item.currentTokens) : item.currentTokens) || 0;
@@ -562,10 +573,10 @@
       const [subsysBusy, setSubsysBusy] = useState("");
       const [mainBlocked, setMainBlocked] = useState(null);
       // P64-R3：停止要确认时用的中文名 / 当前是否真在跑（只看开关态，不看进程）。
-      const SUBSYS_LABEL = { main: "主循环", qq: "QQ", wechat: "微信", bili: "B站", work: "工作", paint: "画画" };
-      const SUBSYS_ON = { main: mainOn, qq: qqOn, wechat: wechatOn, bili: biliOn, work: workOn, paint: paintOn };
-      // P73-S7：几个列表都改成从 catalog 顺序派生的六项（主循环/QQ/微信/B站/工作/画画）。
-      const SUBSYS_ORDER = ["main", "qq", "wechat", "bili", "work", "paint"];
+      const SUBSYS_LABEL = { main: "主循环", qq: "QQ", wechat: "微信", bili: "B站", work: "工作", paint: "画画", game: "游戏" };
+      const SUBSYS_ON = { main: mainOn, qq: qqOn, wechat: wechatOn, bili: biliOn, work: workOn, paint: paintOn, game: gameOn };
+      // P80-S9：从 catalog 顺序派生的七项（主循环/QQ/微信/B站/工作/画画/游戏）。
+      const SUBSYS_ORDER = ["main", "qq", "wechat", "bili", "work", "paint", "game"];
       const selectedSubs = SUBSYS_ORDER.filter((id) => subsysSel[id] === true);
       const toggleSub = (id, on) => setSubsysSel((prev) => ({ ...prev, [id]: on }));
       const refreshAfterSwitch = async () => {
@@ -615,9 +626,9 @@
         }
       };
       const pickAllSubs = (on) => setSubsysSel(on
-        ? { main: true, qq: true, wechat: true, bili: true, work: true, paint: true }
+        ? { main: true, qq: true, wechat: true, bili: true, work: true, paint: true, game: true }
         : {});
-      const stopAllSubsystems = () => applySubsystems(false, ["main", "qq", "wechat", "bili", "work", "paint"]);
+      const stopAllSubsystems = () => applySubsystems(false, ["main", "qq", "wechat", "bili", "work", "paint", "game"]);
       const saveContextSwitch = async (enabled) => {
         if (!enabled) {
           const okay = await askConfirm({
@@ -663,7 +674,7 @@
           sub: qqTruth.key === "off"
             ? qqTruth.detail
             : `${qqTruth.detail}${qqRunning ? ` · 端口 ${bridge.port ?? "—"}` : ""}`,
-          detail: "QQ 是六个子系统之一，也是对外聊天的出口。开关只控制 QQ 收发和唤醒，不控制桥接进程；主循环/工作开着时桥接仍要跑（工具通道）。桥接在跑不等于 QQ 可用：还需要 SnowLuma 已连上（第三方运行时，需自备）。",
+          detail: "QQ 是七个子系统之一，也是对外聊天的出口。开关只控制 QQ 收发和唤醒，不控制桥接进程；主循环/工作开着时桥接仍要跑（工具通道）。桥接在跑不等于 QQ 可用：还需要 SnowLuma 已连上（第三方运行时，需自备）。",
         },
         {
           id: "wechat", icon: "✉", name: "微信", on: wechatOn,
@@ -673,7 +684,7 @@
             : wechatTruth.key === "running"
               ? "小助手/账号/收发/最近通道在「微信」页看；诊断里有单独的「微信小助手」项"
               : wechatTruth.detail,
-          detail: "微信是六个子系统之一：用角色自己的微信小号，在电脑版微信 4.2.0.53 上只回白名单里的私聊和群；群里默认只回被 @/叫名字/引用的消息。个人微信自动化非官方，仅小号、风险自担；程序不负责扫码。真实状态与诊断在「微信」页。",
+          detail: "微信是七个子系统之一：用角色自己的微信小号，在电脑版微信 4.2.0.53 上只回白名单里的私聊和群；群里默认只回被 @/叫名字/引用的消息。个人微信自动化非官方，仅小号、风险自担；程序不负责扫码。真实状态与诊断在「微信」页。",
         },
         {
           id: "bili", icon: "▶", name: "B站", on: biliOn,
@@ -709,25 +720,37 @@
                 : paintRunning ? `任务 ${subStatus.paint?.currentCommandId || "—"} · 完成后回写命令表`
                   : paintTruth.key === "pending" ? `常驻空闲；待派单 ${subStatus.paint?.pendingCommands ?? 0} 条 · 只按主循环命令画`
                     : "开关已开，但还没跑起来；到「画画」页或插件日志看原因",
-          detail: "画画是六个子系统之一：只按主循环派单出图，不能自己发起；权限与 B站 同档并多一个联网，不能发 QQ、不能读任意本地文件。参考图只从收件箱/成片目录取；成片落 chengping\\GENZAI\\<日期>，回写 done 必须带 result.artifacts。本机网关/ComfyUI 是可选外部依赖（需自备）。",
+          detail: "画画是七个子系统之一：只按主循环派单出图，不能自己发起；权限与 B站 同档并多一个联网，不能发 QQ、不能读任意本地文件。参考图只从收件箱/成片目录取；成片落 chengping\\GENZAI\\<日期>，回写 done 必须带 result.artifacts。本机网关/ComfyUI 是可选外部依赖（需自备）。",
+        },
+        {
+          // P80-S9：第七个子系统「游戏」（实验、默认关）。没有常驻进程：开着但没会话只是「待陪玩」。
+          id: "game", icon: "♘", name: "游戏", on: gameOn,
+          state: gameTruth.label, tone: gameTruth.tone,
+          sub: gameTruth.key === "off"
+            ? (gameTruth.lingering ? "开关关着；残留会话/错误不计为故障，重新开启后再检查" : "默认关；关着不检测、不起游戏")
+            : gameTruth.key === "error" ? gameError
+              : gameTruth.key === "unknown" ? "运行态读不到；稍后刷新或看「诊断 → 日志」"
+                : gameRunning ? `当前 ${subStatus.game?.activeGame === "mindustry" ? "Mindustry" : subStatus.game?.activeGame === "mc" ? "Minecraft" : "游戏"} · 会话 ${subStatus.game?.sessionId || "—"}`
+                  : "开着的，没在玩；到「游戏」页点启动（不自动连接、不自动起）",
+          detail: "游戏是第七个子系统（实验、默认关）：MC / Mindustry 各一个常驻会话，同一时间只活跃一局；ta 以队友/参谋/观赏三档陪玩，不代打、不操控你的角色、不 PvP、不用现有存档。只用游戏内模组/网关，不模拟键鼠；关会话按开关写复盘进记忆。",
         },
       ];
       const subsystemCard = h("div", { className: "qbw-card qbw-subsys-card" },
         h("div", { className: "qbw-subsys-head" },
           h("div", { style: { minWidth: 0 } },
             h("h4", { className: "qbw-subsys-title" },
-              "总控 · 六个子系统",
+              "总控 · 七个子系统",
               h("span", { className: "qbw-launch-note" }, "默认全关"),
               h(HoverHint, {
-                label: "六子系统说明",
-                text: "总控只决定角色用不用某个子系统：勾选后点「启动所选 / 停止所选」，一次可以开多个。QQ/微信开关只管收发，桥接进程是所有子系统的工具通道；任一子系统打开时主循环会自动打开（它是审批者），主循环不能比 QQ/微信/B站/工作/画画 先关。停止只停运行，会话保留；下方「进程启动」只管本地进程。",
+                label: "七子系统说明",
+                text: "总控只决定角色用不用某个子系统：勾选后点「启动所选 / 停止所选」，一次可以开多个。QQ/微信开关只管收发，桥接进程是所有子系统的工具通道；任一子系统打开时主循环会自动打开（它是审批者），主循环不能比 QQ/微信/B站/工作/画画/游戏 先关。游戏默认关、标「实验」：关着不检测、不起游戏，打开后也只陪玩一局（同一时间一个）。停止只停运行，会话保留；下方「进程启动」只管本地进程。",
               })),
             // P64-R3：启停流程与「自动开主循环」已在问号里，常显只留每行状态怎么看。
             h("div", { className: "qbw-hint" }, "勾选后点启动/停止；状态看每行。")),
           h("div", { className: "qbw-subsys-head-right" },
             h("label", {
               className: "qbw-subsys-context qbw-subsys-context-head",
-              title: "只控制角色之家上下文是否注入 QQ/微信/B站；不影响六个子系统开关，也不启停进程。",
+              title: "只控制角色之家上下文是否注入 QQ/微信/B站；不影响七个子系统开关，也不启停进程。",
             },
               h("input", {
                 type: "checkbox",
@@ -783,7 +806,7 @@
             h(Btn, {
               kind: "qbw-btn2",
               disabled: !!subsysBusy,
-              title: "把六个子系统一起停掉",
+              title: "把七个子系统一起停掉",
               onClick: stopAllSubsystems,
             }, "一起停止"))
           : null,

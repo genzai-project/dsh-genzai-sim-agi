@@ -37,6 +37,7 @@ const STABLE_FILES = Object.freeze([
   'docs/SECURITY.md',
   'docs/UI-GEN3-DESIGN.md',
   'docs/TOOL-NAMING.md',
+  'docs/TOOL-SURFACE.md',
 ]);
 const STABLE_GLOBS = Object.freeze(['docs/DATA-']);
 

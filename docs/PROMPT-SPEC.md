@@ -1,4 +1,6 @@
-# GENZAI 提示词规范（v4 · registry 41）
+# GENZAI 提示词规范（v4 · registry 42）
+
+> **P80-S6（registry 41→42）**：加第七面「游戏」（game）12 段 + 20 段默认布局（身份 `game-head` / 三档 `game-mode` / 框架 `game-framework`（看-说-动、不代打）/ 工具 `game-tools` / 边界 `game-boundary`（不代打·不操控玩家本体·不模拟键鼠·不碰存档）/ 事件 `game-events` / 复盘 `game-recap` / 记忆 `game-memory` / 现状 `game-status` / 时间 `game-time` / 令牌 `game-token` / 现在 `game-now`）；注册表 118→130 段，类型 1/2/3/4/5 = **47/2/55/21/5**；场景 30→34（游戏 `game:boot`/`game:event`/`game:tick`/`game:continue`）；旧 store（registry ≥30 且 <42）读时自动补 game 布局，其它面布局/覆盖/自定义/门禁/语言模式一概不动，写盘前仍留 `prompt-modules.v<旧版本>.bak`。**本节只补 registry 42 与游戏面口径；全站文档重写由 P80-S10 统一做。**
 
 > **P74 现行指针（S10 R31）**：按角色×面×本地日的 `daily-manual / session-opening / turn / on-demand` 四层（`src/prompt-daily.js` + `src/role-runtime/prompt-catalog.js`）、安全硬边界/审批/边界段永不省、常驻面单会话 + DSH 原生 `compaction-basic` 提前压缩 + 工具输出裁剪 + 轻量台账、工具面按角色+场景+已开能力动态给，见 [`ROLE-RUNTIME.md`](ROLE-RUNTIME.md) §13/§14 与 [`ROLE-RUNTIME-RELATIONS.md`](ROLE-RUNTIME-RELATIONS.md) §3/§4/§6；下文 P73/P55 口径与数字保留作历史，当前运行值只以 `PROJECT-STATE.md` 为准。
 
@@ -268,7 +270,7 @@ memory-digest/清单）→ 这一轮（状态/步骤/事件/任务）。
 | 工作 | 6 | 审阅 / 计划 / 待码 / 危险确认 / 执行 / 等关键节点 |
 | 画画 | 1 | 画画任务 |
 
-- 六面共 **30 个场景**（P73 +5）；P73 新增微信 5 场景与技能读者 `wechat-group`/`wechat-private`（独立、不复用 QQ 读者；新技巧默认读者为空，只主循环/工作天然全读），详见 §3.5.1。
+- 七面共 **34 个场景**（P73 +5、P80 +game 4）；P73 新增微信 5 场景与技能读者 `wechat-group`/`wechat-private`（独立、不复用 QQ 读者；新技巧默认读者为空，只主循环/工作天然全读），详见 §3.5.1。
 - `planFor` 接受 `scenario` 并派生 stage/event；不传仍按旧 `stage/event` 工作；
   非法场景回 `PROMPT_SCENARIO`。
 - 页面只显示中文场景名；段行写「本场景不出现 / 本场景不注入」，不露 `qq:reason:*` / `bili:*` / `wechat:reason:*`。

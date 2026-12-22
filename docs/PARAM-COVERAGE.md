@@ -65,7 +65,7 @@
 
 ### B. 已有专属界面（不补，只给链接）
 
-- `subsystems.*`：开关页六个子系统 + 模型/强度卡（含 `subsystems.paint`）。
+- `subsystems.*`：开关页七个子系统 + 模型/强度卡（含 `subsystems.paint`、`subsystems.game`）。
 - `admin.*` / `ownerQQ` / `allow.*` / `deny.*`：管理员、白名单、黑名单。
 - `night.windows`：bilibili 作息窗口编辑器。
 - `owner.mid` / `owner.name` / `persona.*`：bilibili 身份与角色卡。

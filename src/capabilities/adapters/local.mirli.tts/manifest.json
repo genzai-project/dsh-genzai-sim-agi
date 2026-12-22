@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "local.mirli.tts",
+  "displayName": "本地说话 · Mirli（VoxCPM2 / CosyVoice3 克隆）",
+  "version": "1.0.0",
+  "kind": "model",
+  "origin": "local",
+  "provider": {
+    "name": "Mirli 工作台（audio.cpp）",
+    "vendor": "local",
+    "implementation": "本机 Mirli HTTP 服务 http://127.0.0.1:17494：POST /api/speak → GET /api/jobs/{id} → GET /api/sounds/{id} → GET /files/{name}"
+  },
+  "description": "本机免费说话/配音：Mirli 里的 VoxCPM2（48kHz）用默认音色朗读，CosyVoice3（24kHz）用「她的声音」参考音频克隆（参考音频只在本机数据目录，不上传、不入库）。产物只作为能力结果（MediaRef），不自动发送；不提供唱歌/歌曲（sing/song）。",
+  "capabilities": [
+    {
+      "id": "speak",
+      "modes": ["default"],
+      "models": [
+        {
+          "id": "mirli-voxcpm2",
+          "label": "VoxCPM2（Mirli · 默认音色）",
+          "input": ["text"],
+          "output": ["audio"],
+          "limits": { "maxInputChars": 300 },
+          "params": {
+            "voice": { "type": "string", "enum": ["default"], "default": "default" },
+            "language": { "type": "string", "enum": ["zh", "en", "auto"], "default": "auto" }
+          }
+        },
+        {
+          "id": "mirli-cosyvoice3",
+          "label": "CosyVoice3（Mirli · 参考音频克隆她的声音）",
+          "input": ["text"],
+          "output": ["audio"],
+          "limits": { "maxInputChars": 300 },
+          "params": {
+            "voice": { "type": "string", "enum": ["self"], "default": "self" },
+            "language": { "type": "string", "enum": ["zh", "en", "auto"], "default": "auto" }
+          }
+        }
+      ],
+      "streaming": false,
+      "async": true,
+      "cancel": "local"
+    }
+  ],
+  "config": { "schema": { "type": "object", "properties": {}, "additionalProperties": false } },
+  "secrets": [],
+  "access": {
+    "callers": ["main"],
+    "network": "loopback",
+    "readsLocalFiles": true,
+    "uploadsUserMedia": false,
+    "externalSend": false,
+    "requiresLease": true,
+    "guards": ["life", "profile", "selfWork", "intent"]
+  },
+  "health": {
+    "checks": [
+      {
+        "id": "mirli-service",
+        "kind": "http",
+        "target": "http://127.0.0.1:17494/api/health",
+        "required": true,
+        "missingState": "unavailable",
+        "hint": "Mirli 工作台没在运行（127.0.0.1:17494 无响应）；可在发声页按需启动，或先手动启动 Mirli"
+      },
+      {
+        "id": "mirli-start-script",
+        "kind": "file",
+        "target": "<本机路径>",
+        "required": false,
+        "missingState": "unconfigured",
+        "hint": "本机没找到 Mirli 启动脚本（按需启动会用到）；适配器不自动下载/安装"
+      }
+    ],
+    "timeoutMs": 2000,
+    "cacheTtlMs": 3000,
+    "fixHint": "需要本机已安装 Mirli（127.0.0.1:17494）与 audio.cpp 运行时；缺任一项健康=unavailable/unconfigured，不访问外网、不下载权重、不自行安装"
+  },
+  "cost": { "billable": false, "unit": "request", "estimate": "exact_or_upper_bound", "unknownPrice": "deny" },
+  "tests": {
+    "offline": ["scripts/test-mirli-voice.mjs", "scripts/test-voice-profile.mjs", "scripts/test-mirli-launcher.mjs"],
+    "liveChecklist": [
+      "真机冒烟（lead 2026-12-22 已做，证据见 source.evidence）：VoxCPM2 出 3.52s/48kHz 单声道 WAV，CosyVoice3 出 4.02s/24kHz 单声道 WAV，qa.verdict=pass",
+      "待验：经本适配器（home_capability 或 service.invoke）在真机上跑一次 speak，确认 list 状态、MediaRef（bytes/durationMs/sha256）与 usage 0 元",
+      "待验：经本适配器跑一次 voice=self（参考音频 → /api/sounds/upload → /api/voices → /api/speak voice_id），确认档案里写入 mirliVoiceId 且第二次复用",
+      "待验：说话任务运行中经适配器取消，确认 Mirli 侧 job 变 cancelled、无残留 audiocpp 进程",
+      "待验：Mirli 关掉后由适配器按需启动（能起/能说/失败给人话），且不会杀掉主人手动开的 Mirli"
+    ]
+  },
+  "source": {
+    "license": "项目自写调用代码；Mirli/audio.cpp 为本机既有工作台（不随包分发）、模型权重不打包",
+    "licenseNote": "只连本机回环 HTTP，不访问外网；参考音频只复制到 <DATA_HOME>/characters/<id>/voice/ 并送给本机 Mirli，不上传云端；真机冒烟由 lead 用原始 HTTP 完成（模型/克隆/产物/取消契约已验），本适配器代码尚未在真机上跑过 speak",
+    "verifiedAt": "2026-12-22",
+    "evidence": ["_work/P80/s4/live/MIRLI-SMOKE.md", "_work/P80/s4/live/voxcpm2.wav", "_work/P80/s4/live/cosyvoice3-clone.wav"]
+  },
+  "notes": "接口契约以 Mirli 0.10.0 真机实测为准（lead 2026-12-22，_work/P80/s4/live/MIRLI-SMOKE.md）：模型 id 是 audiocpp-voxcpm2（48kHz）与 audiocpp-cosyvoice3（24kHz，需要 voice 参考）；audiocpp-ace-step 虽然 installed 但不是 tts，禁止拿来说话。说话链路：POST /api/speak（202 {job_id}）→ GET /api/jobs/{id} → result.sounds[0] 是音色库 sound id → GET /api/sounds/{id}（file 形如 /files/<name>）→ GET /files/<name> 取字节。克隆链路：参考音频（WAV）→ POST /api/sounds/upload?source=import → POST /api/voices（JSON：kind=clone、model_id、source_sound_id、reference_text 必填、tidy=true）→ speak 时 lines[].voice_id 用返回的 voice id。变更型 /api 请求必须带 JSON Content-Type 或 x-soundbox 头；中文必须是 UTF-8 字节（Node fetch + JSON.stringify 默认即可，PowerShell 默认编码会把中文变问号）。模型 id 运行时从 /api/models 解析（不写死猜测）；speed 未核实故不开放（传了会 CAPABILITY_INVALID_ARGS）；language 只在模型族暴露语言参数时才透传。按需启动只结束本项目记录的自有进程树（先端口 pid 再 root），不杀主人已开的 Mirli；启动器配置在 <DATA_HOME>/capabilities/mirli-launcher.json。"
+}

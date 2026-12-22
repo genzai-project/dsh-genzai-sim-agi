@@ -19,7 +19,7 @@ function ok(cond, label, extra = '') {
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'genzai-r4-checklist-'));
 try {
   ok(REGISTRY_VERSION >= 30, 'registry 30');
-ok(PROMPT_SEGMENTS.length === 118, '118 段（P73-S2 加微信 18 段）');
+ok(PROMPT_SEGMENTS.length === 130, '130 段（P80-S6 加游戏 12 段）');
 
   // 默认布局：清单都在，QQ 语言模式回到布局且不再退役
   ok(DEFAULT_LAYOUTS.main.includes('main-checklist'), '主循环布局含 main-checklist');

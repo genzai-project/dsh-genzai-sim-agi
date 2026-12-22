@@ -264,6 +264,28 @@
       "commandTimeoutMs": 0,
       "taskTimeoutMs": 0
     },
+    "game": {
+      "_comment": "游戏（P80 第七面；默认关、实验）；两个游戏 preset，同一时间只活跃一局。",
+      "enabled": false,
+      "mode": "off",
+      "model": "",
+      "effort": "",
+      "preset": "genzai-game-mc",
+      "presetByGame": {
+        "mc": "genzai-game-mc",
+        "mindustry": "genzai-game-mindustry"
+      },
+      "allowedGames": ["mc", "mindustry"],
+      "activePriority": ["mc", "mindustry"],
+      "autoStartOnDetect": true,
+      "maxSessionMinutes": 180,
+      "idleStopMinutes": 10,
+      "recapOnClose": true,
+      "contextBudgetTokens": 300000,
+      "forceAtTokens": 350000,
+      "handoffEnabled": true,
+      "singleSession": true
+    },
     "paint": {
       "_comment": "画画；网关/ComfyUI 地址与目录可改。",
       "enabled": false,
@@ -287,6 +309,7 @@
       "retryMaxSide": 0,
       "qqAutoSave": false,
       "videoEnabled": false,
+      "videoEngine": "auto",
       "videoMaxSeconds": 0,
       "videoMaxSide": 0,
       "videoTimeoutMs": 0,

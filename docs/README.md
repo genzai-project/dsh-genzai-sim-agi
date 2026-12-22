@@ -41,17 +41,18 @@
 | [`ROLE-RUNTIME.md`](ROLE-RUNTIME.md) | **P74 已收口（版本见 PROJECT-STATE；仅本地 tag、不 push/不发布）**：注册表驱动角色运行层契约（生命总闸/节律/统一聊天/群策略/记忆围栏/按日提示词/工具面/页面）；§11 架构交付与自动检查、§14 S8–S10 |
 | [`architecture/P74-role-runtime.mmd`](architecture/P74-role-runtime.mmd) | P74 注册表驱动架构图（Mermaid 源；同目录 `.svg`/`.png`；生成物；门禁 `test-role-architecture-delivery.mjs`） |
 | [`FILE-MAP.md`](FILE-MAP.md) | 每个目录/文件干什么、哪些能删 |
-| [`TOOL-NAMING.md`](TOOL-NAMING.md) | 工具名怎么起：两种前缀、两个服务、新工具三步、旧名迁移表 |
+| [`TOOL-NAMING.md`](TOOL-NAMING.md) | 工具名怎么起：三种前缀、三个服务、新工具三步、旧名迁移表 |
+| [`TOOL-SURFACE.md`](TOOL-SURFACE.md) | 工具面：哪个 profile 拿哪套、在哪一层挡、改名单的顺序（含 `game` profile 与 `mcp__game__*`） |
 | [`UI-GEN3-DESIGN.md`](UI-GEN3-DESIGN.md) | 侧栏控制台布局、组件、页面 IA、视觉基线 |
 | [`UI-TEXT-RULES.md`](UI-TEXT-RULES.md) | 小字/问号规矩：状态常显、解释进问号 |
 | [`DATA-HOME.md`](DATA-HOME.md) | 数据只在 `data/`；搬家/备份/传送门 |
 | [`DATA-HYGIENE.md`](DATA-HYGIENE.md) | `data/` 卫生 README：用户数据 / 可再生缓存 / 备份 / 日志 / 清理规程与 P75-S8 判定（D5-C3） |
 | [`DATA-BOUNDARY.md`](DATA-BOUNDARY.md) | 哪些数据进/不进发布包 |
-| [`SUBSYSTEMS.md`](SUBSYSTEMS.md) | 六子系统开关、身份/权限、命令表、队列、工具守卫、加下一个系统的步骤 |
-| [`WECHAT.md`](WECHAT.md) | 微信（第六个子系统）用户指南：ta 的小号/风险/环境/配置与启动/三名单/群聊/发送/媒体/语音/朋友圈/页面/错误码/已知限制/回滚（真机待验收） |
+| [`SUBSYSTEMS.md`](SUBSYSTEMS.md) | 七子系统开关、身份/权限、命令表、队列、工具守卫、加下一个系统的步骤 |
+| [`WECHAT.md`](WECHAT.md) | 微信（子系统之一，第 6 项）用户指南：ta 的小号/风险/环境/配置与启动/三名单/群聊/发送/媒体/语音/朋友圈/页面/错误码/已知限制/回滚（真机待验收） |
 | [`WECHAT-PROTOCOL.md`](WECHAT-PROTOCOL.md) | 微信小助手 ↔ 桥接 JSON 协议（v1）、错误码清单、S3/S4/S6 实现补充 |
 | [`CHARACTER-HOME.md`](CHARACTER-HOME.md) | 角色卡/内心活动/技巧/记忆的数据、注入与工具 |
-| [`FOUR-SUBSYSTEM-SESSIONS.md`](FOUR-SUBSYSTEM-SESSIONS.md) | 六子系统会话地图与提示词分层（文件名保留历史；画画见 §12、微信见 §1.6/§2.7） |
+| [`FOUR-SUBSYSTEM-SESSIONS.md`](FOUR-SUBSYSTEM-SESSIONS.md) | 七子系统会话地图与提示词分层（文件名保留历史；画画见 §12、微信见 §1.6/§2.7、游戏见 `SUBSYSTEMS.md` §14） |
 | [`PROMPT-SPEC.md`](PROMPT-SPEC.md) | 提示词规范：段/布局/变量/事件/迁移 |
 | [`PROMPT-TYPES.md`](PROMPT-TYPES.md) | 提示词类型表与指针工具对照 |
 | [`PROMPT-SLIMMING-GUIDE.md`](PROMPT-SLIMMING-GUIDE.md) | 提示词瘦身口径与检查方式 |
